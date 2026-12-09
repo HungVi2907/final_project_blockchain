@@ -85,7 +85,7 @@ def render_table(label, headers, rows):
         <table class="audit-table"><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></div>''')
 
 
-def render_result(result, *, offline, modified, checked_at, uploaded=False):
+def render_result(result, *, offline, modified, checked_at, uploaded=False, network="Anvil"):
     title, description, tone, symbol = STATUS[result.status]
     if result.reason == "Decision has no submitted transaction":
         title = "Chưa đăng ký"
@@ -99,9 +99,9 @@ def render_result(result, *, offline, modified, checked_at, uploaded=False):
     elif result.reason == "Decision is outside the selected pilot":
         description = "Decision ID không thuộc lượt pilot đang chọn. Hãy chọn đúng lượt pilot hoặc kiểm tra lại ID."
     elif result.reason == "Decision commitment is missing on chain":
-        description = "Decision ID này chưa có cam kết trên registry Anvil đang dùng."
+        description = f"Decision ID này chưa có cam kết trên registry {network} đang dùng."
     elif uploaded and result.status == "UNAVAILABLE":
-        description = "Kiểm tra kết nối Anvil và cấu hình registry rồi thử lại."
+        description = f"Kiểm tra kết nối {network} và cấu hình registry rồi thử lại."
     status_label = f"Mô phỏng · {result.status}" if offline else result.status
     st.html(f'''<section class="audit-status {tone}" role="status">
       <div><span class="status-icon" aria-hidden="true">{symbol}</span>
@@ -112,7 +112,7 @@ def render_result(result, *, offline, modified, checked_at, uploaded=False):
 
     if result.local_commitments and result.on_chain_commitments:
         st.subheader("Đối chiếu hai cam kết")
-        chain_label = "Cam kết mô phỏng" if offline else "Cam kết trên Anvil"
+        chain_label = "Cam kết mô phỏng" if offline else f"Cam kết trên {network}"
         for label, local, anchored in zip(PAIR_LABELS, result.local_commitments, result.on_chain_commitments):
             with st.container(border=True):
                 st.markdown(f"**{label}** · {'Khớp' if local == anchored else 'Sai lệch'}")
@@ -123,7 +123,7 @@ def render_result(result, *, offline, modified, checked_at, uploaded=False):
                     code_value(chain_label, anchored)
 
     if result.tx_hash:
-        with st.expander("Biên nhận giao dịch trên Anvil", expanded=True):
+        with st.expander(f"Biên nhận giao dịch trên {network}", expanded=True):
             code_value("Mã giao dịch", result.tx_hash)
             metrics = [(label, value) for label, value in (
                 ("Block", result.block_number), ("Gas sử dụng", result.gas_used),
@@ -234,7 +234,9 @@ def render_profile(fixture, mode, database, manifest, rpc_url, *, can_register):
 
 def render_verification(fixture, selection, pilot, database, manifest, rpc_url):
     offline = selection == "offline"
-    uploaded = selection == "uploaded"
+    sepolia = selection == "uploaded-sepolia"
+    uploaded = selection in {"uploaded", "uploaded-sepolia"}
+    network = "Sepolia" if sepolia else "Anvil"
     st.subheader("Xác minh cam kết")
     if pilot:
         st.caption(f"Registry của lượt pilot · Chain ID {pilot.summary['chain_id']}")
@@ -255,7 +257,7 @@ def render_verification(fixture, selection, pilot, database, manifest, rpc_url):
             verify_modified = pilot is None and alternate.button("Thử trên bản sao đã sửa", key="verify-copy")
     registry_context = tuple(pilot.summary.get(field) for field in (
         "chain_id", "contract_address", "runtime_bytecode_sha256",
-    )) if pilot else None
+    )) if pilot else (manifest, rpc_url)
     context = (selection, entered, fixture.record_hash, fixture.model_hash, registry_context)
     last = st.session_state.get("last_audit")
     if last and last[0] != context:
@@ -272,7 +274,7 @@ def render_verification(fixture, selection, pilot, database, manifest, rpc_url):
                 if offline:
                     result = demo_verification(fixture, entered, verify_modified)
                 elif uploaded:
-                    result = audit_uploaded_record(fixture, manifest, rpc_url)
+                    result = audit_uploaded_record(fixture, manifest, rpc_url, sepolia=sepolia)
                 elif pilot:
                     result = pilot.verify(entered)
                 else:
@@ -283,7 +285,8 @@ def render_verification(fixture, selection, pilot, database, manifest, rpc_url):
         st.session_state["last_audit"] = last
     if last:
         _, result, modified, checked_at = last
-        render_result(result, offline=offline, modified=modified, checked_at=checked_at, uploaded=uploaded)
+        render_result(result, offline=offline, modified=modified, checked_at=checked_at,
+                      uploaded=uploaded, network=network)
     else:
         st.info("Chưa kiểm tra. Bấm Xác minh bản ghi để đối chiếu hai cam kết.")
 
@@ -385,11 +388,11 @@ def render_research(pilot):
                 st.write("Bản sao đã sửa", changed)
 
 
-def read_uploaded_source():
+def read_uploaded_source(network):
     uploaded = st.file_uploader(
         "Tệp JSON chuẩn hóa", type=["json"],
         help="Dùng tệp từ nút Tải JSON canonical ở tab Hồ sơ. Kích thước tối đa 1 MB.",
-        key="audit-json",
+        key="audit-json" if network == "Anvil" else "audit-json-sepolia",
     )
     if uploaded is None:
         return None
@@ -401,7 +404,7 @@ def read_uploaded_source():
     except ValueError:
         st.error("Tệp chưa đúng định dạng bản ghi JSON chuẩn hóa. Hãy chọn lại tệp đã tải từ tab Hồ sơ.")
         return None
-    st.caption("Đã đọc tệp. Mở tab Xác minh để kiểm tra cam kết trên Anvil.")
+    st.caption(f"Đã đọc tệp. Mở tab Xác minh để kiểm tra cam kết trên {network}.")
     return fixture
 
 
@@ -437,6 +440,10 @@ def main():
     sources.update({key: f"Lượt pilot · {path.name}" for key, path in pilot_paths.items()})
     sources["offline"] = "Mô phỏng ngoại tuyến"
     sources["uploaded"] = "Nạp JSON để kiểm toán"
+    sepolia_manifest = os.environ.get("SEPOLIA_AUDIT_MANIFEST")
+    sepolia_rpc_url = os.environ.get("SEPOLIA_AUDIT_RPC_URL")
+    if sepolia_manifest and sepolia_rpc_url:
+        sources["uploaded-sepolia"] = "Nạp JSON để kiểm toán · Sepolia"
     selection = st.selectbox("Nguồn hồ sơ", sources, format_func=sources.__getitem__, key="audit-source")
     pilot, fixture = None, None
     can_register = selection == "handoff" or selection in heloc_paths
@@ -447,8 +454,10 @@ def main():
         elif selection in heloc_paths:
             fixture = load_fixture(heloc_paths[selection], synthetic=False)
             st.caption("Hồ sơ test FICO HELOC của B · Anvil cục bộ.")
-        elif selection == "uploaded":
-            fixture = read_uploaded_source()
+        elif selection in {"uploaded", "uploaded-sepolia"}:
+            if selection == "uploaded-sepolia":
+                manifest, rpc_url = Path(sepolia_manifest), sepolia_rpc_url
+            fixture = read_uploaded_source("Sepolia" if selection == "uploaded-sepolia" else "Anvil")
             if fixture is None:
                 st.session_state.pop("last_audit", None)
         elif selection == "offline":

@@ -9,7 +9,6 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from prepare_heloc_pilot import MODEL_SHA, SEED
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +18,7 @@ PROFILES_PER_SEED = 40
 
 
 def prepare(bundle, output):
+    from prepare_heloc_pilot import MODEL_SHA, SEED
     import dill
     import numpy as np
     import pandas as pd
@@ -138,10 +138,25 @@ def summarize(trials):
     return results
 
 
+def local_verdict(arm, db, decision_id):
+    from credit_audit.records import commitments
+    from credit_audit.storage import get
+
+    record = get(db, decision_id)
+    if record is None:
+        return "NOT_FOUND"
+    if arm == "B0":
+        return "ACCEPTED"
+    stored = db.execute("SELECT record_hash, model_hash FROM local_hashes WHERE decision_id=?",
+                        (decision_id,)).fetchone()
+    actual = commitments(record["record"], record["canonical_bytes"])
+    return "ACCEPTED" if stored == actual else "MISMATCH"
+
+
 def run_seed(payload, seed, output, rpc_url):
     from credit_audit.chain import compile_registry, connect_anvil, deploy, inspect_decision, submit_saved
     from credit_audit.records import canonical_serialize, commitments, create_record
-    from credit_audit.storage import connect, get, save
+    from credit_audit.storage import connect, save
 
     w3 = connect_anvil(rpc_url)
     chain_id, writer_account = w3.eth.chain_id, w3.eth.accounts[0]
@@ -197,23 +212,11 @@ def run_seed(payload, seed, output, rpc_url):
             changed["risk_probability"] = "0.00000000" if original["risk_probability"] != "0.00000000" else "1.00000000"
             changed_bytes = canonical_serialize(changed)
 
-            def local_only(arm, db):
-                record = get(db, decision_id)
-                if record is None:
-                    return "NOT_FOUND"
-                if arm == "B0":
-                    return "ACCEPTED"
-                stored = db.execute(
-                    "SELECT record_hash, model_hash FROM local_hashes WHERE decision_id=?", (decision_id,)
-                ).fetchone()
-                actual = commitments(record["record"], record["canonical_bytes"])
-                return "ACCEPTED" if stored == actual else "MISMATCH"
-
             for arm, db in stores.items():
                 def verdict():
                     if arm == "B2":
                         return inspect_decision(db, registry, w3, decision_id, expected_chain_id=chain_id).status
-                    return local_only(arm, db)
+                    return local_verdict(arm, db, decision_id)
 
                 before = measure(verdict)
                 db.execute("SAVEPOINT changed_copy")
@@ -271,6 +274,7 @@ def run_seed(payload, seed, output, rpc_url):
 
 
 def main():
+    from prepare_heloc_pilot import MODEL_SHA
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     prepare_mode = modes.add_parser("prepare")

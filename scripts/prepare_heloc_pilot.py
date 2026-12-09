@@ -1,5 +1,6 @@
 """Rebuild the HELOC split and prepare one LR explanation in the author environment."""
 
+import argparse
 from contextlib import redirect_stdout
 from hashlib import sha256
 import json
@@ -26,7 +27,7 @@ def checked_bytes(path, expected):
     return content
 
 
-def prepare(repo, test_offset):
+def prepare(repo, test_offset, model_path=None, source_dir=None):
     import dill
     import numpy as np
     import sklearn
@@ -46,13 +47,14 @@ def prepare(repo, test_offset):
     from responsiveness.ext import fileutils
 
     model_name = "fico_complex_nD_logreg_processed.model"
-    model_bytes = checked_bytes(paper / "results" / model_name, MODEL_SHA)
+    model_bytes = checked_bytes(model_path or paper / "results" / model_name, MODEL_SHA)
+    source_dir = source_dir or paper / "data" / "fico"
     with TemporaryDirectory(prefix="heloc-pilot-") as temporary:
         root = Path(temporary)
         source_root = root / "fico"
         source_root.mkdir()
         for name, expected in (("fico_data.csv", SOURCE_SHA), ("fico_helper.csv", HELPER_SHA)):
-            source = paper / "data" / "fico" / name
+            source = source_dir / name
             (source_root / name).write_bytes(checked_bytes(source, expected))
         original_data_dir = author_paths.data_dir
         author_paths.data_dir = root
@@ -118,5 +120,10 @@ def prepare(repo, test_offset):
 
 
 if __name__ == "__main__":
-    repo, test_offset = sys.argv[1:]
-    print(json.dumps(prepare(Path(repo).resolve(), int(test_offset)), allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("test_offset", type=int)
+    parser.add_argument("--model", type=Path, help="Path to the checksum-pinned LR artifact")
+    parser.add_argument("--source-dir", type=Path, help="Directory containing the checksum-pinned FICO CSVs")
+    args = parser.parse_args()
+    print(json.dumps(prepare(args.repo.resolve(), args.test_offset, args.model, args.source_dir), allow_nan=False))

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+import credit_audit.mvp as mvp
 from credit_audit.chain import register
 from credit_audit.mvp import HELOC_MODEL_SHA256
 from credit_audit.records import canonical_serialize, commitments, create_record
@@ -218,3 +219,47 @@ def test_upload_audits_against_registry_without_saved_sqlite(tmp_path, anvil, re
     app.file_uploader(key="audit-json").clear().upload("bad.json", raw + b"\n", "application/json").run()
     assert app.error and not app.button and not contains(app, "MISMATCH")
     assert not (runtime / "audit.sqlite3").exists()
+
+
+def test_sepolia_upload_uses_manifest_receipt_without_writing(tmp_path, anvil, registry, monkeypatch):
+    w3, _ = anvil
+    runtime = tmp_path / "runtime"
+    write_deployment(runtime, w3, registry)
+    manifest = runtime / "deployment.json"
+    record, raw = create_record(
+        "fico_heloc_iclr2025",
+        {"risk_probability": 0.5, "model_version": "t6-test", "model_artifact_sha256": "a" * 64},
+        {"method": "linear_interventional_shap_formula", "output_space": "raw", "base_value": 0,
+         "model_output": 0, "feature_contributions": [{"feature": "fixture", "value": 0}]},
+    )
+    admin = w3.eth.accounts[0]
+    tx = register(registry, admin, bytes.fromhex(record["decision_id"]), *commitments(record, raw))
+    receipt = w3.eth.wait_for_transaction_receipt(tx)
+    config = json.loads(manifest.read_bytes()) | {"registration_tx_hash": w3.to_hex(tx)}
+    manifest.write_text(json.dumps(config), encoding="utf-8")
+    nonce = w3.eth.get_transaction_count(admin)
+    monkeypatch.setenv("SEPOLIA_AUDIT_MANIFEST", str(manifest))
+    monkeypatch.setenv("SEPOLIA_AUDIT_RPC_URL", "https://sepolia.example")
+    monkeypatch.setenv("ROLE_B_HELOC_DIR", str(tmp_path / "no-heloc"))
+    monkeypatch.setenv("ROLE_B_FIXTURE_DIR", str(tmp_path / "no-fixture"))
+    monkeypatch.setenv("CREDIT_AUDIT_PILOT_DIR", str(tmp_path / "no-pilot"))
+    monkeypatch.setattr(mvp, "connect_sepolia", lambda _: w3)
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    app.selectbox(key="audit-source").select("uploaded-sepolia").run()
+
+    for status, payload in (
+        ("VERIFIED", raw),
+        ("MISMATCH", canonical_serialize(record | {"risk_probability": "0.20000000"})),
+        ("NOT_FOUND", canonical_serialize(record | {"decision_id": "f" * 64})),
+    ):
+        app.file_uploader(key="audit-json-sepolia").clear().upload("decision.json", payload, "application/json").run()
+        assert not app.error
+        assert {button.key for button in app.button} == {"verify-original"}
+        app.button(key="verify-original").click().run()
+        assert contains(app, status)
+        if status != "NOT_FOUND":
+            assert any(expander.label == "Biên nhận giao dịch trên Sepolia" for expander in app.expander)
+            assert any(code.value == w3.to_hex(tx) for code in app.code)
+            assert any(metric.label == "Gas sử dụng" and metric.value == str(receipt.gasUsed)
+                       for metric in app.metric)
+    assert w3.eth.get_transaction_count(admin) == nonce

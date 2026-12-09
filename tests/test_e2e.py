@@ -1,14 +1,17 @@
 from contextlib import closing
 from hashlib import sha256
 import json
+from pathlib import Path
 
 import pytest
 from requests.exceptions import ConnectionError
 
 import credit_audit.chain as chain
 from credit_audit.chain import inspect_decision, register, submit_saved
+from credit_audit.mvp import audit_uploaded_record, load_audit_json
 from credit_audit.records import canonical_serialize, commitments, create_record
-from credit_audit.storage import connect, save
+from credit_audit.storage import connect, get, save
+from scripts.heloc_e3 import local_verdict
 
 
 @pytest.fixture
@@ -133,3 +136,58 @@ def test_rpc_failure_during_submit_keeps_reservation(anvil, registry, decision, 
     result = inspect_decision(db, registry, w3, decision_id)
     assert result.status == "PENDING"
     assert "needs audit" in result.reason
+
+
+def test_t4_04_changed_and_missing_sqlite_copies(anvil, registry, decision):
+    w3, _ = anvil
+    db, record, raw = decision
+    decision_id = record["decision_id"]
+    decision_bytes = bytes.fromhex(decision_id)
+    submit_saved(db, registry, w3, decision_id, w3.eth.accounts[0], expected_chain_id=31337)
+    anchor = tuple(registry.functions.get_record(decision_bytes).call())
+    assert inspect_decision(db, registry, w3, decision_id).status == "VERIFIED"
+    with closing(connect(Path(":memory:"))) as changed, closing(connect(Path(":memory:"))) as missing:
+        db.backup(changed)
+        altered = record | {"risk_probability": "0.20000000"}
+        with changed:
+            changed.execute("UPDATE decisions SET display_json=?, canonical_bytes=? WHERE decision_id=?",
+                            (json.dumps(altered), canonical_serialize(altered), decision_id))
+        assert inspect_decision(changed, registry, w3, decision_id).status == "MISMATCH"
+        db.backup(missing)
+        with missing:
+            missing.execute("DELETE FROM decisions WHERE decision_id=?", (decision_id,))
+        assert inspect_decision(missing, registry, w3, decision_id).status == "NOT_FOUND"
+    assert get(db, decision_id)["canonical_bytes"] == raw
+    assert tuple(registry.functions.get_record(decision_bytes).call()) == anchor
+
+
+def test_t4_05_06_authorized_claim_and_unanchored_local_record(tmp_path, anvil, registry):
+    w3, rpc = anvil
+    manifest = tmp_path / "deployment.json"
+    manifest.write_text(json.dumps({
+        "contract_address": registry.address, "chain_id": 31337, "min_confirmations": 1,
+        "runtime_bytecode_sha256": sha256(w3.eth.get_code(registry.address)).hexdigest(),
+        "abi": registry.abi,
+    }), encoding="utf-8")
+    # An independently specified oracle disagrees with this synthetic claim.
+    expected_probability = "0.72000000"
+    record, raw = create_record(
+        "taiwan_uci350",
+        {"risk_probability": 0.2, "model_version": "synthetic-v1", "model_artifact_sha256": "a" * 64},
+        {"method": "synthetic", "output_space": "probability", "base_value": 0.4,
+         "model_output": 0.2, "feature_contributions": [{"feature": "demo", "value": -0.2}]},
+    )
+    assert record["risk_probability"] != expected_probability
+    fixture = load_audit_json(raw)
+    decision_id = fixture.decision_id
+    with closing(connect(Path(":memory:"))) as local:
+        save(local, record, raw)
+        with local:
+            local.execute("CREATE TABLE local_hashes (decision_id TEXT PRIMARY KEY, record_hash BLOB, model_hash BLOB)")
+            local.execute("INSERT INTO local_hashes VALUES (?, ?, ?)", (decision_id, *commitments(record, raw)))
+        assert local_verdict("B0", local, decision_id) == "ACCEPTED"
+        assert local_verdict("B1", local, decision_id) == "ACCEPTED"
+        assert audit_uploaded_record(fixture, manifest, rpc).status == "NOT_FOUND"
+        assert not registry.functions.get_record(bytes.fromhex(decision_id)).call()[2]
+        submit_saved(local, registry, w3, decision_id, w3.eth.accounts[0], expected_chain_id=31337)
+        assert audit_uploaded_record(fixture, manifest, rpc).status == "VERIFIED"
