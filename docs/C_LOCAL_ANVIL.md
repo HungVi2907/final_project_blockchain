@@ -1,5 +1,7 @@
 # Person C · Kiểm thử và demo Anvil
 
+> T?i li?u l?u l?i b?n demo v1 ? commit `3edae7d`. ?? ch?y dashboard HELOC ho?c c?c ph?p th? ?ang ???c h? tr?, d?ng [h??ng d?n b?n giao Person C](C_MVP_UI.md).
+
 Luồng này dùng bản ghi giả lập theo giao diện v1. Nó dùng các hàm tạo bản ghi và SQLite đã có trong repo. Bạn có thể chạy contract, Web3, màn hình kiểm toán và phép đo B2 trước khi A/B bàn giao artifact hoặc fixture chính thức.
 
 ## Chạy local

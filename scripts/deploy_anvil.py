@@ -7,7 +7,7 @@ from pathlib import Path
 from credit_audit.chain import DEFAULT_RPC, compile_registry, connect_anvil, deploy
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "artifacts/anvil_deployment.json"
+MANIFEST = ROOT / "artifacts/role_c_mvp/deployment.json"
 
 
 def deploy_local(w3, output):

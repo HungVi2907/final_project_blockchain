@@ -27,6 +27,8 @@ class Verification:
     block_number: int | None = None
     gas_used: int | None = None
     confirmations: int | None = None
+    local_commitments: tuple[str, str] | None = None
+    on_chain_commitments: tuple[str, str] | None = None
 
 
 def decision_bytes(decision_id: str) -> bytes:
@@ -179,9 +181,10 @@ def inspect_decision(
         local_hash, local_model = commitments(record, saved["canonical_bytes"])
     except (ValueError, TypeError, KeyError):
         return Verification("MISMATCH", "Saved record disagrees with canonical bytes or ID", *details)
+    evidence = ((local_hash.hex(), local_model.hex()), (chain_hash.hex(), chain_model.hex()))
     if local_hash != chain_hash or local_model != chain_model:
-        return Verification("MISMATCH", "At least one local hash differs from the registry", *details)
-    return Verification("VERIFIED", "Confirmed registration and both hashes match", *details)
+        return Verification("MISMATCH", "At least one local hash differs from the registry", *details, *evidence)
+    return Verification("VERIFIED", "Confirmed registration and both hashes match", *details, *evidence)
 
 
 def verify(db, registry, w3, decision_id: str, min_confirmations: int = 1) -> str:
