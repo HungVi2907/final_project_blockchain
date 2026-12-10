@@ -8,7 +8,7 @@ import sqlite3
 
 from web3 import Web3
 
-from credit_audit.chain import Verification, connect_anvil, decision_bytes, inspect_decision, submit_saved
+from credit_audit.chain import Verification, connect_anvil, connect_sepolia, decision_bytes, inspect_decision, submit_saved
 from credit_audit.records import canonical_serialize, commitments
 from credit_audit.storage import connect, get, save
 
@@ -85,21 +85,21 @@ def load_audit_json(raw: bytes) -> Fixture:
     return Fixture(record, raw, record_hash, model_hash)
 
 
-def open_registry(manifest_path: Path, rpc_url: str):
+def open_registry(manifest_path: Path, rpc_url: str, *, sepolia=False):
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
-    w3, registry = validated_registry(config, rpc_url)
+    w3, registry = validated_registry(config, rpc_url, sepolia=sepolia)
     return w3, registry, config
 
 
-def validated_registry(config: dict, rpc_url: str):
-    w3 = connect_anvil(rpc_url)
+def validated_registry(config: dict, rpc_url: str, *, sepolia=False):
+    w3 = connect_sepolia(rpc_url) if sepolia else connect_anvil(rpc_url)
     address = Web3.to_checksum_address(config["contract_address"])
     bytecode = w3.eth.get_code(address)
     if (
         w3.eth.chain_id != config["chain_id"] or not bytecode
         or sha256(bytecode).hexdigest() != config["runtime_bytecode_sha256"]
     ):
-        raise ValueError("The deployment manifest does not match the running Anvil node.")
+        raise ValueError("The deployment manifest does not match the configured network.")
     return w3, w3.eth.contract(address=address, abi=config["abi"])
 
 
@@ -117,24 +117,32 @@ def register_fixture(fixture: Fixture, database: Path, manifest: Path, rpc_url: 
                             expected_chain_id=config["chain_id"])
 
 
-def audit_uploaded_record(fixture: Fixture, manifest: Path, rpc_url: str) -> Verification:
+def audit_uploaded_record(fixture: Fixture, manifest: Path, rpc_url: str, *, sepolia=False) -> Verification:
     """Look up receipt evidence for the supplied Decision ID in the current registry."""
-    w3, registry, config = open_registry(manifest, rpc_url)
+    w3, registry, config = open_registry(manifest, rpc_url, sepolia=sepolia)
     decision_id = fixture.decision_id
     record_id = decision_bytes(decision_id)
     _, _, exists = registry.functions.get_record(record_id).call()
     if not exists:
         return Verification("NOT_FOUND", "Decision commitment is missing on chain")
-    events = registry.events.RecordRegistered().get_logs(
-        argument_filters={"decision_id": record_id}, from_block=0, to_block="latest",
-    )
-    if len(events) != 1:
-        return Verification("UNAVAILABLE", "Cannot locate a unique registration receipt")
+    if sepolia:
+        # A formal Sepolia run records one registration per deployment.
+        # Inspect its receipt directly so a hosted node need not scan old blocks.
+        tx_hash = config["registration_tx_hash"]
+        if not isinstance(tx_hash, str) or not tx_hash:
+            raise ValueError("The Sepolia manifest is missing the registration transaction hash.")
+    else:
+        events = registry.events.RecordRegistered().get_logs(
+            argument_filters={"decision_id": record_id}, from_block=0, to_block="latest",
+        )
+        if len(events) != 1:
+            return Verification("UNAVAILABLE", "Cannot locate a unique registration receipt")
+        tx_hash = w3.to_hex(events[0].transactionHash)
     with closing(connect(Path(":memory:"))) as db:
         save(db, fixture.record, fixture.canonical_bytes)
         with db:
             db.execute("UPDATE decisions SET tx_hash=?, chain_id=? WHERE decision_id=?",
-                       (w3.to_hex(events[0].transactionHash), config["chain_id"], decision_id))
+                       (tx_hash, config["chain_id"], decision_id))
         return inspect_decision(db, registry, w3, decision_id, config["min_confirmations"],
                                 expected_chain_id=config["chain_id"])
 

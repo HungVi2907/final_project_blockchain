@@ -6,7 +6,7 @@ from unittest.mock import Mock
 from web3 import Web3
 from web3.exceptions import TimeExhausted
 
-from scripts.sepolia_latency import SETTLEMENT_TIMEOUT, send, summarize
+from scripts.sepolia_latency import SETTLEMENT_TIMEOUT, preflight, send, summarize
 
 
 def test_late_receipt_settles_without_resubmission():
@@ -40,3 +40,24 @@ def test_summary_retains_timeouts_in_sample_count_and_tail_rank():
         "median_seconds": 15.5, "p95_seconds": None,
     }
     assert summarize([*range(1, 30), None])["p95_seconds"] == 29
+
+
+def test_preflight_budgets_both_windows_and_all_t6_trials_without_sending():
+    w3 = Mock()
+    estimate = w3.eth.contract.return_value.constructor.return_value.estimate_gas
+    estimate.return_value = 400_000
+    w3.eth.get_block.return_value = SimpleNamespace(number=42, baseFeePerGas=2)
+    w3.eth.get_balance.side_effect = [0, 37_800_000]
+    fees = {"maxFeePerGas": 10, "maxPriorityFeePerGas": 1}
+
+    result = preflight(w3, "admin", "writer", fees, "example.org")
+
+    assert result["observed_block"] == 42
+    assert result["deployment_gas_limit"] == 440_000
+    assert result["wallets"]["admin"]["t5_02_budget_wei"] == 31_400_000
+    assert result["wallets"]["admin"]["t6_budget_wei"] == 29_700_000
+    assert result["wallets"]["writer"]["covers_total_budget"] is True
+    assert result["ready"] is False
+    w3.eth.get_balance.assert_any_call("admin", block_identifier=42)
+    w3.eth.get_balance.assert_any_call("writer", block_identifier=42)
+    w3.eth.send_raw_transaction.assert_not_called()

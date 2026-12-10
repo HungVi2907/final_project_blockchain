@@ -17,6 +17,7 @@ from credit_audit.storage import get
 RPC_ERRORS = (Web3Exception, RequestException, OSError)
 DEFAULT_RPC = "http://127.0.0.1:8545"
 ANVIL_CHAIN_ID = 31337
+SEPOLIA_CHAIN_ID = 11155111
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,16 @@ def connect_anvil(rpc_url: str):
     w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 5}))
     if w3.eth.chain_id != ANVIL_CHAIN_ID or "anvil" not in w3.client_version.lower():
         raise ValueError("Expected a local Anvil node on chain 31337")
+    return w3
+
+
+def connect_sepolia(rpc_url: str):
+    url = urlsplit(rpc_url)
+    if url.scheme != "https" or not url.hostname or url.username or url.password or url.fragment:
+        raise ValueError("Use an HTTPS Sepolia endpoint")
+    w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 8}))
+    if w3.eth.chain_id != SEPOLIA_CHAIN_ID:
+        raise ValueError("Expected Ethereum Sepolia chain 11155111")
     return w3
 
 
