@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 
+from hexbytes import HexBytes
 from web3 import Web3
 
 from credit_audit.chain import compile_registry, connect_anvil, deploy
@@ -15,6 +16,7 @@ CONTRACT = Path(__file__).resolve().parents[1] / "contracts/DecisionRegistry.vy"
 POPULATIONS = (1, 10, 100)
 SAMPLES = 10
 GAS_RANGES = {"register": (90_000, 105_000), "grant": (45_000, 55_000), "revoke": (23_000, 35_000)}
+SLOT_STATES = {"register": "new_commitment", "grant": "disabled_to_enabled", "revoke": "enabled_to_disabled"}
 
 
 def digest(label):
@@ -68,9 +70,21 @@ def measure(w3, registry, admin, population, writer_candidates):
                     state_matches = read_writer(writer).call() == (operation == "grant")
                 if not state_matches:
                     raise RuntimeError(f"Unexpected contract state after {operation}")
-                rows.append({"population": population, "operation": operation,
-                             "sample": index + 1, "gas_used": measured.gasUsed,
-                             "tx_hash": w3.to_hex(measured.transactionHash)})
+                transaction = w3.eth.get_transaction(measured.transactionHash)
+                rows.append({
+                    "population": population,
+                    "operation": operation,
+                    "sample": index + 1,
+                    "calldata_bytes": len(HexBytes(transaction.input)),
+                    "slot_state": SLOT_STATES[operation],
+                    "receipt_status": measured.status,
+                    "block_number": measured.blockNumber,
+                    "block_hash": w3.to_hex(measured.blockHash),
+                    "gas_used": measured.gasUsed,
+                    "effective_gas_price_wei": measured.effectiveGasPrice,
+                    "fee_wei": measured.gasUsed * measured.effectiveGasPrice,
+                    "tx_hash": w3.to_hex(measured.transactionHash),
+                })
             finally:
                 if not w3.manager.request_blocking("evm_revert", [snapshot]):
                     raise RuntimeError("Anvil snapshot restoration failed")

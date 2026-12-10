@@ -1,0 +1,89 @@
+{
+  "seed": 2341,
+  "profiles": 40,
+  "chain_id": 31337,
+  "network": "anvil/v1.9.0",
+  "registry": "0x1f10F3Ba7ACB61b2F50B9d6DdCf91a6f787C0E82",
+  "baselines": {
+    "B0": {
+      "detected": 0,
+      "changed": 40,
+      "false_alerts": 0,
+      "originals": 40,
+      "covered": 80,
+      "verdicts": 80,
+      "verification_ms": {
+        "original": {
+          "median": 0.10705000022426248,
+          "p95": 0.21933997923042622
+        },
+        "changed": {
+          "median": 0.06634999590460211,
+          "p95": 0.10992499301210046
+        }
+      }
+    },
+    "B1": {
+      "detected": 0,
+      "changed": 40,
+      "false_alerts": 0,
+      "originals": 40,
+      "covered": 80,
+      "verdicts": 80,
+      "verification_ms": {
+        "original": {
+          "median": 0.40934998833108693,
+          "p95": 0.7646749974810512
+        },
+        "changed": {
+          "median": 0.21124999329913408,
+          "p95": 0.3713199854246339
+        }
+      }
+    },
+    "B2": {
+      "detected": 40,
+      "changed": 40,
+      "false_alerts": 0,
+      "originals": 40,
+      "covered": 80,
+      "verdicts": 80,
+      "verification_ms": {
+        "original": {
+          "median": 353.9629500010051,
+          "p95": 360.11281000683084
+        },
+        "changed": {
+          "median": 353.94510001060553,
+          "p95": 358.4574699823861
+        }
+      }
+    }
+  },
+  "paired_gains": {
+    "B0": {
+      "rate_gain": 1.0,
+      "ci95": [
+        0.7924735091993684,
+        1.0
+      ]
+    },
+    "B1": {
+      "rate_gain": 1.0,
+      "ci95": [
+        0.7924735091993684,
+        1.0
+      ]
+    }
+  },
+  "paired_ci_method": "Bonferroni exact binomial bounds for discordant pairs",
+  "gas": {
+    "median": 93507.0,
+    "p95": 93507.0
+  },
+  "submit_to_receipt_ms": {
+    "median": 645.066199998837,
+    "p95": 757.3393500206292
+  },
+  "passes": true
+}

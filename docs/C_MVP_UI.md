@@ -129,7 +129,7 @@ Chi tiết từng giao dịch và giá trị nhỏ nhất, lớn nhất của m�
 
 ## Đo độ trễ trên Sepolia
 
-T5-02 đang chờ ETH thử nghiệm để thực hiện hai cửa sổ đo trên Sepolia. Các số độ trễ trong dashboard là kết quả từ Anvil.
+T5-02 đã hoàn tất hai cửa sổ đo trên Sepolia, với 90/90 biên nhận đúng hạn. Các số độ trễ trong tab nghiên cứu của dashboard là kết quả từ Anvil. [Nhật ký và kết quả Sepolia](references/blockchain_evidence_2026-12-10/README.md)
 
 T5-02 dùng hai tài khoản testnet riêng cho admin và writer. Chạy preflight bằng RPC HTTPS và hai địa chỉ công khai để xem số dư, điều kiện phí và ngân sách tách theo ví cho cả T5-02 lẫn T6. Preflight lấy gas triển khai từ RPC đang cấu hình, cộng 10% đệm cho giao dịch triển khai và báo thêm ngân sách dự phòng 20%. Chi phí thực được ghi theo biên nhận.
 
@@ -171,7 +171,9 @@ uv run --locked python scripts/heloc_t6.py --sepolia --case changed --trial 1 \
 
 Mỗi lượt có hợp đồng và SQLite riêng. Script xuất `decision_record.json`, `deployment.json`, `receipt.json`, `transactions.jsonl` và `summary.json`. Lượt `changed` còn tạo hai bản sao SQLite cho ca sửa xác suất và ca thiếu bản ghi. Bản sao giữ nguyên cam kết gốc trên chuỗi. Dùng `changed.json` để demo sửa trên web và `unregistered.json` để demo một Decision ID chưa có cam kết qua luồng tải tệp.
 
-Ngày 27/11/2026, sáu lượt diễn tập Anvil dùng sáu hợp đồng mới và sáu vị trí HELOC khác nhau. Ba lượt `clean` trả `VERIFIED`. Cả ba lượt `changed` trả `VERIFIED` trên bản gốc, `MISMATCH` trên bản sao sửa và `NOT_FOUND` trên bản sao thiếu hồ sơ. Luồng tải tệp Anvil qua trình duyệt được kiểm tra lần lượt với ba trạng thái ở 375, 768 và 1440 px, dùng bàn phím cho nút xác minh. Kết quả và biên nhận của từng lượt nằm trong `artifacts/role_c_formal/t6-anvil/`. T6 chính thức trên Sepolia đang chờ cấp ETH thử nghiệm.
+Ngày 27/11/2026, sáu lượt diễn tập Anvil dùng sáu hợp đồng mới và sáu vị trí HELOC khác nhau. Ba lượt `clean` trả `VERIFIED`. Cả ba lượt `changed` trả `VERIFIED` trên bản gốc, `MISMATCH` trên bản sao sửa và `NOT_FOUND` trên bản sao thiếu hồ sơ. Luồng tải tệp Anvil qua trình duyệt được kiểm tra lần lượt với ba trạng thái ở 375, 768 và 1440 px, dùng bàn phím cho nút xác minh. Kết quả và biên nhận của từng lượt nằm trong `artifacts/role_c_formal/t6-anvil/`.
+
+Ngày 10/12/2026, sáu lượt T6 chính thức trên Sepolia đã ghi biên nhận thành công. Bản sao SQLite thiếu hồ sơ được kiểm tra bằng đúng Decision ID gốc. Dashboard kiểm tra thêm tệp dùng ID chưa được đăng ký. [Kết quả T6 trên Sepolia](references/blockchain_evidence_2026-12-10/README.md)
 
 Đặt `SEPOLIA_AUDIT_MANIFEST` và `SEPOLIA_AUDIT_RPC_URL` trong môi trường của Streamlit. Chọn **Nạp JSON để kiểm toán · Sepolia**, tải tệp của lượt tương ứng và mở tab **Xác minh**. Dashboard chỉ cần RPC và manifest có hash giao dịch đăng ký. Đối chiếu Decision ID, mã giao dịch và gas với `receipt.json` của lượt đó.
 

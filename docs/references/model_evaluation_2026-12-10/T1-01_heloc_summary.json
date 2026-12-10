@@ -1,0 +1,46 @@
+{
+  "author_commit": "4c68c73b34eef7c5e38847274048cb3ab66d702c",
+  "fold_id": "K05N01",
+  "test_fold": 5,
+  "fits": 21,
+  "train_rows": 4674,
+  "test_rows": 1168,
+  "scikit_learn": "1.5.2",
+  "xgboost": "2.1.4",
+  "confidence_interval": "Student t across seven training seeds on the same split",
+  "models": {
+    "logreg": {
+      "mean_auc": 0.7882486341614268,
+      "ci95": [
+        0.7882486341614268,
+        0.7882486341614268
+      ],
+      "paper_auc": 0.788,
+      "passes": true,
+      "sd_auc": 0.0
+    },
+    "rf": {
+      "mean_auc": 0.7871395543064148,
+      "ci95": [
+        0.7858644813063839,
+        0.7884146273064457
+      ],
+      "paper_auc": 0.79,
+      "passes": true,
+      "sd_auc": 0.0013786872052445264
+    },
+    "xgb": {
+      "mean_auc": 0.7893328901501846,
+      "ci95": [
+        0.7885685182980043,
+        0.7900972620023649
+      ],
+      "paper_auc": 0.785,
+      "passes": true,
+      "sd_auc": 0.0008264857718926081
+    }
+  },
+  "dataset_sha256": "6cf2bde0b1f1cec74cf6914d193c8329e4eac7dda495cbd124b3742bb35ced25",
+  "handoff_zip_sha256": "613823f7f6f82db9b8e1c77da941e5c47b7a8141cc9ffbc4c1198e05a3ba4663",
+  "runner_sha256": "159a618b734a37ac34eedc8d8240053b6f35df903890902aafe0b3be1a2120e0"
+}

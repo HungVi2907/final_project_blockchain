@@ -1,0 +1,18 @@
+{
+  "trial": "clean-1",
+  "chain_id": 11155111,
+  "viewport": [
+    1440,
+    1800
+  ],
+  "checks": [
+    {
+      "file": "decision_record.json",
+      "decision_id": "124df0dc9456612c907eade1225ab3bc9ee5cee3105107a92030287d072ab16d",
+      "status": "VERIFIED",
+      "transaction_hash": "0x95938549b777168c1e32cd02484397b35d9828eca7d81bba9d83f4f5093dfb28",
+      "gas_used": 351367,
+      "screenshot": "dashboard-verified.png"
+    }
+  ]
+}

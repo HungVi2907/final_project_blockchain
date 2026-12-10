@@ -60,6 +60,8 @@ Các kết quả của lần chạy nằm trong `artifacts/role_b_heloc/`.
 
 ## Cách chạy lại
 
+Riêng phép thử độ nhạy mẫu nền T2-01 có runner `scripts/heloc_shap_sensitivity.py` và [gói kết quả 800 lượt giải thích](references/heloc_shap_sensitivity_2026-12-10/README.md). Các lệnh dưới đây thuộc quy trình tạo lại toàn bộ gói bàn giao của B.
+
 Chạy từ thư mục gốc dự án và chọn một thư mục đầu ra mới cho mỗi lần chạy. Mỗi lần tạo các decision ID mới. Sau khi có môi trường Python 3.10, chạy:
 
 ```powershell

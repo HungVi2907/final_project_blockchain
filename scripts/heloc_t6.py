@@ -3,11 +3,13 @@
 import argparse
 from contextlib import closing
 from dataclasses import asdict
+from functools import partial
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import subprocess
+from time import sleep
 
 from web3 import Web3
 
@@ -16,7 +18,7 @@ from credit_audit.chain import compile_registry, connect_anvil, connect_sepolia,
 from credit_audit.mvp import read_only
 from credit_audit.records import canonical_serialize, commitments, create_record
 from credit_audit.storage import connect, get, save
-from sepolia_latency import GAS_BUDGET, estimate_limit, save_json, send
+from sepolia_latency import GAS_BUDGET, call_at_receipt_block, estimate_limit, read_at_receipt_block, save_json, send
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +35,17 @@ def rebuild(args):
     return record, raw, data["configuration"]
 
 
+def inspect_trial(db, registry, w3, decision_id, *, recorded):
+    # A recent receipt can be visible before the commitment at a load-balanced backend.
+    result = inspect_decision(db, registry, w3, decision_id, expected_chain_id=w3.eth.chain_id)
+    for _ in range(5):
+        if not recorded or result.status not in {"NOT_FOUND", "PENDING", "UNAVAILABLE"}:
+            break
+        sleep(3)
+        result = inspect_decision(db, registry, w3, decision_id, expected_chain_id=w3.eth.chain_id)
+    return result
+
+
 def audit_copies(output, w3, registry, original, record, raw):
     decision_id = record["decision_id"]
     altered = record | {"risk_probability": "0.00000000" if record["risk_probability"] != "0.00000000" else "1.00000000"}
@@ -45,8 +58,8 @@ def audit_copies(output, w3, registry, original, record, raw):
                             (json.dumps(altered), changed_bytes, decision_id))
         with missing:
             missing.execute("DELETE FROM decisions WHERE decision_id=?", (decision_id,))
-        changed_result = inspect_decision(changed, registry, w3, decision_id)
-        missing_result = inspect_decision(missing, registry, w3, decision_id)
+        changed_result = inspect_trial(changed, registry, w3, decision_id, recorded=True)
+        missing_result = inspect_trial(missing, registry, w3, decision_id, recorded=False)
     if (changed_result.status, missing_result.status) != ("MISMATCH", "NOT_FOUND"):
         raise RuntimeError("Verification of the SQLite copies disagrees with the T6 outcomes")
     if get(original, decision_id)["canonical_bytes"] != raw:
@@ -80,9 +93,9 @@ def run(args, w3, record, raw, configuration, *, signers=None):
     anchor = commitments(record, raw)
     (output / "decision_record.json").write_bytes(raw)
     with (output / "transactions.jsonl").open("x", encoding="utf-8") as journal:
-        def submit(call, sender_index, operation):
+        def submit(call, sender_index, operation, *, state_block=None):
             if signers:
-                return send(w3, call, signers[sender_index], operation, fees, journal)[0]
+                return send(w3, call, signers[sender_index], operation, fees, journal, state_block=state_block)[0]
             result = local_receipt(w3, call, (admin, writer)[sender_index])
             journal.write(w3.to_json({"operation": operation, "receipt": result}) + "\n")
             journal.flush()
@@ -90,15 +103,20 @@ def run(args, w3, record, raw, configuration, *, signers=None):
 
         deployed = submit(constructor, 0, "deploy")
         registry = w3.eth.contract(address=deployed.contractAddress, abi=compiled["abi"])
-        submit(registry.functions.grant_writer(writer), 0, "grant")
-        registered = submit(registry.functions.register_record(record_id, *anchor), 1, "register")
+        granted = submit(registry.functions.grant_writer(writer), 0, "grant", state_block=deployed.blockNumber)
+        registered = submit(
+            registry.functions.register_record(record_id, *anchor), 1, "register", state_block=granted.blockNumber,
+        )
 
     tx_hash = w3.to_hex(registered.transactionHash)
+    (output / "receipt.json").write_text(w3.to_json(registered) + "\n", encoding="utf-8")
+    runtime = read_at_receipt_block(partial(w3.eth.get_code, registry.address), deployed.blockNumber)
+    if not runtime:
+        raise RuntimeError("Deployed registry bytecode is missing at the receipt block")
     manifest = {"chain_id": w3.eth.chain_id, "contract_address": registry.address, "abi": compiled["abi"],
-                "runtime_bytecode_sha256": sha256(w3.eth.get_code(registry.address)).hexdigest(),
+                "runtime_bytecode_sha256": sha256(runtime).hexdigest(),
                 "min_confirmations": 1, "registration_tx_hash": tx_hash}
     save_json(output / "deployment.json", manifest)
-    (output / "receipt.json").write_text(w3.to_json(registered) + "\n", encoding="utf-8")
     event, = registry.events.RecordRegistered().process_receipt(registered)
     if event.args.writer != writer:
         raise RuntimeError("Unexpected writer address in the registration event")
@@ -110,13 +128,13 @@ def run(args, w3, record, raw, configuration, *, signers=None):
             db.execute("UPDATE decisions SET tx_hash=?, chain_id=?, block_number=?, status='CONFIRMED' WHERE decision_id=?",
                        (tx_hash, w3.eth.chain_id, registered.blockNumber, decision_id))
     with closing(read_only(db_path)) as db:
-        result = inspect_decision(db, registry, w3, decision_id, expected_chain_id=w3.eth.chain_id)
+        result = inspect_trial(db, registry, w3, decision_id, recorded=True)
         if result.status != "VERIFIED" or get(db, decision_id)["canonical_bytes"] != raw:
             raise RuntimeError("The original decision failed the read-only round trip")
         outcomes = {"original": asdict(result)}
         if args.case == "changed":
             outcomes.update(audit_copies(output, w3, registry, db, record, raw))
-    if tuple(registry.functions.get_record(record_id).call()) != (*anchor, True):
+    if tuple(call_at_receipt_block(registry.functions.get_record(record_id), registered.blockNumber)) != (*anchor, True):
         raise RuntimeError("The original registration changed")
     save_json(output / "summary.json", {"case": args.case, "trial": args.trial, "configuration": configuration,
                                       "network": "sepolia" if signers else "anvil", "chain_id": w3.eth.chain_id,

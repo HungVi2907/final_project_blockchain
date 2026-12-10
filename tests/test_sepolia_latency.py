@@ -4,9 +4,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from web3 import Web3
-from web3.exceptions import BadResponseFormat, TimeExhausted
+from web3.exceptions import BadResponseFormat, TimeExhausted, Web3RPCError
 
-from scripts.sepolia_latency import SETTLEMENT_TIMEOUT, preflight, run_samples, send, summarize
+from scripts.sepolia_latency import SETTLEMENT_TIMEOUT, preflight, read_at_receipt_block, run_samples, send, summarize
 
 
 def test_late_receipt_settles_without_resubmission():
@@ -66,7 +66,7 @@ def test_state_checks_use_receipt_block(monkeypatch):
     decision = (b"a" * 32, b"b" * 32, b"c" * 32)
     parts = iter(decision)
     monkeypatch.setattr("scripts.sepolia_latency.token_bytes", lambda _: next(parts))
-    monkeypatch.setattr("scripts.sepolia_latency.send", lambda *args: (
+    monkeypatch.setattr("scripts.sepolia_latency.send", lambda *args, **kwargs: (
         SimpleNamespace(blockNumber=42), {"latency_seconds": 1, "within_timeout": True}
     ))
     registry = Mock()
@@ -76,6 +76,60 @@ def test_state_checks_use_receipt_block(monkeypatch):
     run_samples(Mock(), registry, Mock(), writer, {}, io.StringIO(), samples=1)
     registry.functions.get_record.return_value.call.assert_called_once_with(block_identifier=42)
     registry.functions.writers.return_value.call.assert_called_once_with(block_identifier=42)
+
+
+def test_gas_estimate_uses_prior_receipt_instead_of_stale_active_writer_state():
+    signed = SimpleNamespace(hash=b"h" * 32, raw_transaction=b"signed")
+    signer = Mock(address="admin")
+    signer.sign_transaction.return_value = signed
+    call = Mock()
+    call.estimate_gas.side_effect = lambda _, block_identifier=None: 130_319 if block_identifier == 41 else 21_469
+    w3 = Mock(to_hex=Web3.to_hex)
+    w3.eth.get_balance.return_value = 1_000_000
+    w3.eth.get_transaction_count.return_value = 0
+    w3.eth.send_raw_transaction.return_value = signed.hash
+    w3.eth.wait_for_transaction_receipt.return_value = SimpleNamespace(
+        status=1, blockNumber=42, gasUsed=129_223, effectiveGasPrice=1,
+    )
+    journal = io.StringIO()
+
+    send(w3, call, signer, "grant", {"maxFeePerGas": 1}, journal, state_block=41)
+
+    assert call.build_transaction.call_args.args[0]["gas"] == 143_351
+    assert json.loads(journal.getvalue().splitlines()[0])["estimated_at_block"] == 41
+
+
+def test_samples_estimate_each_write_at_previous_receipt_block(monkeypatch):
+    observed = []
+    decisions = iter((b"a" * 32, b"b" * 32, b"c" * 32, b"d" * 32, b"e" * 32, b"f" * 32))
+    monkeypatch.setattr("scripts.sepolia_latency.token_bytes", lambda _: next(decisions))
+    registry = Mock()
+    registry.functions.get_record.return_value.call.side_effect = [
+        [b"b" * 32, b"c" * 32, True],
+        [b"e" * 32, b"f" * 32, True],
+    ]
+    registry.functions.writers.return_value.call.return_value = False
+
+    def capture_send(*args, state_block=None):
+        observed.append(state_block)
+        return SimpleNamespace(blockNumber=40 + len(observed)), {"latency_seconds": 1, "within_timeout": True}
+
+    monkeypatch.setattr("scripts.sepolia_latency.send", capture_send)
+
+    run_samples(Mock(), registry, Mock(), SimpleNamespace(address="writer"), {}, io.StringIO(), samples=2)
+
+    assert observed == [None, 41, 42, 43, 44, 45]
+
+
+def test_receipt_block_reader_retries_when_rpc_backend_has_not_seen_block(monkeypatch):
+    monkeypatch.setattr("scripts.sepolia_latency.sleep", lambda _: None)
+    read = Mock(side_effect=[Web3RPCError("block not found: 0xbbcd02"), 130_319])
+
+    assert read_at_receipt_block(read, 12_307_714) == 130_319
+    assert [call.kwargs for call in read.call_args_list] == [
+        {"block_identifier": 12_307_714},
+        {"block_identifier": 12_307_714},
+    ]
 
 
 def test_preflight_budgets_both_windows_and_all_t6_trials_without_sending():

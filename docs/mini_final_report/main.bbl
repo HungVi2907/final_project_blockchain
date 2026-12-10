@@ -1,0 +1,36 @@
+\begin{thebibliography}{1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{breiman2001}
+Breiman, L.: Random forests. Machine Learning  \textbf{45},  5--32 (2001).
+  \doi{10.1023/A:1010933404324}
+
+\bibitem{chen2016}
+Chen, T., Guestrin, C.: {XGBoost}: A scalable tree boosting system. In:
+  Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining. pp. 785--794 (2016). \doi{10.1145/2939672.2939785}
+
+\bibitem{cheon2025}
+Cheon, S.H., Wernerfelt, A., Friedler, S., Ustun, B.: Feature responsiveness
+  scores: Model-agnostic explanations for recourse. In: International
+  Conference on Learning Representations (2025),
+  \url{https://openreview.net/forum?id=wsWCVrH9dv}
+
+\bibitem{lundberg2020}
+Lundberg, S.M., Erion, G., Chen, H., DeGrave, A., Prutkin, J.M., Nair, B.,
+  Katz, R., Himmelfarb, J., Bansal, N., Lee, S.I.: From local explanations to
+  global understanding with explainable {AI} for trees. Nature Machine
+  Intelligence  \textbf{2},  56--67 (2020). \doi{10.1038/s42256-019-0138-9}
+
+\bibitem{lundberg2017}
+Lundberg, S.M., Lee, S.I.: A unified approach to interpreting model
+  predictions. In: Advances in Neural Information Processing Systems. vol.~30
+  (2017), \url{https://arxiv.org/abs/1705.07874}
+
+\bibitem{nist2015}
+{National Institute of Standards and Technology}: Secure hash standard (shs).
+  Tech. Rep. FIPS PUB 180-4, NIST (2015). \doi{10.6028/NIST.FIPS.180-4}
+
+\end{thebibliography}

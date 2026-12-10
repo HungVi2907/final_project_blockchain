@@ -42,6 +42,8 @@ T1-01 dùng checkout của tác giả ở commit đã ghim, dữ liệu chuẩn 
 "$HELOC_PYTHON" scripts/heloc_e3.py prepare --output artifacts/heloc_e3/profiles.json
 ```
 
+Kết quả theo từng lượt của T1-01 và phép kiểm tra độ vững độc lập trên German Credit (T7-01) có trong [gói kết quả đánh giá mô hình](docs/references/model_evaluation_2026-12-10/README.md).
+
 Mở Anvil local trên cổng 18545, chain ID 31337. Chạy nhóm đầu trước. Mỗi nhóm có một registry mới và 40 hồ sơ lấy mẫu không hoàn lại trong nhóm.
 
 ```bash
@@ -53,9 +55,9 @@ Mỗi thư mục seed lưu SQLite của ba baseline, từng kết quả đối c
 
 Lượt chạy ngày 25/11/2026 neo 200 bản ghi thuộc 5 nhóm. Trong kịch bản này, B0 và B1 phát hiện 0/200, B2 phát hiện 200/200, cả ba baseline có 0/200 cảnh báo sai. Gas đăng ký trung vị là 93.507. Thời gian từ bắt đầu gửi đến receipt trên Anvil có trung vị 65,0 ms và p95 83,1 ms. Kết quả tổng hợp nằm ở `artifacts/heloc_e3/summary.json`.
 
-Gói B cung cấp ba hồ sơ để kiểm toán và báo cáo độ nhạy SHAP. Lệnh tạo lại toàn bộ đầu ra T2-01 trong báo cáo cần `scripts/role_b_heloc.py` từ B. Script có sẵn `scripts/heloc_e3.py prepare` tính lại dự đoán và SHAP với mẫu nền cố định cho E3. [Báo cáo người B](docs/ROLE_B_HELOC_REPORT.md)
+Gói B cung cấp ba hồ sơ để kiểm toán và báo cáo độ nhạy SHAP. Runner `scripts/heloc_shap_sensitivity.py` chạy T2-01 và lưu chi tiết 800 giải thích. Script `scripts/heloc_e3.py prepare` tính lại dự đoán và SHAP với mẫu nền cố định cho E3. [Báo cáo người B](docs/ROLE_B_HELOC_REPORT.md) · [Kết quả và cách chạy lại T2-01](docs/references/heloc_shap_sensitivity_2026-12-10/README.md)
 
-Dashboard chính cho phép chọn, đăng ký và xác minh ba hồ sơ HELOC của B. T5-02 có runner riêng và còn chờ kết quả trên Sepolia. [Hướng dẫn chạy dashboard và đo trên Sepolia](docs/C_MVP_UI.md)
+Dashboard chính cho phép chọn, đăng ký và xác minh hồ sơ HELOC. Gói bằng chứng ngày 10/12/2026 lưu dữ liệu từng lượt B0/B1/B2, 90 giao dịch đo gas Anvil, hai đợt Sepolia và sáu lượt kiểm thử đầu-cuối trên Sepolia. [Hướng dẫn chạy dashboard](docs/C_MVP_UI.md) · [Kết quả kiểm toán blockchain](docs/references/blockchain_evidence_2026-12-10/README.md)
 
 Để demo một hồ sơ HELOC của B với phiên Anvil đang chạy, đăng ký fixture bằng `heloc_pilot.py` rồi mở dashboard pilot.
 

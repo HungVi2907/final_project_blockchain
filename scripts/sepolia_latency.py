@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from hashlib import sha256
 import json
 from math import ceil
@@ -33,8 +34,9 @@ def save_json(path, value):
         file.write("\n")
 
 
-def estimate_limit(call, sender):
-    estimated = call.estimate_gas({"from": sender})
+def estimate_limit(call, sender, *, state_block=None):
+    estimate = partial(call.estimate_gas, {"from": sender})
+    estimated = estimate() if state_block is None else read_at_receipt_block(estimate, state_block)
     return (estimated * 11 + 9) // 10
 
 
@@ -72,8 +74,8 @@ def preflight(w3, admin, writer, fees, provider):
     }
 
 
-def send(w3, call, signer, operation, fees, journal):
-    gas_limit = estimate_limit(call, signer.address)
+def send(w3, call, signer, operation, fees, journal, *, state_block=None):
+    gas_limit = estimate_limit(call, signer.address, state_block=state_block)
     if w3.eth.get_balance(signer.address) < gas_limit * fees["maxFeePerGas"]:
         raise ValueError(f"Insufficient Sepolia balance for {operation} at the current gas estimate")
     tx = call.build_transaction({
@@ -86,6 +88,8 @@ def send(w3, call, signer, operation, fees, journal):
         "submitted_at": datetime.now(timezone.utc).isoformat(),
         "gas_limit": gas_limit,
     }
+    if state_block is not None:
+        record["estimated_at_block"] = state_block
 
     def log(status, **details):
         journal.write(json.dumps(record | {"status": status} | details) + "\n")
@@ -142,18 +146,24 @@ def send(w3, call, signer, operation, fees, journal):
     return receipt, details
 
 
-def call_at_receipt_block(call, block_number):
+def read_at_receipt_block(read, block_number):
     # Load-balanced RPC backends can lag behind the node that returned a receipt.
-    for attempt in range(5):
+    for attempt in range(10):
         try:
-            return call.call(block_identifier=block_number)
+            return read(block_identifier=block_number)
         except Web3RPCError as error:
-            if "header not found" not in str(error).lower() or attempt == 4:
+            message = str(error).lower()
+            lag = "header not found" in message or "block not found" in message
+            if not lag or attempt == 9:
                 raise
-            sleep(2)
+            sleep(3)
 
 
-def run_samples(w3, registry, admin, writer, fees, journal, *, samples=SAMPLES):
+def call_at_receipt_block(call, block_number):
+    return read_at_receipt_block(call.call, block_number)
+
+
+def run_samples(w3, registry, admin, writer, fees, journal, *, samples=SAMPLES, state_block=None):
     timings = {key: [] for key in ("grant", "register", "revoke")}
     for _ in range(samples):
         decision = (token_bytes(32), token_bytes(32), token_bytes(32))
@@ -162,11 +172,14 @@ def run_samples(w3, registry, admin, writer, fees, journal, *, samples=SAMPLES):
             ("register", writer, registry.functions.register_record(*decision)),
             ("revoke", admin, registry.functions.revoke_writer(writer.address)),
         ):
-            receipt, result = send(w3, call, signer, name, fees, journal)
+            receipt, result = send(w3, call, signer, name, fees, journal, state_block=state_block)
+            state_block = receipt.blockNumber
             timings[name].append(result["latency_seconds"] if result["within_timeout"] else None)
-            if name == "register" and tuple(call_at_receipt_block(registry.functions.get_record(decision[0]), receipt.blockNumber)) != (*decision[1:], True):
+            if name == "register" and tuple(call_at_receipt_block(
+                registry.functions.get_record(decision[0]), state_block
+            )) != (*decision[1:], True):
                 raise RuntimeError("The registered commitments disagree with the receipt")
-        if call_at_receipt_block(registry.functions.writers(writer.address), receipt.blockNumber):
+        if call_at_receipt_block(registry.functions.writers(writer.address), state_block):
             raise RuntimeError("Writer permission was not revoked")
     return timings
 
@@ -222,12 +235,18 @@ def run_window(w3, admin, writer, fees, output, window, provider):
         if window == 1:
             receipt, _ = send(w3, constructor, admin, "deploy", fees, journal)
             registry = w3.eth.contract(address=receipt.contractAddress, abi=compiled["abi"])
+            runtime = read_at_receipt_block(partial(w3.eth.get_code, registry.address), receipt.blockNumber)
+            if not runtime:
+                raise RuntimeError("Deployed registry bytecode is missing at the receipt block")
             save_json(registry_path, setup | {
-                "address": registry.address, "runtime_bytecode_sha256": sha256(w3.eth.get_code(registry.address)).hexdigest(),
+                "address": registry.address, "runtime_bytecode_sha256": sha256(runtime).hexdigest(),
             })
+            state_block = receipt.blockNumber
+        else:
+            state_block = None
         started = datetime.now(timezone.utc).isoformat()
         block = w3.eth.get_block("latest")
-        results = run_samples(w3, registry, admin, writer, fees, journal)
+        results = run_samples(w3, registry, admin, writer, fees, journal, state_block=state_block)
     save_json(destination / "summary.json", {
         "started_at": started, "finished_at": datetime.now(timezone.utc).isoformat(),
         "start_block": block.number, "base_fee_at_start_wei": block.baseFeePerGas,

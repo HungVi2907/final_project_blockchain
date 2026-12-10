@@ -1,0 +1,185 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\begin{document}
+\title{Explainable Credit Risk Assessment with Auditable Blockchain Commitments}
+\titlerunning{Explainable Credit Risk and Blockchain Audit}
+\author{Tran Hung Vi \and Pham Quoc Vinh \and Le Tu Nhan \and Tran Dinh Duy \and Tran Quoc Hai \and Nguyen Van Nguyen}
+\authorrunning{T. H. Vi et al.}
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+Group 07, Super Bells, IS355.R11.CTTT.2}
+\maketitle
+\begin{abstract}
+We build a credit-risk prototype that combines predictive models, local SHAP explanations and a Vyper registry of SHA-256 commitments. The registered HELOC experiment reproduces three classifiers across seven seeds, with mean ROC-AUC values of 0.7882, 0.7871 and 0.7893 for logistic regression, random forest and XGBoost. A separate German Credit evaluation yields mean ROC-AUC 0.7715 over 15 logistic-regression fits. Across 800 HELOC explanations, the median top-five feature overlap between 100-row and 200-row backgrounds is 1.00. In a paired modification experiment, the independent registry detects 200/200 altered records, while two editable-store controls detect 0/200. All arms have zero false alerts. The local gas study covers 90 writes, and two Sepolia windows supply 90 successful measured receipts. Registration has a combined median time to receipt of 7.61 seconds and median gas usage of 351,367. Six independent Sepolia integration trials verify every original record and detect every tested changed copy. These results support auditability under the tested trust boundary and quantify its operational cost.
+\keywords{Credit risk \and SHAP \and Blockchain \and Auditability \and HELOC}
+\end{abstract}
+
+\section{Introduction}
+A credit-risk prediction becomes more useful to an auditor when its model version, predicted probability and feature contributions can be inspected together. Preserving that record also requires evidence of whether it has changed since registration. Super Bells addresses both needs through an off-chain prediction and explanation pipeline connected to an independent blockchain commitment registry.
+
+The project uses the lending benchmark of Cheon et al.~\cite{cheon2025} for data processing and predictive comparison. The registered integration pipeline fixes logistic regression (LR) on FICO HELOC. A supplementary XGBoost model supports an updated demo. This mini final report summarizes the evidence available on 10 December 2026, including the completed reruns that supply per-seed predictions, explanation sensitivity, paired audit results and two Sepolia measurement windows.
+
+We evaluate three project objectives. First, reproduce predictive performance with documented data and splits. Second, explain the model output through SHAP and measure its consistency. Third, detect post-registration edits through independent commitments and quantify registration cost and latency. The hypothesis identifiers H1--H4 follow the Week 4 protocol, with H2 covering integrity and H4 covering cost and latency.
+
+\section{Background and System Design}
+SHAP expresses an individual prediction as a base value plus feature contributions~\cite{lundberg2017}. Efficient tree explanations extend this framework to ensembles~\cite{lundberg2020}. LR, random forest (RF) and XGBoost provide the predictive candidates used here~\cite{breiman2001,chen2016}. SHAP describes model attribution under an explanation convention. Causal effects and recourse require additional assumptions and evidence.
+
+\paragraph{Data and prediction.} Each HELOC row is a credit profile with a Good or Bad outcome label and 43 author-derived features. The pipeline predicts $P(\mathrm{Bad})$. The author encoding is Bad $=-1$ and Good $=+1$; the supplementary retraining uses Bad $=1$. Feature order, label mapping, dataset checksums and the fitted artifact are recorded in the handoff manifest.
+
+\paragraph{Explanation.} For the registered LR model, let $x$ be the scaled feature vector, $\mu$ the mean of scaled training-background rows and $(b,\beta)$ the Bad-oriented intercept and coefficients. Linear interventional SHAP is computed as
+\begin{equation}
+\phi_i=\beta_i(x_i-\mu_i),\qquad
+\phi_0=b+\beta^\top\mu,\qquad
+z=\phi_0+\sum_i\phi_i,\quad P(\mathrm{Bad})=\sigma(z).
+\end{equation}
+The saved LR classifier is oriented toward Good, so its coefficients, intercept and margin are negated for Bad. Additivity and probability agreement are checked before rounding. The supplementary XGBoost path uses exact native TreeSHAP with the tree-path-dependent convention and explains the raw Bad margin.
+
+\paragraph{Canonical record and registry.} The schema-v2 record contains a decision ID, pseudonymous input reference, model version, artifact checksum, probability, all 43 contributions, base value, model output, timestamp and nonce. Canonicalization applies Unicode NFC, sorted keys and feature names, compact UTF-8 JSON and fixed eight-decimal numeric strings. SQLite preserves the canonical bytes. Two SHA-256 digests~\cite{nist2015} are anchored,
+\begin{align}
+h_r&=\mathrm{SHA256}(\mathrm{canonical\ bytes}),\\
+h_m&=\mathrm{SHA256}(\mathrm{UTF8}(\mathrm{version}\Vert\texttt{|}\Vert\mathrm{artifact\ hash})).
+\end{align}
+The Vyper registry stores a 32-byte decision ID and the two digests. An administrator grants or revokes writer permission. Registration rejects unauthorized callers, zero arguments and duplicate IDs. Successful entries are append-only through the tested interface. Streamlit displays the prediction, SHAP values and verification evidence. Figure~\ref{fig:pipeline} shows the implemented sequence.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{.91\linewidth}{\centering HELOC profile $\longrightarrow$ frozen model $\longrightarrow$ SHAP\\[3pt]
+Canonical JSON and SQLite $\longrightarrow$ SHA-256 digests\\[3pt]
+Vyper registry $\longrightarrow$ receipt and commitment verification}}
+\caption{Implemented audit pipeline. Model fitting, scoring and explanation run off-chain. The verifier recomputes the two commitments and checks the registered receipt.}
+\label{fig:pipeline}
+\end{figure}
+
+The registry preserves agreement with an earlier commitment. Input truth, model quality, faithful explanation generation and off-chain availability remain responsibilities of the surrounding system. An authorized writer can anchor a self-consistent incorrect assessment.
+
+\section{Experimental Protocol}
+\paragraph{Prediction experiments.} The author checkout is pinned at commit \texttt{4c68c73}. HELOC uses K05N01 test fold 5 with 4,674 training and 1,168 test profiles. T1-01 runs LR, RF and XGBoost at seeds 2338--2344, giving 21 fits. ROC-AUC uses Bad-class probabilities. The acceptance band for each model is its published AUC $\pm0.02$, applied to the seed-level 95\% Student t interval. LR receives features before scaling when passed to the saved pipeline.
+
+T7-01 evaluates LR independently on German Credit, with 1,000 profiles and 36 features. Five stratified folds are regenerated for each of seeds 2338--2340. Each of the 15 fits uses 800 training and 200 test rows. Scaling is fitted on that fold's training rows, and 100 training rows supply its explanation background. Each profile is held out once per seed. We report mean, descriptive SD and range because the repeated folds share profiles and overlapping training sets.
+
+\paragraph{SHAP sensitivity.} T2-01 fixes the original HELOC LR artifact and the first 40 test profiles. For each seed 2338--2342, 200 training positions are sampled without replacement. Prefixes of sizes 25, 50, 100 and 200 define nested backgrounds. Absolute contributions are ranked with feature-name tie-breaking. Top-five overlap is the intersection size divided by five, relative to the 200-row background of the same seed and profile. H3 requires a median overlap of at least 0.60 for 100 versus 200 rows and every additivity residual at most $10^{-6}$. The design yields 20 configurations and 800 explanations.
+
+\paragraph{Paired integrity experiment.} T1-02 samples 40 test profiles per seed over five sets. Every profile has three equivalent stores. B0 retains the current SQLite record. B1 retains records and hashes in the same editable store. B2 verifies against the independent registry. The changed-probability condition updates canonical bytes in all arms and recomputes the local B1 hashes, while retaining the B2 anchor. Each arm produces 200 original and 200 changed verdicts. H2 requires at least a 20-percentage-point detection gain over each control, a paired 95\% interval excluding zero and zero false alerts. The registered interval uses five seed-level paired detection-rate differences.
+
+\paragraph{Blockchain measurements.} Anvil 1.9.0, Vyper 0.4.3 and Web3.py execute local tests. T5-01 measures 10 calls per function at populations of 1, 10 and 100 existing entries or roles, totaling 90 measured writes. Snapshots restore the intended population and slot preconditions per sample. T5-02 measures 15 grant--register--revoke cycles in each Sepolia window, on 27 November and 10 December 2026. Both windows use the same registry, admin and writer accounts, PublicNode provider and 1-gwei fee caps. Time is measured to the first successful receipt, including polling and RPC overhead. The operational timeout is 120 seconds. H4 requires local registration medians of 90,000--105,000 gas and a Sepolia registration median at most 30 seconds, with at least 27/30 timely registrations.
+
+T6 uses six fresh Sepolia deployments and distinct HELOC test positions 0--5. Three clean trials verify originals. Three changed trials additionally check altered and missing SQLite copies while preserving the original anchor. Dashboard checks compare the decision ID, transaction hash and gas against the receipt.
+
+\section{Results}
+\subsection{Prediction Reproduction and Model Selection}
+Table~\ref{tab:auc} reports T1-01. All three seed-level intervals fall inside their registered tolerance bands, supporting H1 on the fixed HELOC split. The unchanged LR AUC across seeds gives a zero-width seed interval in this run.
+
+\begin{table}[htbp]
+\caption{HELOC test ROC-AUC over seven training seeds per model, on the same 1,168 test profiles. SD and the 95\% t interval describe training-seed variation.}
+\label{tab:auc}\centering
+\begin{tabular}{lrrrr}\toprule
+Model & Published & Mean & SD & 95\% CI\\\midrule
+LR & 0.788 & 0.7882 & 0.0000 & [0.7882, 0.7882]\\
+RF & 0.790 & 0.7871 & 0.0014 & [0.7859, 0.7884]\\
+XGBoost & 0.785 & 0.7893 & 0.0008 & [0.7886, 0.7901]\\\bottomrule
+\end{tabular}
+\end{table}
+
+German Credit yields mean AUC 0.7715, descriptive SD 0.0342 and observed range 0.7157--0.8346 over 15 fits. Its mean meets the expected range 0.70--0.82. The separate historical LR fold-5 pilot gives AUC 0.76024 when evaluated on features before scaling, close to published 0.760. The legacy export of 0.7675 is reproduced by applying scaling twice. For HELOC, the corresponding LR correction was 0.7775 to 0.7882. These corrections preserve the models and correct the evaluation input path.
+
+The earlier reproduction completed nine combinations across three datasets. Give Me Some Credit XGBoost AUC differs from Table 11 by $+0.0427$, and the author implementation resamples evaluation data. The additional robustness evidence here concerns German Credit.
+
+The supplementary HELOC experiment selects XGBoost by validation average precision (AP) on 935 validation profiles. Its remaining training subset has 3,739 profiles. Table~\ref{tab:demo} reports the resulting test scores and locked validation-selected thresholds. XGBoost test AP is 0.7995, with a profile-bootstrap 95\% interval of [0.769, 0.826]. Its paired AP difference from LR is $+0.0006$ with interval [$-0.0101$, $+0.0109$], so the held-out evidence does not demonstrate an improvement. LR remains the registered audit model.
+
+\begin{table}[htbp]
+\caption{Supplementary retraining on a fixed HELOC split, with 1,168 test profiles. Positive class is Bad. Thresholds maximize validation F1.}
+\label{tab:demo}\centering
+\begin{tabular}{lrrrrr}\toprule
+Model & Validation AP & Test AP & Precision & Recall & F1\\\midrule
+LR & 0.7635 & 0.7990 & 0.662 & 0.872 & 0.753\\
+RF & 0.7615 & 0.7981 & 0.624 & 0.934 & 0.748\\
+XGBoost & 0.7667 & 0.7995 & 0.687 & 0.827 & 0.750\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explanation Consistency}
+Table~\ref{tab:shap} reports background sensitivity. All 800 HELOC explanations satisfy additivity, with maximum residual $1.78\times10^{-15}$. Probability reconstruction has maximum error $2.22\times10^{-16}$. H3 is supported for this LR model and background procedure. German Credit also satisfies additivity in all 3,000 held-out explanation instances, with maximum residual $1.78\times10^{-15}$.
+
+\begin{table}[htbp]
+\caption{Top-five absolute SHAP overlap against the same-seed 200-row background. Each row summarizes 40 profiles over five seeds ($n=200$).}
+\label{tab:shap}\centering
+\begin{tabular}{rrrr}\toprule
+Background rows & Explanations & Median overlap & Observed range\\\midrule
+25 & 200 & 1.00 & 0.60--1.00\\
+50 & 200 & 1.00 & 0.60--1.00\\
+100 & 200 & 1.00 & 0.80--1.00\\
+200 & 200 & 1.00 & 1.00--1.00\\\bottomrule
+\end{tabular}
+\end{table}
+
+The supplementary native TreeSHAP run covers all 1,168 test profiles with maximum margin residual $5.96\times10^{-7}$. It uses the tree-path-dependent convention, whose baseline comes from the fitted trees. Its consistency check has a different background interpretation from T2-01. At the locked XGBoost threshold 0.4325, the model identifies 515/623 Bad profiles, misses 108 and flags 235/545 Good profiles. Local attributions help inspect these errors. In the archived examples, test position 1 has $P(\mathrm{Bad})=0.339$ and is a missed Bad profile, whereas position 0 has probability 0.704 and is detected. The explanation describes how the fitted predictor reached each score.
+
+\subsection{Integrity and End-to-End Verification}
+The five paired sets contain 200 anchors for 184 distinct test profiles and yield 1,200 verdicts. Table~\ref{tab:audit} reports full coverage. B2 exposes every changed copy in this scenario. Each seed-level gain against B0 and B1 is 1.00, producing a paired t interval [1.00, 1.00] because the five differences have zero SD. H2 meets its registered numerical criteria. Profile overlap and the deterministic edit condition limit the interpretation of that degenerate interval.
+
+\begin{table}[htbp]
+\caption{Paired changed-record-and-local-hash experiment on Anvil. Counts are per arm across five sets of 40.}
+\label{tab:audit}\centering
+\begin{tabular}{lrrr}\toprule
+Arm & Changes detected & False alerts & Verdict coverage\\\midrule
+B0 & 0/200 & 0/200 & 400/400\\
+B1 & 0/200 & 0/200 & 400/400\\
+B2 & 200/200 & 0/200 & 400/400\\\bottomrule
+\end{tabular}
+\end{table}
+
+All six original T6 Sepolia records return \texttt{VERIFIED}. All three changed copies return \texttt{MISMATCH}, and all three missing SQLite copies return \texttt{NOT\_FOUND}. Six fresh registries produce 18 successful receipts including deployment and writer grants. Twelve dashboard outcomes are checked across the six trials. For the changed-copy cases, the record hash differs and the model hash remains equal. The dashboard's additional missing-ID upload check uses an unregistered ID, while the missing-SQLite check uses the original ID. The two checks exercise distinct absence conditions. The current Python test suite reports 39 passes.
+
+\subsection{Gas, Latency and Operational Recovery}
+The Anvil study completes all 90 measured writes. Table~\ref{tab:gas} reports medians over ten samples per cell. The local registration criterion is met at each registry population. Registration calldata is fixed at 100 bytes, including the selector; grant and revoke use 36 bytes. Each measurement preserves slot-state and fee evidence before snapshot restoration.
+
+\begin{table}[htbp]
+\caption{Anvil receipt gas by registry population. Each cell contains the median of 10 measured calls. Setup transactions are outside the 90-call sample.}
+\label{tab:gas}\centering
+\begin{tabular}{rrrr}\toprule
+Population & Register & Grant & Revoke\\\midrule
+1 & 93,507 & 47,303 & 25,381\\
+10 & 93,501 & 47,303 & 25,381\\
+100 & 93,507 & 47,303 & 25,381\\\bottomrule
+\end{tabular}
+\end{table}
+
+Both Sepolia windows provide 15 successful receipts per function. Table~\ref{tab:latency} retains the window medians alongside the combined distribution. All 30 registrations arrive within 120 seconds, and the combined median is 7.61 seconds. H4 meets the registered local-gas and public-latency criteria. Upper-tail estimates use the nearest-rank convention and remain descriptive at this sample size.
+
+\begin{table}[htbp]
+\caption{Sepolia time to first receipt in seconds. Each window has $n=15$ per operation; the combined columns have $n=30$. All measured samples are timely.}
+\label{tab:latency}\centering
+\begin{tabular}{lrrrrr}\toprule
+Operation & Window 1 & Window 2 & Combined & p95 & Gas median\\
+ & median & median & median & combined & \\\midrule
+Grant & 5.24 & 5.75 & 5.69 & 13.52 & 129,223\\
+Register & 7.72 & 7.61 & 7.61 & 19.81 & 351,367\\
+Revoke & 5.75 & 5.70 & 5.73 & 17.95 & 25,025\\\bottomrule
+\end{tabular}
+\end{table}
+
+Public registration gas is about 3.35 times the 105,000 planning ceiling. Its median measured fee is 0.000351367 Sepolia ETH at the observed 1-gwei effective price. The 90 measured transactions cost 0.015168294 Sepolia ETH in total; the six T6 trials cost another 0.020255106. These observations motivate revising the public-testnet resource budget. The local-to-public gas discrepancy requires a matched compiler, deployed bytecode, network-fork and client-accounting investigation before assigning a cause.
+
+The initial attempt at window 2 stops after three successes and an out-of-gas grant. A lagging RPC backend estimated the grant at an older state where the writer remained active. The corrected runner estimates dependent calls at the previous receipt block. A fresh measured attempt preserves the same accounts, registry, provider and fee policy. It is interrupted after 19 receipts by a backend that cannot yet read a newly confirmed block. Recovery reconciles those receipts, pending nonces and permissions before continuing to 45. The failed attempt remains archived separately, and the recovered window retains all its observations. Its starting-block metadata is reconstructed from the block preceding its first receipt. All 90 measured receipts and four interrupted-attempt receipts are subsequently checked through a second Sepolia RPC provider.
+
+\section{Discussion and Limitations}
+The complete pipeline supplies evidence for prediction, attribution consistency and post-registration integrity. The audit gain follows from keeping the expected commitments under an independent write authority. It depends on that authority remaining trustworthy. A compromised authorized writer can register false assessments, and an attacker who deletes the off-chain record can prevent explanation retrieval even though the commitment persists.
+
+Predictive intervals cover training-seed variation on one fixed HELOC test fold. The supplementary bootstrap comparisons condition on fitted models, while German Credit repeats splits over the same 1,000 profiles. No external confirmation dataset or completed near-duplicate leakage audit is available. Model-specific search grids also limit equal-budget comparisons. Shared profiles across audit sets constrain population inference. SHAP additivity follows the linear decomposition, so background sensitivity supplies an additional empirical check. Correlated engineered features constrain attribution interpretation.
+
+The Sepolia study uses one provider for the timed runs and two dates. Receipt latency depends on RPC polling and network conditions and measures first inclusion. Anvil provides local logic and accounting evidence. The public-network gas discrepancy, limited testnet sampling and absence of a batch-size experiment constrain scalability claims. Merkle batching and broader temporal and network comparisons remain future work.
+
+\section{Conclusion}
+Super Bells implements the three intended components through reproducible model evaluation, SHAP explanations and blockchain-backed record verification. The HELOC benchmark meets the registered AUC tolerance across 21 fits, and the German Credit extension yields mean AUC 0.7715 across 15 fits. The LR background experiment meets H3 over 800 explanations. Independent commitments detect all 200 tested edits with zero false alerts, while the editable controls detect none under the paired modification. Local registration gas meets the planned range. Two Sepolia windows meet the latency target, and six independent deployments complete the integration checks. The resulting evidence supports the prototype's audit workflow within the tested data, attack condition and trust assumptions.
+
+\paragraph{Code and evidence availability.} The project repository is \url{https://github.com/HungVi2907/final_project_blockchain}. This report describes the local working tree based on \texttt{76b2680}, with evidence added on 10 December 2026. The source package contains a map to the per-run CSV, JSON and receipt files under \texttt{docs/references/}. The final release tag and per-run source commits should be fixed for submission.
+
+\paragraph{Author contributions and AI assistance.} Registered responsibilities cover data preparation (Tran Hung Vi), model evaluation (Pham Quoc Vinh), SHAP and literature (Le Tu Nhan), Vyper and permissions (Tran Dinh Duy), commitments and Web3 verification (Tran Quoc Hai), and Streamlit integration (Nguyen Van Nguyen). OpenAI Codex assisted with experiments, evidence checks and preparation of this draft. The authors should confirm contribution attribution and competing-interest statements before submission.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,78 @@
+{
+  "author_commit": "4c68c73b34eef7c5e38847274048cb3ab66d702c",
+  "dataset_sha256": "16c9ce3353f09a81f1abfcdda46b563f585a923a24fe89fa76dd3822d93d23bd",
+  "dataset_fingerprint": "eb8b3a6789c877c7f05e163b200fb19713932699f5086b15fb112222f7718c74",
+  "runner_sha256": "67ec990fb883f5a6a2efad8cf1ec4844b904405d596f81edda1876e7c1fc8896",
+  "scikit_learn": "1.5.2",
+  "numpy": "2.2.6",
+  "feature_order": [
+    "Age",
+    "Male",
+    "Single",
+    "ForeignWorker",
+    "YearsAtResidence",
+    "LiablePersons",
+    "Housing_is_Renter",
+    "Housing_is_Owner",
+    "Housing_is_Free",
+    "Job_is_Unskilled",
+    "Job_is_Skilled",
+    "Job_is_Management",
+    "YearsEmployed_geq_1",
+    "CreditAmt_geq_1000K",
+    "CreditAmt_geq_2000K",
+    "CreditAmt_geq_5000K",
+    "CreditAmt_geq_10000K",
+    "LoanDuration_leq_6",
+    "LoanDuration_geq_12",
+    "LoanDuration_geq_24",
+    "LoanDuration_geq_36",
+    "LoanRate",
+    "HasGuarantor",
+    "LoanRequiredForBusiness",
+    "LoanRequiredForEducation",
+    "LoanRequiredForCar",
+    "LoanRequiredForHome",
+    "NoCreditHistory",
+    "HistoryOfLatePayments",
+    "HistoryOfDelinquency",
+    "HistoryOfBankInstallments",
+    "HistoryOfStoreInstallments",
+    "CheckingAcct_exists",
+    "CheckingAcct_geq_0",
+    "SavingsAcct_exists",
+    "SavingsAcct_geq_100"
+  ],
+  "label_encoding": {
+    "bad": -1,
+    "good": 1
+  },
+  "cv_seeds": [
+    2338,
+    2339,
+    2340
+  ],
+  "folds_per_seed": 5,
+  "fits": 15,
+  "background_rows_per_fit": 100,
+  "shap_explanations": 3000,
+  "roc_auc_mean": 0.771531746031746,
+  "roc_auc_sd_descriptive": 0.034205661298595064,
+  "roc_auc_range": [
+    0.7157142857142857,
+    0.8346428571428571
+  ],
+  "mean_auc_by_seed": {
+    "2338": 0.7760952380952381,
+    "2339": 0.7715238095238095,
+    "2340": 0.7669761904761905
+  },
+  "expected_auc_range": [
+    0.7,
+    0.82
+  ],
+  "max_shap_residual": 1.7763568394002505e-15,
+  "shap_tolerance": 1e-06,
+  "meets_expected_auc": true,
+  "meets_shap_tolerance": true
+}

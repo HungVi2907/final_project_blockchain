@@ -1,0 +1,178 @@
+{
+  "chain_id": 11155111,
+  "contract_address": "0x4C92Ce106D2137504fA364057e74F7bD57F65A5B",
+  "abi": [
+    {
+      "name": "RecordRegistered",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "record_hash",
+          "type": "bytes32",
+          "indexed": false
+        },
+        {
+          "name": "model_version_hash",
+          "type": "bytes32",
+          "indexed": false
+        },
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "WriterUpdated",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "allowed",
+          "type": "bool",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "grant_writer",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "revoke_writer",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "register_record",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "record_hash",
+          "type": "bytes32"
+        },
+        {
+          "name": "model_version_hash",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "get_record",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "verify_record_hash",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "candidate_hash",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "admin",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "writers",
+      "inputs": [
+        {
+          "name": "arg0",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "constructor",
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "runtime_bytecode_sha256": "01a2083bded77bd9a6ac6fbea2a20053c947456e23f37d1ebd51fc1373d6f2fb",
+  "min_confirmations": 1,
+  "registration_tx_hash": "0x95938549b777168c1e32cd02484397b35d9828eca7d81bba9d83f4f5093dfb28"
+}

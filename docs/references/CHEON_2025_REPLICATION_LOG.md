@@ -92,3 +92,7 @@ Chạy 21 lượt fit với seed 2338–2344 trên cùng fold 5 của `K05N01`. 
 Không gian tìm kiếm XGBoost của tác giả tạo 9 ứng viên có `subsample > 1` qua bảy seed. Các ứng viên này thất bại trong cross-validation. Cả bảy lượt huấn luyện XGBoost hoàn tất với các ứng viên hợp lệ. Lưu AUC và siêu tham số từng lượt trong `artifacts/heloc_training_t1/`.
 
 Tính lại SHAP trên cả 1.168 hồ sơ cho sai số cộng lớn nhất `1,33e-15`. Xác suất, giá trị nền, log-odds và 43 đóng góp khớp cả ba hồ sơ B sau khi làm tròn 8 chữ số. Tái lập phép thử mẫu nền lồng nhau trên 40 hồ sơ và 5 seed cho trung vị trùng top 5 là `1,00`, khoảng `0,80–1,00` khi so 100 với 200 dòng. Kết quả chi tiết nằm trong `artifacts/role_a_heloc_verification.json`. [Báo cáo bàn giao của B](../ROLE_B_HELOC_REPORT.md)
+
+## Bổ sung T1-01 và T7-01 — 10/12/2026
+
+Chạy lại đủ 21 lượt HELOC, lưu ROC-AUC từng seed và tái lập được các trung bình ở trên. Hoàn thành 15 lượt đánh giá độ vững của Logistic Regression trên German Credit với ROC-AUC trung bình 0,7715. Khi chấm lại mốc German Credit một fold từ mô hình LR đã lưu, ROC-AUC là 0,760238 với đầu vào trước chuẩn hóa và 0,7675 khi đầu vào đi qua scaler hai lần. [Gói kết quả và phương pháp](model_evaluation_2026-12-10/README.md)

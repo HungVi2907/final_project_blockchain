@@ -1,12 +1,13 @@
 """Run the paired B0/B1/B2 HELOC experiment on a fresh local Anvil registry."""
 
 import argparse
+from collections import Counter
 from contextlib import ExitStack, closing
 import csv
 from hashlib import sha256
 import json
 from pathlib import Path
-from statistics import median
+from statistics import mean, median, stdev
 from time import perf_counter
 
 
@@ -136,6 +137,74 @@ def summarize(trials):
             },
         }
     return results
+
+
+def aggregate_sets(trials, registrations):
+    """Check balanced evidence and compute the interval over the registered five sets."""
+    from scipy.stats import t
+
+    def identity(row):
+        return int(row["seed"]), int(row["test_position"]), row["decision_id"]
+
+    anchors = [identity(row) for row in registrations]
+    if (Counter(seed for seed, _, _ in anchors) != {seed: PROFILES_PER_SEED for seed in SEEDS}
+            or len({(seed, position) for seed, position, _ in anchors}) != len(anchors)
+            or len({decision_id for _, _, decision_id in anchors}) != len(anchors)):
+        raise ValueError("Expected one distinct anchor per profile in each registered seed.")
+    expected = {
+        (*anchor, arm, condition)
+        for anchor in anchors for arm in BASELINES for condition in ("original", "changed")
+    }
+    emitted = Counter((*identity(row), row["baseline"], row["condition"]) for row in trials)
+    if emitted != dict.fromkeys(expected, 1):
+        raise ValueError("Missing or duplicate paired verdicts for registered anchors.")
+
+    all_rows = [
+        {**row, "seed": int(row["seed"]), "verification_ms": float(row["verification_ms"])} for row in trials
+    ]
+    by_seed = {seed: summarize([row for row in all_rows if row["seed"] == seed]) for seed in SEEDS}
+    baselines = summarize(all_rows)
+    gains = {}
+    for control in ("B0", "B1"):
+        seed_gains = {
+            seed: (arms["B2"]["detected"] - arms[control]["detected"]) / PROFILES_PER_SEED
+            for seed, arms in by_seed.items()
+        }
+        rate_gain = mean(seed_gains.values())
+        sd = stdev(seed_gains.values())
+        margin = float(t.ppf(0.975, len(SEEDS) - 1)) * sd / len(SEEDS)**0.5
+        gains[control] = {
+            "seed_gains": seed_gains,
+            "rate_gain": rate_gain,
+            "seed_sd": sd,
+            "ci95": [rate_gain - margin, rate_gain + margin],
+        }
+    return {
+        "set_count": len(SEEDS),
+        "anchors": len(anchors),
+        "distinct_test_profiles": len({position for _, position, _ in anchors}),
+        "by_seed": by_seed,
+        "baselines": baselines,
+        "paired_gains": gains,
+        "paired_ci_method": "Student t interval on five seed-level paired detection-rate differences",
+        "registration_gas": latency([int(row["gas"]) for row in registrations]),
+        "submit_to_receipt_ms": latency([float(row["submit_to_receipt_ms"]) for row in registrations]),
+        "passes": (
+            all(arm["false_alerts"] == 0 and arm["covered"] == arm["verdicts"] for arm in baselines.values())
+            and all(gain["rate_gain"] >= 0.2 and gain["ci95"][0] > 0 for gain in gains.values())
+        ),
+    }
+
+
+def load_set_rows(directory, filename):
+    rows = []
+    for seed in SEEDS:
+        with (directory / str(seed) / filename).open(encoding="utf-8", newline="") as stream:
+            part = list(csv.DictReader(stream))
+        if any(int(row["seed"]) != seed for row in part):
+            raise ValueError(f"Seed column does not match evidence directory {seed}.")
+        rows.extend(part)
+    return rows
 
 
 def local_verdict(arm, db, decision_id):
@@ -285,10 +354,13 @@ def main():
     run_mode.add_argument("--output", type=Path, required=True)
     run_mode.add_argument("--rpc", required=True)
     run_mode.add_argument("--seeds", nargs="+", type=int, choices=SEEDS, required=True)
+    aggregate_mode = modes.add_parser("aggregate")
+    aggregate_mode.add_argument("--input", type=Path, required=True, help="Directory containing all five seed folders")
+    aggregate_mode.add_argument("--output", type=Path, required=True, help="New aggregate JSON file")
     args = parser.parse_args()
     if args.mode == "prepare":
         prepare(args.bundle, args.output)
-    else:
+    elif args.mode == "run":
         payload = json.loads(args.input.read_bytes())
         if payload["model_artifact_sha256"] != MODEL_SHA or len(payload["features"]) != 43:
             parser.error("Use the frozen 43-feature HELOC model.")
@@ -296,6 +368,15 @@ def main():
             parser.error("Each seed must be listed once.")
         for seed in args.seeds:
             run_seed(payload, seed, args.output / str(seed), args.rpc)
+    else:
+        result = aggregate_sets(
+            load_set_rows(args.input, "trials.csv"),
+            load_set_rows(args.input, "registrations.csv"),
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x", encoding="utf-8") as stream:
+            json.dump(result, stream, indent=2, allow_nan=False)
+            stream.write("\n")
 
 
 if __name__ == "__main__":
