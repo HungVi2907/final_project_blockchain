@@ -1,0 +1,696 @@
+UNIVERSITY OF INFORMATION TECHNOLOGY – VNU-HCM
+FACULTY OF INFORMATION SYSTEMS
+IS355 – BLOCKCHAIN TECHNOLOGY
+WEEK 4 PROJECT REPORT
+Detailed Method & Test Plan
+Explainable AI for Credit Risk Assessment with Blockchain-Based Auditability
+Group
+Group 7 – Super Bells
+Class
+IS355.R11.CTTT.2
+Project title
+Explainable AI for Credit Risk Assessment with Blockchain-Based Auditability
+Report date
+Prepared 20 November 2026
+
+Ho Chi Minh City, 2026
+A. INFORMATION
+Course
+IS355 – Blockchain Technology
+Project title
+Explainable AI for Credit Risk Assessment with Blockchain-Based Auditability
+Group
+Group 7 – Super Bells (QVJJQD)
+Class
+IS355.R11.CTTT.2
+Repository
+https://github.com/HungVi2907/final_project_blockchain
+Submission date
+Week 4 date to be confirmed on Moodle
+
+Members and Week 4 contribution
+No.
+Full name
+Student ID
+Week 4 tasks
+Share
+1
+Trần Hùng Vĩ
+23521776
+Data sourcing, EDA, preprocessing and split manifest.
+Pending
+2
+Phạm Quốc Vinh
+23521794
+Train and evaluate LR/RF/XGBoost; review ROC-AUC differences.
+Pending
+3
+Lê Tự Nhân
+23521076
+Related work, SHAP consistency, and background sensitivity.
+Pending
+4
+Trần Đình Duy
+23520390
+Vyper registry, Ape, permissions and contract verification.
+Pending
+5
+Trần Quốc Hải
+23520424
+web3.py handoff, canonical hashes and verification evidence.
+Pending
+6
+Nguyễn Văn Nguyên
+23521053
+Streamlit dashboard, integration tests and demonstration.
+Pending
+Role responsibilities follow the Week 3 allocation. Individual percentages await the group approval.
+Response to Week 3 feedback
+Responses below refer to the written Week 3 progress feedback for QVJJQD [10].
+No.
+Feedback
+Response and status
+Report location
+1
+SHAP and model hash in each decision record
+Schema v2 retains all 43 local contributions, model version and artifact SHA-256. The pilot verified both commitments.
+S7–S11, §2.5
+2
+Keep B0/B1/B2 and the same modification input
+Use identical model outputs and paired inputs for all three audit configurations. Compare detection, false alarms and coverage.
+§§1.4, 2.3
+3
+Keep canonical serialization, additivity and datasets separate
+SHA-256 checks use canonical bytes; additivity is checked before rounding. AUC is evaluated within each dataset and split.
+S2–S9, T7
+4
+Load and explore real data before training
+Use the downloaded FICO HELOC source. Report class counts, missing values, coded sentinels and key feature summaries. The audit pilot uses held-out real HELOC records.
+S1–S4, §§1.4, 2.5
+5
+Finalize Home Credit auxiliary tables and aggregation
+Home Credit was removed from the registered scope after the baseline changed to Cheon et al. No Home Credit auxiliary tables or aggregates are planned.
+Part A, §§1.1, 1.4
+6
+Extend E3 with deletion, record-and-hash edits, fake inserts and writer-key exposure
+Include the paired record-and-hash case, missing records, unanchored insertions and writer revocation. Explain the limits of authorized false records.
+T1-02, T4-04–07
+7
+Clarify why Taiwan was added
+Taiwan is a historical compatibility and smoke-check source. German Credit is the independent robustness dataset for Week 4.
+Part A, T7-01
+8
+Specify simulated data and on-chain guarantees
+Describe the fixed synthetic B fixture, and distinguish it from HELOC. Define what the commitments verify and the responsibilities and limits of the writer.
+§§1.3, 2.3, 2.5
+9
+Use Vyper + Ape and run static analysis
+Use Vyper and Ape for formal contract tests and deployments. Keep prior web3.py pilot evidence. The preliminary Slither attempt hit a parser issue; re-run with compatible tooling at M1.
+§§1.3, 1.5, 2.3, 2.6
+10
+Record scope changes, cite verifiable research and give each improvement a baseline and metric
+Record the benchmark change and its rationale. Cite the published study and implementation. Pair I1 with B0/B1 and detection/false-alarm rates.
+Part A, §§1.4, 2.1, References
+11
+Optional Merkle batching, cost-sensitive thresholds and fairness
+Set aside for post-course work. The course experiment uses one commitment per record and tests SHAP background sensitivity.
+§§1.3, 1.4, T2-01
+
+Changes since the Week 3 report
+The research objective carries forward from Week 3. The primary methodological reference changes from Hlongwane et al. [9] to Cheon et al. [1], whose source code, identifiable split and published Table 11 allow direct ROC-AUC comparisons.
+FICO HELOC is the primary dataset for model integration and the audit pipeline. German Credit and Give Me Some Credit are separate replication datasets. The earlier Taiwan run supplies historical engineering evidence for the audit pipeline. The Week 3 Home Credit plan is outside the primary Week 4 protocol.
+The prediction replication uses the authors’ LR, RF and XGBoost setup. The first integration will use the frozen HELOC logistic regression model and explain its Bad-class log-odds with SHAP. The project evaluates prediction replication and record auditability separately. Cheon et al.’s RESP experiments remain outside this workflow.
+I1 retains the canonical decision record and Vyper commitment. Schema v2 enables HELOC, while the registry receives the same three bytes32 values. B0 and B1 remain the audit controls for B2. The measured local pilot used web3.py. The formal contract plan uses Vyper and Ape as requested by the course staff.
+B. CONTENT
+1. Detailed Method
+1.1. Updated workflow diagram
+Figure 1 follows S1–S11 from Week 3. The first integration targets FICO HELOC. Steps S8–S11 implement I1, which ties the decision record to an independent on-chain commitment.
+
+Figure 1. FICO HELOC workflow and audit commitments
+Change to the diagram
+Reason
+S1–S5 use the Cheon FICO source, folds and artifacts.
+Match the published prediction benchmark and preserve model provenance.
+S6–S7 specify the Bad-class probability and SHAP output space.
+Keep the explanation aligned with the risk score.
+S8–S11 separate off-chain storage, registration and verification.
+Identify the independent commitment and the data required by each component.
+
+1.2. Step-by-step specification
+A owns S1–S6. A hands B the frozen model manifest, prediction and classifier input. B owns S7–S9 and hands C a versioned record, canonical bytes and the three commitment arguments. C owns S10–S11 and returns transaction evidence and the verification result for the same decision ID.
+Implementation status. The local pilot ran the HELOC LR workflow through the dashboard on 20 November 2026, using schema v2. The team also registered the original synthetic v1 fixture from B on a separate registry. See Section 2.5 for the observed results and evidence.
+S1 · Dataset acquisition
+Input / purpose
+FICO HELOC CSV, 10,459 × 24, with 23 integer predictors and RiskPerformance (0 Bad, 1 Good). Example: score 55, label 0.
+Process / parameters
+Read the pinned author CSV. Verify source SHA-256 against the manifest before use. Pin commit 4c68c73b and pass the verified path, labels and dimensions to S2.
+Output / checks and exceptions
+CSV and source manifest, e.g. dataset=fico, rows=10459, columns=24. Compare header, counts and digest; stop if any differs.
+Location / tools / time
+A, Python csv/hashlib. Local file check 1–10 s (estimated).
+
+S2 · EDA and fold definition
+Input / purpose
+Verified CSV and manifest from S1.
+Process / parameters
+Count labels, missing cells and coded sentinels. Fix K05N01 and test fold 5, seed 2338. Apply the fold protocol to the processed cohort in S3.
+Output / checks and exceptions
+CSV plus fold specification {fold_id: K05N01, test_fold: 5, seed: 2338}. Check 5,459 Bad and 5,000 Good, zero blank cells; review sentinels as coded values. Stop on source mismatch.
+Location / tools / time
+A, Python/pandas. 1–10 s (estimated).
+
+S3 · Feature construction and preprocessing
+Input / purpose
+Verified CSV and fold specification from S2.
+Process / parameters
+Select 14 author predictors and label. Exclude rows containing −9 or −8 in selected fields. Apply the pinned setup script to construct indicators and aggregates. Use fico_complex_nD. Example: risk score 65 implies ExternalRiskEstimate_geq_60=1. Save in author feature order.
+Output / checks and exceptions
+5,842 × 43 matrix, labels and disjoint fold indices. Verify 4,674 train and 1,168 test rows, with Bad=−1 and Good=+1. Exclude ineligible rows and reject missing or nonfinite predictors.
+Location / tools / time
+A, pandas and author setup script [3]. 1–5 min (estimated).
+
+S4 · Train and evaluate
+Input / purpose
+Ordered feature matrix, labels and fold indices from S3.
+Process / parameters
+Hold out fold 5; fit LR, RF and XGBoost with the author settings in §1.4. Use the training partition for fitting and validation. Save hyperparameters, metrics and artifacts; compare ROC-AUC with Table 11.
+Output / checks and exceptions
+Artifacts with scores and model SHA-256. On the same 1,168 HELOC test records, scikit-learn ROC-AUC from P(Bad) was 0.7882 (LR), 0.7866 (RF), and 0.7902 (XGBoost). Pass features into the fitted pipeline before scaling and record the software and split.
+Location / tools / time
+A, scikit-learn 1.5.2/XGBoost 2.1.4. Plan 8 min per formal training job including tuning.
+
+S5 · Freeze the LR bundle
+Input / purpose
+Saved models, scores, dataset manifest and split from S4.
+Process / parameters
+Choose LR as the first audit model. Store the scaler, feature order, class map, artifact checksum, training-background indices and version. Choose a threshold only for a binary-label experiment, with training-only validation and the rule in §1.4.
+Output / checks and exceptions
+Frozen manifest (dataset_id=fico_heloc_iclr2025, model_version, artifact SHA-256, transform and classes). Check model/scaler pair and digest; stop on mismatch.
+Location / tools / time
+A, Python hashlib and scikit-learn. 1–5 min (estimated).
+
+S6 · HELOC inference
+Input / purpose
+Frozen bundle from S5 and one eligible numeric HELOC profile in the saved order.
+Process / parameters
+Apply the transform once. Find the Bad-class column from classes_. Return P(Bad)=1−P(Good) and the exact 43 classifier inputs. If threshold t is validated, assign label 1 when P(Bad)≥t.
+Output / checks and exceptions
+Prediction and named transformed vector. Example P(Bad)=0.75638247 (pilot). Check order, range and agreement with pipeline; reject invalid counts or nonfinite values.
+Location / tools / time
+A → B, Python/scikit-learn. Under 1 s with bundle loaded (estimated).
+
+S7 · SHAP explanation
+Input / purpose
+Prediction and transformed inputs from S6; frozen classifier and training indices from S5.
+Process / parameters
+Without replacement, sample 100 training rows using seed 2338. Apply the same scaler. Compute linear interventional SHAP in Bad log-odds using §1.4. If the margin is Good-oriented, reverse signs for margin, base and all contributions.
+Output / checks and exceptions
+Prediction plus output_space=raw, 43 named contributions, base and model output. Check residual and sigmoid error ≤10⁻⁶ before rounding; reject invalid or duplicate contributions.
+Location / tools / time
+B, Python and the linear SHAP formula. 1–5 s (estimated).
+
+S8 · Canonical decision record (I1)
+Input / purpose
+Prediction, artifact SHA-256 and SHAP from S7; opaque input reference.
+Process / parameters
+Assign schema_version=“2”, dataset_id=fico_heloc_iclr2025, version, prediction and explanation. Generate the 32-byte ID, 16-byte input reference and nonce and UTC timestamp once. Validate and store canonical JSON and bytes in SQLite.
+Output / checks and exceptions
+SQLite record with full provenance; e.g. risk_probability=“0.75638247”. Check uniqueness and round-trip canonical bytes. Reject unsupported versions; preserve v1 readability.
+Location / tools / time
+B, credit_audit.records/storage and sqlite3. Under 1 s (estimated).
+
+S9 · Prepare commitments (I1)
+Input / purpose
+Exact JSON and canonical bytes from S8.
+Process / parameters
+Normalize Unicode NFC. Sort JSON keys and contributions by name. Use eight-decimal half-even strings and compact UTF-8. Hash saved bytes; hash UTF-8(model_version + ‘|’ + model_artifact_sha256) separately.
+Output / checks and exceptions
+decision_id and two SHA-256 commitments, all bytes32. Verify recomputation and unchanged bytes. Reject mismatch or invalid hex. B1 keeps hashes in SQLite; B2 sends them to S10.
+Location / tools / time
+B → C, Python hashlib/decimal. Under 1 s (estimated).
+
+S10 · Anchor in Vyper (I1)
+Input / purpose
+decision_id, record_hash and model_version_hash from S9.
+Process / parameters
+Authorized writer calls register_record. Store the transaction hash and read the receipt and event. Use one confirmation in the local pilot; formal tests use the selected course network and toolchain.
+Output / checks and exceptions
+On-chain tuple and receipt with block, ID, status and gas. Read back both hashes. Rejected transactions must leave the registry unchanged. Retain pending receipt state until resolved.
+Location / tools / time
+C, Vyper and Anvil; web3.py pilot, Ape formal. Under 2 s local (estimated).
+
+S11 · Verify and display (I1)
+Input / purpose
+SQLite record from S8 and registry state plus receipt from S10.
+Process / parameters
+Check confirmation and receipt, re-encode JSON and compare the saved bytes, then recompute and compare both registry commitments. Display the outcome and transaction details.
+Output / checks and exceptions
+VERIFIED on an exact match; MISMATCH on altered content. NOT_FOUND for absence, PENDING for an unconfirmed transaction and UNAVAILABLE for RPC failure.
+Location / tools / time
+C, Streamlit and web3.py read adapter. Under 2 s local (estimated).
+
+1.3. Smart contract specification
+DecisionRegistry.vy stores two commitments per assessment. The registry accepts three fixed-size bytes32 arguments and stores no borrower fields, probabilities or SHAP values. The unit of registration is one decision.
+State variable
+Type
+Meaning and authorized updates
+admin
+address
+Deployer, set in the constructor. No setter.
+writers
+HashMap[address, bool]
+The constructor authorizes the deployer. Only the admin changes this mapping afterward.
+records
+HashMap[bytes32, Commitment]
+The decision ID maps to record_hash, model_version_hash and exists. An authorized writer creates an entry once.
+
+Function / caller
+Guards or return behavior
+Effect and gas
+__init__() / deployer
+No explicit assert.
+Sets admin and enables its writer role. No event. Budget ceiling: 600,000 gas.
+grant_writer(address) / admin
+Wrong caller: ‘admin only’. Zero address: ‘zero writer’.
+Sets permission true and emits WriterUpdated(true). Expected 45–55k gas for a new writer.
+revoke_writer(address) / admin
+Wrong caller: ‘admin only’. Zero or inactive address is accepted by the admin.
+Sets permission false and emits WriterUpdated(false). Expected 23–35k for an active writer.
+register_record(bytes32, bytes32, bytes32) / writer
+‘writer only’, ‘zero id’, ‘zero record hash’, ‘zero model hash’, ‘duplicate id’, evaluated in that order.
+Stores the two hashes and exists=true, then emits RecordRegistered. Expected 90–105k gas for a new ID.
+get_record(bytes32) / anyone
+Missing ID returns (0, 0, false).
+Reads storage. No event. eth_call has no transaction fee.
+verify_record_hash(bytes32, bytes32) / anyone
+Returns true only for an existing ID and a matching record hash.
+Read-only. Off-chain verification separately compares the model-version hash. No event.
+admin(), writers(address) / anyone
+Generated getters. Valid ABI calls return the stored address or a Boolean.
+Read-only. Unknown writers default to false. No event.
+
+Commitment states and events
+A decision starts UNREGISTERED and moves to REGISTERED after a successful writer transaction. REGISTERED has no mutation or deletion transition. Re-registering the same ID reverts. The SQLite status has a separate life cycle: PENDING, then CONFIRMED or TRANSACTION_FAILED. A failed or unconfirmed transaction cannot satisfy VERIFIED.
+
+Figure 2. Decision registration states on-chain
+Event
+Indexed fields
+Other fields and consumer
+WriterUpdated
+writer
+allowed. Deployment and role-management logs track permission changes.
+RecordRegistered
+decision_id, writer
+record_hash and model_version_hash. The registration script checks the receipt event. The dashboard verifies the stored values using get_record.
+
+Formal deployments and contract tests use Vyper and Ape [7]. The measured pilot uses web3.py against a disposable Anvil account, and Streamlit reads the chain through web3.py. At M1, compare the Ape ABI, runtime bytecode, event arguments and verification verdicts with those of the pilot build. Sepolia uses a dedicated testnet writer and a separate administrator, with signing keys in a local keystore or environment secret. Record the submitted transaction hash, chain ID and contract address before waiting for a receipt. On timeout, keep the result pending and check the recorded hash and registry entry before retrying. Confirm only a successful receipt, the expected registry and both matching commitments.
+1.4. Model and algorithm details
+The prediction track reproduces Cheon et al.’s Table 11 [1]. The audit track keeps the same frozen LR prediction and explanation across B0, B1 and B2. B0 and B1 are audit controls. I1 adds a canonical decision record plus independent commitments in B2. It does not change the classifier or imply an AUC gain.
+Raw-data EDA measured on 20 November 2026 before rebuilding the held-out split: 10,459 rows, 5,459 Bad (52.2%) and 5,000 Good (47.8%). There were 0 blank cells; special values are codes. ExternalRiskEstimate has 598 values of −9 and a median of 72 among nonnegative values. Median nonnegative credit history is 76 months (AverageMInFile), total trades 21, and revolving burden 29. After source filtering there are 5,842 profiles (3,116 Bad and 2,726 Good) and 43 predictors. See S1–S4.
+Model
+Author replication configuration
+Settings selected in the HELOC pilot
+Logistic regression
+SAGA, no penalty, max_iter 3,000,000. Fit a standard scaler on the training partition. One distinct author setting.
+SAGA, no penalty. Binary log loss. Used for the local audit integration.
+Random forest
+300–2,000 trees, depth 5–110 or None, min split 30–49, min leaf 10–29, sqrt/log2/all features, bootstrap on/off.
+2,000 trees, depth 110, min split 48, min leaf 29, log2 features, bootstrap enabled.
+XGBoost
+gbtree, depth 3–11, 100–500 trees, learning rate 0.01/0.05/0.1 and author search for subsampling, child weight and regularization [3].
+100 trees, depth 7, learning rate 0.05, min child weight 7, gamma 9, subsample 0.5, alpha 0, lambda 1.2. Binary logistic objective.
+
+The author launcher requests up to 10 randomized candidates and scores ROC-AUC by cross-validation on the training partition. LR has one eligible setting. The replication compares each model with the same model in the paper. For HELOC and German, preserve the original class proportions. Give Me Some Credit has distinct author resampling and must be interpreted separately. Keep fold 5 out of tuning. If a binary label is required, choose the threshold on training-only out-of-fold predictions by maximum Bad-class F1, using the higher threshold when tied. The pilot records the probability.
+For formal tuning comparisons within a study arm, use the same candidate budget and fixed folds. The primary B0/B1/B2 comparison reuses one identical prediction and SHAP explanation per profile, with zero model-tuning trials in all three arms. Use training-only transforms for any new comparison. Copy the authors’ pipeline for the exact replication and log differences separately. Preserve dataset and split hashes. Verify the Good/Bad labels and remove the outcome column before inference.
+For HELOC LR, the Bad log-odds are z = b + βᵀx using the Bad-oriented intercept b and coefficients β. For transformed profile x and training-background mean μ, the base is b + βᵀμ and the contribution of feature i is βᵢ(xᵢ − μᵢ). Check absolute residual ≤ 10⁻⁶ and |sigmoid(z) − P(Bad)| ≤ 10⁻⁶ before serialization. Prediction, background and model version belong to the same frozen pipeline.
+1.5. Implementation environment and reproducibility
+Component
+Pilot environment and planned configuration
+Hardware and OS
+Intel Core i5-12500H, 15.6 GiB usable RAM, Windows 11 build 26300. Anvil runs in WSL Ubuntu. Pilot computations use the CPU.
+Author environment
+Python 3.10.11, pandas 2.3.3, dill 0.4.1, scikit-learn 1.5.2 and XGBoost 2.1.4. Author commit 4c68c73b34eef7c5e38847274048cb3ab66d702c.
+Project runtime
+Python 3.10.11, Vyper 0.4.3, web3.py 7.16.0 and Streamlit 1.65.0. Local Anvil 1.9.0 uses 127.0.0.1:18545 and chain ID 31337. Target for formal tests: eth-ape 0.8.54 and ape-vyper 0.8.13 per the lockfile. Record the provider plugin version at M1.
+Public testnet
+Planned: Sepolia chain ID 11155111 using an Alchemy Sepolia RPC endpoint [6]. Capture provider, RPC client settings, fee caps and time windows in the run manifest.
+Seeds
+Pilot and reference fold seed: 2338. Replication seeds: 2338–2344. Audit and SHAP comparison seeds: 2338–2342. Preserve K05N01 test fold 5 for HELOC.
+Repository
+github.com/HungVi2907/final_project_blockchain. Pin the project commit at M2 and log the author checkout, datasets, manifest, lockfile and model checksum. Local evidence stays in artifacts/.
+
+Recreate the author environment as described in docs/references/CHEON_2025_REPLICATION_LOG.md. With Anvil running, execute the following from the project root. Each invocation writes to a fresh output directory. Re-run the same held-out position to reproduce the model probability and SHAP values. Decision IDs, transaction hashes and timestamps vary by run.
+.venv/Scripts/python.exe scripts/heloc_pilot.py --test-offset 0 --output artifacts/heloc_pilot/replay-01
+.venv/Scripts/python.exe -m streamlit run scripts/heloc_pilot_dashboard.py --server.address 127.0.0.1
+Set CREDIT_AUDIT_PILOT_DIR to artifacts/heloc_pilot/replay-01 before starting the dashboard. The run needs the exact LR artifact referenced by the handoff checksum. Keep the original Anvil session running for live verification, or replay the pilot after a reset.
+2. Test Plan
+2.1. Research questions and hypotheses
+RQ / hypothesis
+Primary measure and decision rule
+Scenarios
+RQ1 / H1. Is the HELOC prediction benchmark reproducible?
+For each model, its 95% interval for mean ROC-AUC lies inside ±0.02 of the corresponding published Table 11 value.
+T1-01, T7-01
+RQ2 / H2. Does I1 improve detection over editable off-chain controls?
+Mean paired detection-rate gain for B2 over each control is ≥ 0.20 and the paired 95% interval excludes 0. Unchanged controls must have zero false alarms.
+T1-02, T4-01–07
+RQ3 / H3. Is the explanation stable enough for the audit record?
+Every sample passes additivity within 10⁻⁶. Median top-5 overlap for background size 100 vs 200 is ≥ 0.60.
+T2-01
+RQ4 / H4. Can the registry confirm records at a predictable cost?
+New registration: 90,000–105,000 gas. Sepolia register median ≤ 30 s for the stated fee cap; report p95 descriptively.
+T5-01–02, T6-01–02
+
+2.2. Test scenario overview
+ID
+Purpose
+Environment
+Planned runs / owner
+T1-01
+Prediction benchmark (H1)
+Python
+7 seeds × 3 models / A
+T1-02
+I1 detection vs B0/B1 (H2)
+Python + Anvil
+5 paired sets × 40 records / B, C
+T2-01
+SHAP background sensitivity (H3)
+Python
+4 sizes × 5 seeds / B
+T3
+ABI, events and authority
+Anvil
+One per case + 200 inputs per role-gated function / C
+T4-01–07
+Integrity and trust boundaries (H2)
+Python + Anvil
+One run per case and subcase / B, C
+T5-01–02
+Gas and latency (H4)
+Anvil + Sepolia
+90 measured calls / network / C
+T6-01–02
+Fresh deployment through the UI (H4)
+Sepolia + UI
+3 runs each / A, B, C
+T7-01
+Independent dataset robustness (H1)
+Python
+5 folds × 3 seeds / A
+
+2.3. Scenario cards and functional tests
+T1-01 · Reproduce HELOC prediction
+Objective and setup
+H1. Freeze source and build first. Use the authors’ HELOC FICO preprocessing and K05N01 fold 5 for test. Training uses the remaining 4,674 observations.
+Steps and inputs
+Run the pinned author settings for each model at each of seven registered seeds. Record training validation choices and compute held-out ROC-AUC with scikit-learn from P(Bad) on the test fold. Predict with the fitted pipeline on features before scaling. Pair by seed and report model-specific differences from Table 11.
+Expected / pass
+Expected means within 0.02 of 0.788 (LR), 0.790 (RF) and 0.785 (XGBoost). Pass when each mean’s 95% interval is wholly inside its tolerance band. Record failures and observed causes.
+Runs
+21 fits excluding internal tuning. Same pilot split; training seeds 2338–2344. Python.
+
+T1-02 · Compare B0, B1 and B2 on paired records
+Objective and setup
+H2 and I1. Use 40 held-out profiles per set, the same frozen LR/SHAP and three equivalent stores. B0 has only the current record; B1 checks retained same-store hashes; B2 reads the external registry.
+Steps and inputs
+Sample without replacement within each seed. Preserve a control copy per profile. Present one changed-probability record with consistent local bytes and hashes per arm, with the original independent anchor unchanged. Compare verdicts against known labels.
+Expected / pass
+Expected detection B2 = 100%; B0/B1 = 0% under this condition. Pass at ≥ 20 percentage-point paired gain over each control, paired 95% interval excluding zero, and no alerts on originals. Report per-arm coverage as well as detection.
+Runs
+Five paired sets of 40. One anchor per profile; 200 anchors and 400 original/changed verdicts per arm. Report each seed separately.
+
+T2-01 · Vary the SHAP background
+Objective and setup
+H3. Fix the LR artifact and the first 40 held-out feature vectors. Draw nested training-only background subsets within each seed.
+Steps and inputs
+Use n = 25, 50, 100 and 200. Compute Bad log-odds SHAP on the same profiles. Rank absolute contributions with feature-name tie-breaking. Compute top-5 overlap as intersection size divided by five, comparing each size with 200.
+Expected / pass
+Expected median overlap at 100 rows: 0.60–1.00. Pass when median is ≥ 0.60 and every pre-rounding additivity residual is ≤ 10⁻⁶. If unstable, report the sensitivity and keep a fixed documented background.
+Runs
+20 configurations across five seeds, 40 explanations per configuration. Python.
+
+T3 · Contract functional cases
+Function
+Valid case / expected result
+Rejected or negative case / expected result
+__init__
+Deployer is admin and writer.
+Malformed deployment payload is rejected by client/ABI; constructor declares no application guard.
+grant_writer
+Admin grants a fresh nonzero writer; permission true, event true.
+Non-admin → ‘admin only’; admin with zero → ‘zero writer’.
+revoke_writer
+Admin revokes an active writer; permission false, event false.
+Non-admin → ‘admin only’; repeated admin revoke remains valid and leaves permission false.
+register_record
+Writer stores three nonzero arguments; both hashes and event match.
+Permission, zero-value or duplicate guard returns its exact revert reason; no emitted event or written record.
+get_record
+Known ID returns both hashes and true.
+Unknown ID returns zero hashes and false.
+verify_record_hash
+Correct hash for existing ID returns true.
+Wrong hash or unknown ID returns false.
+admin / writers
+Known admin and assigned writer return expected values.
+Unknown writer returns false. Extra or malformed arguments to either getter fail ABI validation.
+
+Run each deterministic case once on a clean fixture. Use at least 200 validly encoded generated input combinations per role-gated function, covering current permissions, addresses, hash boundary values and IDs. Compare observed behavior against the state table and preserve the seed and failing case in the local test log.
+Static review uses Slither [8] alongside ABI and state checks. The 20 November Slither 0.11.6 attempt with Vyper 0.4.3 stopped at Crytic Compile’s source-map parser. It produced no detector findings to assess. Re-run with a compatible analyzer/compiler path on the frozen source at M1 and record the tool version, compilation target, findings and triage.
+T4 · Security and misuse cases
+Scenario and precondition
+Input and check
+Expected / pass
+T4-01 · Write authority. Fresh registry, writer assigned.
+An account without write permission requests registration. Inspect receipt and state.
+‘writer only’; no record or registration event.
+T4-02 · Duplicate ID. Original entry confirmed.
+Request registration of an already registered ID. Read the entry again.
+‘duplicate id’; both original commitments remain unchanged.
+T4-03 · Boundary values. Fresh authorized writer.
+Test zero ID, zero record hash and zero model-version hash independently.
+Exact respective zero-value guard; no entry written.
+T4-04 · Local record consistency. Original B2 anchor exists.
+Verify an altered local copy with locally consistent canonical bytes. Verify an independently missing local record.
+MISMATCH for the altered copy; NOT_FOUND for the missing record. Registry remains intact.
+T4-05 · Authorized false input. Controlled authorized-writer fixture.
+Verify a well-formed assessment known to be semantically incorrect against its own valid commitments.
+The binding can verify. Record this as a limitation: identity and integrity checks do not establish model execution, input truth or writer trust.
+T4-06 · Unanchored insertion. A test-only local record has no registry entry.
+Pass a fixture that exists only in the local store to the verification adapters.
+B2 returns NOT_FOUND. Record whether B0 or B1 accepts the local fixture given its configured trust boundary.
+T4-07 · Writer-key incident response. Disposable authorized test role.
+Simulate key exposure by marking the test writer compromised. Verify the authorization status before and after revocation.
+The registry trusts the writer until revocation. Confirm later writes are blocked after revocation and prior commitments remain attributable and unchanged.
+
+T4 uses Anvil and a disposable SQLite copy, with one deterministic execution for each case or listed subcase. The pass rule is the stated result and unchanged registry state where rejection or read-only behavior is expected. T4-04 probes availability separately from integrity.
+T5-01 · Gas by function and registry population
+Objective and setup
+H4. Use the same Vyper build and chain settings. Build independent population configurations with 1, 10 and 100 existing entries or roles. Inputs are statically sized, so payload length is fixed by the ABI.
+Steps and inputs
+For each population, measure ten first registrations of distinct IDs, ten grants to distinct previously disabled accounts and ten revokes of distinct active accounts. Restore a prepared snapshot per call so population and permission preconditions stay fixed.
+Expected / pass
+Expected 90–105k gas to register, 45–55k to grant and 23–35k to revoke. Register passes at each population when median is in range. Save median/min/max per function and population and investigate outliers or changes in slot state.
+Runs
+3 populations × 3 write functions × 10 = 90 measured transactions on Anvil. Setup and reads reported separately.
+
+T5-02 · Sepolia confirmation latency
+Objective and setup
+H4. Use Sepolia with a funded testnet admin and writer, confirmed deployment and fixed fee policy. Record provider and block conditions.
+Steps and inputs
+For each write function, send 15 valid transactions in each of two windows separated by at least six hours. Match the revoke samples to previously granted active roles. Save submit timestamp, first successful receipt timestamp, gas, fee, errors and timeout at 120 s.
+Expected / pass
+Expected register median 7–30 s under the stated fee cap; indicative p95 24–72 s. Pass when median ≤ 30 s and at least 27/30 complete within 120 s. Report timeout count and p95 by method; state when censoring limits inference.
+Runs
+30 transactions per function, 90 total. Do not pool windows without reporting their sizes and results.
+
+T6-01 · End-to-end clean HELOC record
+Objective and setup
+H4. Fresh registry and SQLite database, checksum-verified raw FICO CSV and frozen LR artifact.
+Steps and inputs
+Rebuild the split, score a predetermined held-out profile, produce 43 SHAP contributions, save schema v2 canonical bytes and register both hashes. Check event, receipt, dashboard, and a read-only round trip.
+Expected / pass
+VERIFIED in each run. Canonical bytes and both hashes match, and the displayed decision ID, transaction hash and gas agree with the receipt.
+Runs
+3 independent deployments on Sepolia, distinct held-out profiles, one assessment per run.
+
+T6-02 · End-to-end changed and missing record
+Objective and setup
+H2 and H4. Independent fresh registry and SQLite per run. Rebuild the same raw-data pipeline with a different predetermined held-out profile.
+Steps and inputs
+Register the original record and check the UI. Present a changed SQLite copy and a missing-record copy to the verifier while preserving the original store and commitments. Log all three verdicts.
+Expected / pass
+Original VERIFIED, changed MISMATCH and missing NOT_FOUND, with the same immutable original anchor in all three checks.
+Runs
+3 independent deployments on Sepolia. One registration per run and three verification outcomes.
+
+T7-01 · Independent German Credit check
+Objective and setup
+H1 robustness across datasets. Use German Credit as a separate training dataset and freeze its author-derived feature schema.
+Steps and inputs
+Run 5 stratified folds × 3 seeds with LR, training-only scaling and in-fold background sampling. Compare ROC-AUC and SHAP residuals within German Credit. Report the one-fold Table 11 pilot separately.
+Expected / pass
+Expected mean ROC-AUC 0.70–0.82 and all sampled SHAP residuals ≤ 10⁻⁶. If outside the range, inspect fold variation and class balance. Generalization is evaluated within German Credit.
+Runs
+15 fits. Rotating held-out folds; describe dependence of repeated folds. This is a dataset comparison for robustness.
+
+2.4. Number of runs and justification
+Experiment
+Repetition unit / count
+Summary and estimated execution time
+T1-01
+One fit per model and seed, 21 fits
+Mean, SD, t interval and individual AUCs. 21 × 8 min ≈ 168 min.
+T1-02
+One paired seed-level set of 40 records, 5 sets
+Per-arm detection, false alarm and coverage, paired gain and 95% interval. 200 × 3 s ≈ 10 min on Anvil.
+T2-01
+One background and size, 20 configurations
+Per-seed overlap median and range. 20 × 45 s ≈ 15 min.
+T3 / T4
+One deterministic scenario; at least 200 generated inputs per grant, revoke and register
+Exact status/event matches, failure cases and generated seed. Allow 1 h to execute and review automated results; preparation is separate.
+T5-01
+One receipt, 3 populations × 3 functions × 10 = 90
+Gas median, range and fee with population and slot state. ~30 min including snapshot setup.
+T5-02
+One submitted transaction, 30 per function over two windows
+Median, p95, timeout fraction and gas/price. 90 × 30 s ≈ 45 min of receipt wait plus setup.
+T6-01 / 02
+One fresh deployment and pipeline execution, 3 per case
+6 complete verdict traces. ~1 h including deploy and review.
+T7-01
+One training fold × seed, 15 fits
+Fold and seed summaries. 15 × 2 min ≈ 30 min.
+
+For n independent seed-level outcomes use mean ± t(0.975, n − 1) × s/√n. For a paired difference d use the SD of the differences s_d. A planning approximation at α = 0.05 and 80% power is n ≈ (2.8 × s_d / Δ)². Round up and add a margin. The present one-seed prediction pilot and three audit profiles do not estimate between-seed variance.
+For H1, planning Δ = 0.02 and s = 0.015 gives (2.8 × 0.015 / 0.02)² = 4.41, rounded to 5 plus 2 = 7 seeds. This is a design sensitivity calculation. It does not guarantee equivalence power, especially for a mean close to a tolerance boundary. For H2, assumed s_d = 0.12 and Δ = 0.20 give (2.8 × 0.12 / 0.20)² = 2.82, rounded to 3 plus 2 = 5 sets. Both SDs are planning assumptions. Shared folds and profile overlap limit population inference. Reassess variance in validation before freezing at M2 and document any change in the final report.
+With 30 latency observations per function, a small number of tail observations determines p95. Use a fixed quantile convention, preserve timeouts and treat p95 as descriptive. For this project the primary latency threshold concerns the median. Unit execution times above are estimates for the planned jobs.
+Sepolia test ETH budget
+Ceilings per operation: register 105,000 gas, grant 55,000 gas, revoke 35,000 gas and deploy 600,000 gas. Reserve one deployment for T5-02, use 30 grants as the preparation for the measured revokes, and reserve six deployments for T6. Allow one dedicated writer grant per deployment. Total = 30 × (105,000 + 55,000 + 35,000) + 7 × (600,000 + 55,000) + 6 × 105,000 = 11,065,000 gas. At 10 gwei the estimated cost is 0.11065 test ETH. With 20% contingency, target 0.1328 Sepolia ETH. Verify deployment estimates and the two wallet balances before scheduling. Actual fees use receipt gasUsed × effectiveGasPrice and are recorded separately.
+2.5. Expected results and reasoning
+Hypothesis
+Expected result and basis
+Reject or follow up
+H1 · Replication
+HELOC means within ±0.02 of published LR/RF/XGB AUC. For seed 2338, the recalculated test AUC values were 0.7882/0.7866/0.7902. Equal source and split support a narrow forecast.
+Reject if any full interval is outside or crosses its equivalence bounds. Review split, samples, parameters and dependency versions. Report the larger GMSC discrepancy independently.
+H2 · Detection
+Expected B2 100% and B0/B1 0% for the paired changed-record condition. The anchor survives local edits, while B1’s record and stored hashes share a trust boundary. Local pilots detect changes.
+Reject if a gain falls below 0.20, the paired interval includes 0, or any original is flagged. Trace status and distinguish absence from detected alteration.
+H3 · SHAP
+Expected top-5 overlap 0.60–1.00 for background 100 vs 200 and residual ≤ 10⁻⁶. The LR identity enforces additivity; the overlap is a planning threshold.
+Reject if overlap median < 0.60 or a residual exceeds tolerance. Inspect background composition and attribution rank reversals.
+H4 · Cost and latency
+90–105k gas per new record. Expected Sepolia median 7–30 s and indicative p95 24–72 s, based on one or several block intervals under adequate fees [5].
+Reject if median gas is out of band by population, registration median exceeds 30 s or fewer than 27/30 complete by 120 s. Check slot transitions, fee caps and provider logs.
+
+An EVM estimate starts with 21,000 intrinsic gas plus about 3 × 22,100 for zero-to-nonzero writes to new commitment slots [4], or 87,300 gas before calldata, event, role check and execution overhead. A single Anvil registration pilot used 93,507 gas. Grant needs a new permission slot; revoke clears an active permission and its measured gas reflects storage refunds. Record gas and state separately, especially for already-set or already-clear roles.
+Pilot results
+Pilot / date
+Configuration
+Observed results
+Prediction · 19 Nov
+Frozen Cheon code, one seed 2338, HELOC fold 5, 4,674 train / 1,168 test
+Test ROC-AUC from scikit-learn on the same HELOC test records was 0.7882 (LR), 0.7866 (RF), and 0.7902 (XGBoost). The author training code scaled LR inputs twice when saving metrics. The replication log records the diagnosis [3]. In the earlier comparison of stored metrics across all nine dataset-model runs, eight were within 0.0138 of the paper. Give Me Some Credit XGBoost differed by +0.0427.
+B off-chain · 19 Nov
+Fixed synthetic LR, 4 background rows, 1 profile and 2 features. Schema v1 [2].
+P(Bad) 0.77729986. SHAP −0.25 + 1.00 + 0.50 = 1.25, residual 0. SQLite retained 693 canonical bytes and matched both commitments.
+B → C · 20 Nov
+Original synthetic fixture, separate Anvil registry and copied SQLite data.
+The original verified and a changed copy returned MISMATCH. Registration consumed 93,507 gas.
+A → B → C · 20 Nov
+Three held-out HELOC profiles, one frozen LR, 100 training background rows. Fresh registry and SQLite per run on one local Anvil node.
+P(Bad) 0.75638247, 0.31828327 and 0.65212606. Each has 43 SHAP contributions and zero pre-rounding residual. Originals VERIFIED 3/3, changed copies MISMATCH 3/3, 93,507 gas per write.
+
+Streamlit AppTest checked the live registry for all four original records and matched status, decision ID, transaction hash and gas. Receipts and SQLite evidence are in artifacts/heloc_pilot/{run-01,run-02,run-03,role-b-handoff}. The pilot used one HELOC model and split. No Sepolia latency has been measured. The three local trials inform the test plan; the planned trials will use independently deployed environments.
+2.6. Test schedule
+The calendar follows the group’s 4 December 2026 project deadline. The two rows of weekly dates are planning windows, pending the official class presentation and Week 4 Moodle dates. Owners use the six-member assignment in Part A. Estimates below combine preparation, execution and review. A is Vĩ and Vinh. B is Nhân with Hải on hashes. C is Duy, Hải and Nguyên.
+Week / dates
+Task and owner
+Effort
+Prerequisite and output
+5 · 21–24 Nov
+A & B: confirm inputs, split manifests, artifact hashes, stable fixtures.
+5 h
+Source access and verified pilot. Output frozen-input checklist.
+5 · 21–25 Nov
+C: configure Ape, run ABI coverage and role checks, collect static analysis.
+7 h
+Existing Vyper registry. Output M1 and test logs.
+5 · 25–26 Nov
+A, B & C: register configs, fee assumptions and scenario inputs.
+3 h
+M1 and fit estimates. Output M2 with commit.
+5–6 · 26–30 Nov
+A: T1-01/T7 (3.3 h machine + 2.7 h prep/review). B & C: T1-02/T2/T4/T5-01 (0.9 h machine + 5.1 h prep/review).
+12 h
+M2. Output result tables and Anvil receipt logs.
+6 · 28–30 Nov
+C with A/B: Sepolia T5-02 and T6. Target 28 Nov 09:00 and 29 Nov 19:00 ICT for latency.
+5 h
+Funded wallets, fixed config. Output M3 and raw evidence.
+6 · 1–2 Dec
+All members: compare hypotheses, package report and rehearse the demo.
+5 h
+M3. Output M4: reviewed draft and demo plan.
+6 · 3–4 Dec
+All members: recovery, corrections and submission buffer.
+10 h
+M4. Output validated report and presentation handoff.
+
+Planned effort is 37 h of work + 10 h of reserve = 47 h. The reserve is 21.3% of the total. Claims and figures are frozen by 2 December when feasible. Confirm the exact presentation date using the course schedule.
+Milestone
+Planned date
+Completion evidence
+M1 · Implementation ready
+25 Nov
+Ape build, Anvil pipeline and all T3 cases pass; static analysis log reviewed.
+M2 · Configuration frozen
+26 Nov
+Tagged design commit, seeds, inputs, fee limits and analysis script registered.
+M3 · Tests complete
+30 Nov
+T1–T7 run logs, datasets, statuses and deviations archived.
+M4 · Analysis written
+2 Dec
+Draft reviewed by all six members, with interpretation and demo notes.
+
+
+Figure 3. Planned test schedule from Week 5 through submission
+2.7. Risks and backup plans
+Risk
+Likelihood / impact
+Backup plan
+Faucet balance below 0.1328 test ETH
+Medium / high
+Request from course-approved sources early and confirm balances by M2. If later constrained, record the shortfall, revised actual sample sizes and limitations.
+RPC delays, rate limits or mismatched receipt
+Medium / high
+Log timeouts and provider errors, apply the fixed retry policy and schedule the second independent window. Pause to inspect a missing receipt before retrying.
+Replication outside the AUC band
+Medium / medium
+Recheck artifact and split hashes, versions and resampling. Preserve original and replay logs. Evaluate the cause before making any method change.
+Ape plugin or Vyper analyzer incompatibility
+Medium / high
+Pin and test compatible versions by M1. Record parser failures separately and consult the lecturer before any formal tool change.
+Off-chain data or role incident
+Low / high
+Use disposable keys and copies in tests, maintain backup/restore, revoke a compromised role, rotate keys and preserve the audit trail.
+
+3. Next Steps
+In Week 5, lock the HELOC split, pilot artifacts and expected outcomes before formal testing. Port formal contract deployments and tests to Ape, compare them against the existing Anvil pilot and archive the Vyper static analysis. Fund the Sepolia wallets before the two latency windows. Review all contribution shares and confirm the Week 4 submission time with the course staff.
+References
+[1] J. Cheon, W. Wernerfelt, S. A. Friedler, and B. Ustun, “Feature Responsiveness Scores: Model-Agnostic Explanations for Recourse,” ICLR, 2025, Appendix B.4, Table 11. Source
+[2] Super Bells, “B to C Smoke Test Handoff,” pilot fixture and validation notes, 19 Nov 2026. Source
+[3] Cheon et al., ICLR 2025 author implementation, commit 4c68c73; Super Bells replication CSV and log, 19 Nov 2026. Source
+[4] V. Buterin and M. Swende, “EIP-2929: Gas cost increases for state access opcodes,” 2020. Source
+[5] ethereum.org, “Ethereum networks,” Sepolia. Source
+[6] Alchemy, “Ethereum Sepolia RPC & resources.” Source
+[7] ApeWorX, “Plugins,” Ape documentation. Source
+[8] Trail of Bits, “Slither, the smart contract static analyzer.” Source
+[9] R. Hlongwane, K. Ramaboa, and W. Mongwe, “A novel framework for enhancing transparency in credit scoring,” PLOS ONE, vol. 19, no. 8, 2024. Source
+[10] IS355 course staff, “Feedback on project progress,” Group QVJJQD, Week 3, 2026.
+Academic integrity statement
+We confirm that this report is our group's own work, that every result labelled as a pilot result was actually run, that expected results are labelled as expected, that all references exist and are cited correctly, and that we have not copied another group's work.

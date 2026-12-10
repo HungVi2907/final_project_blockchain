@@ -1,0 +1,939 @@
+TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN – ĐHQG-HCM 
+KHOA HỆ THỐNG THÔNG TIN 
+IS355 – CÔNG NGHỆ BLOCKCHAIN 
+YÊU CẦU ĐỒ ÁN – TUẦN 5 
+Trình bày & Đánh giá kết quả thực nghiệm 
+Áp dụng cho 
+Các nhóm đã đăng ký đồ án và đã nộp báo cáo đồ án tuần 4 
+Thay thế cho 
+Bài thực hành và bài tập tuần 5 (Lab 5) 
+Nơi nộp 
+Mục nộp Exercise 5 trên Moodle; trình bày trên lớp 
+Hạn nộp 
+[dd/mm/2026] 
+ 
+TP. Hồ Chí Minh, 2026
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 1 
+1. MỤC TIÊU TUẦN 5 
+Tuần 4 các nhóm đã nộp đặc tả phương pháp và kế hoạch kiểm thử đăng ký trước. Tuần 5 
+các nhóm chạy kế hoạch đó và trình bày kết quả trên lớp. Bài trình bày phải trả lời sáu câu 
+hỏi: 
+• Đã chạy được gì: Kịch bản nào đã chạy đủ số lượt đăng ký, kịch bản nào mới chạy một 
+phần hoặc chưa chạy, đã thay đổi gì so với kế hoạch và vì sao. 
+• Kết quả là bao nhiêu: Mỗi con số đi kèm số lượt n và độ phân tán (độ lệch chuẩn, khoảng 
+tin cậy 95%, hoặc trung vị và p95). 
+• Kết quả có tốt không: So với baseline, với số liệu của bài báo gốc, với kết quả dự kiến ở 
+tuần 4 và với tiêu chí chấp nhận đã đăng ký. Mỗi giả thuyết được kết luận là ủng hộ, bác 
+bỏ hay chưa đủ bằng chứng. 
+• Vì sao: Thành phần nào tạo ra khác biệt (ablation), mô hình hoặc contract sai ở đâu (phân 
+tích lỗi), đánh đổi là gì. 
+• Có tin được không: Đã kiểm tra rò rỉ dữ liệu, tính công bằng giữa các phương pháp, khả 
+năng tái lập và các mối đe dọa đối với tính hợp lệ chưa. 
+• Dùng lại được không: Mỗi bảng, hình được sinh lại bằng một lệnh từ file kết quả thô, 
+đặt tên theo quy ước chung, đủ chất lượng để đưa thẳng vào bài báo. 
+Nguyên tắc xuyên suốt: Mỗi con số trên slide phải truy được về một file kết quả thô, một 
+lệnh chạy và một commit. Kết quả tuần này là nguyên liệu cho báo cáo cuối kỳ và cho bài 
+báo hội nghị sau môn học (xem bản Đánh giá tiềm năng phát triển đề tài thành bài báo). 
+Làm đúng quy ước ngay từ bây giờ giúp nhóm không phải chạy lại thí nghiệm khi viết bài. 
+Tuần này mỗi nhóm nộp ba sản phẩm: Slide trình bày kết quả, báo cáo viết như một bài 
+báo theo định dạng Springer LNCS (tối đa 15 trang, soạn trên Overleaf) và mã nguồn trên 
+GitHub kèm gói kết quả tái lập. Bản báo cáo tuần này là phiên bản đầu của báo cáo cuối kỳ. 
+Nhóm chưa chạy xong toàn bộ kế hoạch vẫn trình bày bình thường: Báo cáo trung thực 
+phần đã chạy, ghi rõ “sơ bộ, n = …”, và nêu lịch chạy phần còn lại. Kết quả âm tính được 
+phân tích nghiêm túc vẫn được tính điểm đầy đủ. 
+2. NỘI DUNG YÊU CẦU 
+Phần 0 · Cập nhật sau tuần 4 
+• Bảng phản hồi nhận xét tuần 4: Mỗi nhận xét trong bản Nhận xét báo cáo tuần 4 các 
+nhóm được ghi một dòng gồm nhận xét, mức ưu tiên, nhóm đã xử lý thế nào và bằng 
+chứng (slide hoặc file). Các điểm [Cao] phải được xử lý trước mốc M2; nếu chưa xử lý, 
+kết quả của các kịch bản bị ảnh hưởng chỉ được trình bày là sơ bộ. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 2 
+• Nhật ký thay đổi so với kế hoạch đăng ký (file results/DEVIATIONS.md): Mỗi thay đổi 
+ghi ngày, kịch bản, nội dung đã đăng ký, việc làm thực tế, lý do và ảnh hưởng đến kết 
+luận. Thay đổi được phép; thay đổi không được ghi lại là lỗi nặng. 
+• Trạng thái các mốc M1–M4: Ngày đạt và tag Git hoặc hash commit tương ứng (ví dụ 
+tag m2-freeze tại commit a1b2c3d). 
+Phần 1 · Tình trạng thực hiện kế hoạch kiểm thử 
+Lập bảng tiến độ, mỗi kịch bản trong Bảng 1 của báo cáo tuần 4 là một dòng: 
+Cột 
+Nội dung 
+Mã kịch bản 
+Đúng mã đã đăng ký ở tuần 4 (T1-01, T4-03…) 
+Số lượt đăng ký / đã 
+chạy 
+Ví dụ “5 seed / 5 seed”, “30 tx / 18 tx” 
+Trạng thái 
+Hoàn thành · Một phần · Chưa chạy · Bỏ (kèm lý do) 
+File kết quả thô 
+Đường dẫn trong results/raw/, ví dụ results/raw/T1-01_runs.csv 
+Kết quả trên slide 
+Số slide và mã kết quả (R1, R2…, xem Phần 4) 
+ 
+• Kịch bản chạy một phần được báo cáo với n thực tế, không ngoại suy và không gộp với 
+các lượt chạy thử trước M2. 
+• Mọi lượt đã chạy với cấu hình chốt phải có trong file thô, kể cả lượt lỗi (ghi trạng thái 
+lỗi). Đây là cách chứng minh nhóm không chọn lọc kết quả. 
+Phần 2 · Trình bày kết quả 
+2a) Quy tắc báo cáo số liệu 
+Loại kết quả 
+Cách báo cáo 
+Ví dụ cách viết 
+Thí nghiệm ML, 
+mô phỏng (T1, T2, 
+T7) 
+Trung bình ± độ lệch chuẩn qua n 
+lượt và khoảng tin cậy 95%; ghi rõ 
+n và đơn vị lặp 
+PR-AUC 0,812 ± 0,009 (n = 5 
+seed; CI 95% [0,801; 0,823]) 
+So sánh với 
+baseline 
+Chênh lệch cặp trung bình trên 
+cùng seed/fold và CI 95% của 
+chênh lệch; kiểm định đã đăng ký ở 
+tuần 4 (t cặp, Wilcoxon, Nadeau–
+Bengio cho CV lặp); p hiệu chỉnh 
+Holm khi có nhiều so sánh; số lần 
+thắng/thua 
+Δ = +0,017 [+0,015; +0,020], 
+p_Holm < 0,001, thắng 25/25 
+fold 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 3 
+Loại kết quả 
+Cách báo cáo 
+Ví dụ cách viết 
+Gas (T5) 
+Theo hàm × kích thước input × 
+trạng thái slot (ghi mới/ghi đè); 
+chênh lệch so với ước tính tuần 4 
+(%); quy đổi ETH tại một giá gas 
+ghi rõ 
+recordBatch, N = 100: 79.110 
+gas (+0,1% so với ước tính), 
+0,0016 ETH ở 20 gwei 
+Độ trễ Sepolia 
+(T5) 
+Trung vị, p95, max theo hàm và 
+khung giờ; số giao dịch; số xác 
+nhận chờ 
+Trung vị 9,8 s, p95 21 s (n = 
+60, 2 khung giờ, 1 xác nhận) 
+Chức năng, bảo 
+mật (T3, T4) 
+Số ca đạt/tổng; với tấn công: Kết 
+quả mong đợi so với thực tế; kịch 
+bản ở rìa thiết kế có số đo định 
+lượng 
+41/42 ca đạt; T4-06: Khóa 
+writer bị lộ ghi được tối đa 1 
+lô trước khi bị thu hồi 
+Đầu–Cuối (T6) 
+Số lượt thành công/tổng; thời gian 
+từng giai đoạn; kết quả đối chiếu 
+off-chain và on-chain 
+3/3 lượt; 1.000/1.000 hash 
+khớp; 4,2 phút mỗi lượt 
+ 
+Số liệu trong cột ví dụ chỉ để minh họa cách viết. 
+• Báo cáo mọi lượt đã chạy, không chỉ lượt tốt nhất. Bảng kết quả chính dùng cấu hình 
+chốt ở M2; kết quả trước M2 chỉ được gọi là chạy thử. 
+• Số chữ số thập phân theo độ phân tán: SD = 0,009 thì ghi 0,812, không ghi 0,81234. 
+• Dữ liệu mất cân bằng: Không dùng accuracy làm độ đo chính khi lớp dương dưới 
+khoảng 20%. Báo cáo PR-AUC, F1, Recall lớp dương và mức tham chiếu ngẫu nhiên (PR-
+AUC của bộ phân loại ngẫu nhiên bằng tỷ lệ lớp dương). 
+• Không báo cáo độ trễ trên Anvil hoặc chuỗi in-memory như độ trễ của blockchain. 
+• Chỉ in đậm giá trị tốt nhất khi chênh lệch có ý nghĩa thống kê; nếu không, ghi “khác biệt 
+không có ý nghĩa thống kê”. 
+2b) Nội dung tối thiểu theo nhóm kịch bản 
+Nhóm 
+Bảng bắt buộc 
+Hình khuyến nghị 
+T1 · Thí nghiệm 
+chính 
+Phương pháp × độ đo (TB ± SD, CI 
+95%); dòng baseline tái hiện đặt cạnh 
+số của bài gốc; bảng chênh lệch cặp so 
+với baseline 
+Điểm của từng lượt kèm 
+TB và CI 95% theo phương 
+pháp; đường cong PR 
+hoặc ROC 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 4 
+Nhóm 
+Bảng bắt buộc 
+Hình khuyến nghị 
+T2 · Ablation, độ 
+nhạy 
+Mỗi cấu hình bỏ bớt thành phần: Độ 
+đo và Δ so với cấu hình đầy đủ (CI 
+95%) 
+Đường độ nhạy theo tham 
+số chính có dải CI; biểu đồ 
+Δ có thanh sai số 
+T3 · Chức năng 
+Tổng hợp số ca đạt/tổng theo hàm; độ 
+phủ mã (coverage) nếu đo được; danh 
+sách chi tiết để ở phụ lục 
+Không bắt buộc 
+T4 · Bảo mật 
+Kịch bản, kết quả mong đợi, kết quả 
+thực tế, đạt/không đạt; các tấn công 
+thiết kế không chặn được; số đo của 
+kịch bản ở rìa thiết kế 
+Không bắt buộc; có thể 
+dùng sơ đồ luồng tấn công 
+T5 · Gas, độ trễ 
+Gas theo hàm × kích thước input: Ước 
+tính, đo được, chênh lệch %, chi phí 
+ETH. Độ trễ: Trung vị, p95, max theo 
+khung giờ 
+Gas mỗi bản ghi theo kích 
+thước lô (trục log); ECDF 
+hoặc box plot độ trễ 
+T6 · Đầu–Cuối 
+Số lượt thành công/tổng, thời gian 
+từng giai đoạn, kết quả đối chiếu off-
+chain/on-chain 
+Biểu đồ thời gian theo giai 
+đoạn 
+T7 · Độ bền, tổng 
+quát hóa 
+Độ đo theo giai đoạn thời gian, theo 
+bộ dữ liệu thứ hai hoặc theo mức 
+nhiễu 
+Đường độ đo theo thời 
+gian, đánh dấu điểm dịch 
+chuyển phân bố 
+ 
+Nhóm Track B (không AI/ML): Bảng chính của T1, T2 là thiết kế × độ đo (gas, độ trễ, số kiểu 
+tấn công chặn được, kích thước bằng chứng), so giữa các thiết kế hoặc với một hệ thống tập 
+trung làm baseline. 
+Phần 3 · Đánh giá kết quả: Kết quả có tốt không? 
+Phần này quyết định giá trị của bài trình bày. Một con số đứng một mình không nói được 
+là tốt hay xấu; nó chỉ có ý nghĩa khi đặt cạnh một mốc so sánh. Mỗi kết quả chính phải được 
+đánh giá theo sáu mốc dưới đây. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 5 
+3a) Sáu mốc so sánh 
+Mốc 
+Câu hỏi 
+Cách trả lời 
+1 · Baseline 
+Có hơn baseline không, và 
+hơn có đủ lớn không? 
+Chênh lệch cặp và CI 95%. Đặt trước 
+ngưỡng ý nghĩa thực tiễn (ví dụ +0,01 
+PR-AUC, giảm ít nhất 30% gas). Chênh 
+lệch có ý nghĩa thống kê nhưng nhỏ 
+hơn ngưỡng thì kết luận “cải thiện 
+không đáng kể”. 
+2 · Tài liệu đã 
+công bố 
+Baseline tái hiện có khớp 
+bài gốc không? Kết quả 
+của nhóm đứng ở đâu so 
+với các công bố? 
+Bảng “công bố so với tái hiện” với biên 
+sai lệch đã đăng ký (ví dụ ±0,02). Chỉ 
+so trực tiếp với bài khác khi cùng dữ 
+liệu và cách chia; nếu khác, ghi rõ 
+“không so trực tiếp được”. 
+3 · Kết quả dự 
+kiến tuần 4 
+Kết quả có nằm trong 
+khoảng dự kiến không? 
+Nếu lệch, vì sao? 
+Bảng Dự kiến – Thực tế – Tiêu chí – 
+Kết luận (mục 3b). 
+4 · Mức tham 
+chiếu 
+Kết quả cách mức tối thiểu 
+hoặc tối đa lý thuyết bao 
+xa? 
+PR-AUC ngẫu nhiên bằng tỷ lệ lớp 
+dương; mô hình chỉ đoán lớp đa số; 
+gas tối thiểu 21.000 mỗi giao dịch; độ 
+trễ tối thiểu khoảng 1 block (12 s trên 
+Sepolia). 
+5 · Độ ổn định 
+Kết luận có giữ nguyên khi 
+đổi seed, fold, khung giờ, 
+tham số không? 
+Độ lệch chuẩn giữa các lượt, số lần 
+thắng/thua, kết quả T2 và T7. 
+6 · Đánh đổi 
+Cải thiện ở độ đo này phải 
+trả giá ở đâu? 
+Gas so với độ trễ có bằng chứng, 
+Recall so với Precision, chi phí so với 
+mức phi tập trung, thời gian suy luận, 
+độ phức tạp vận hành. 
+ 
+3b) Bảng kết luận giả thuyết 
+Mỗi giả thuyết (H1, H2…) của tuần 4 là một dòng gồm: Giả thuyết, kết quả dự kiến (tuần 
+4), kết quả thực tế (kèm n và CI), tiêu chí chấp nhận, kết luận, giải thích chênh lệch. Kết luận 
+chỉ dùng ba mức: 
+• Ủng hộ: Đạt tiêu chí chấp nhận đã đăng ký. 
+• Bác bỏ: Rơi vào điều kiện bác bỏ đã đăng ký. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 6 
+• Chưa đủ bằng chứng: CI quá rộng, chạy chưa đủ số lượt, hoặc kết quả mâu thuẫn giữa 
+các cấu hình. 
+Không đổi tiêu chí sau khi xem kết quả. CI của chênh lệch chứa 0 không chứng minh hai 
+phương pháp như nhau; chỉ kết luận “không kém hơn” khi đã đặt trước biên (ví dụ cận 
+dưới của CI lớn hơn −0,02). 
+3c) Tự xếp mức kết quả 
+Mức 
+Dấu hiệu 
+Hướng xử lý 
+Mạnh 
+Hơn baseline vượt ngưỡng ý nghĩa 
+thực tiễn, CI không chứa 0; ổn định 
+qua seed và khung giờ; ablation chỉ ra 
+thành phần tạo khác biệt; baseline tái 
+hiện nằm trong biên 
+Viết thành đóng góp chính của 
+bài báo; bổ sung T7 hoặc bộ dữ 
+liệu thứ hai để tăng sức thuyết 
+phục 
+Có điều kiện 
+Chỉ tốt hơn ở một số cấu hình, độ đo 
+hoặc kích thước lô; CI sát 0; có đánh 
+đổi đáng kể 
+Nêu rõ điều kiện áp dụng; 
+phân tầng kết quả để hiểu vì 
+sao; vẫn có thể là đóng góp nếu 
+điều kiện được giải thích 
+Âm tính 
+Không khác hoặc kém hơn baseline; 
+giả thuyết bị bác bỏ 
+Báo cáo trung thực, phân tích 
+nguyên nhân. Kết quả âm tính 
+trên giao thức đánh giá chặt 
+vẫn công bố được (nghiên cứu 
+tái hiện) 
+Đáng ngờ 
+Tốt bất thường: F1 trên 0,99, tăng hơn 
+20% so với baseline mạnh, SD gần 
+bằng 0, baseline kém xa bài gốc, gas 
+đo lệch từ 2 lần ước tính trở lên 
+Chưa được kết luận. Rà soát 
+theo mục 3d trước khi trình 
+bày như kết quả 
+ 
+3d) Kiểm tra dấu hiệu bất thường 
+• Rò rỉ dữ liệu: Bộ chuẩn hóa, mã hóa, chọn đặc trưng, chọn ngưỡng, hiệu chuẩn có học 
+trên tập test không; bản sao hoặc bản gần trùng có nằm ở cả train và test không; đặc 
+trưng có chứa thông tin sau thời điểm dự đoán không; embedding và stacking có tạo 
+theo kiểu out-of-fold không. 
+• Lối tắt (shortcut): Mô hình có dựa vào metadata (phiên bản trình biên dịch, thời gian, 
+nguồn dữ liệu) thay cho tín hiệu thật không? Thử bỏ đặc trưng nghi ngờ hoặc phân tầng 
+kết quả theo nó. 
+• Công bằng: Mọi phương pháp dùng cùng dữ liệu, cùng cách chia, cùng ngân sách tinh 
+chỉnh, cùng danh sách seed. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 7 
+• Tái lập: Chạy lại một lượt từ commit đã gắn tag trong môi trường sạch có ra cùng con 
+số không. 
+• On-chain: Gas so sánh ở cùng trạng thái slot; độ trễ đo trên Sepolia; số giao dịch thất 
+bại, bị thay thế hoặc bị treo được báo cáo. 
+3e) Phân tích lỗi và giải thích 
+• Chọn 3–5 trường hợp sai tiêu biểu (dương tính giả, âm tính giả, giao dịch revert ngoài 
+dự kiến, kịch bản tấn công lọt qua) và giải thích vì sao sai. 
+• Gắn kết quả với cơ chế: Dùng ablation, SHAP hoặc feature importance (kèm độ ổn định 
+giữa các seed), hoặc phân tích bố trí storage để giải thích con số. 
+• Phân tầng kết quả theo nhóm có ý nghĩa (giai đoạn thời gian, loại hợp đồng, kích thước 
+lô, kiểu gian lận) khi kết quả tổng hợp che giấu khác biệt. 
+3f) Mối đe dọa đối với tính hợp lệ và hạn chế 
+Loại 
+Câu hỏi gợi ý 
+Nội tại (internal) 
+Có lỗi cài đặt, rò rỉ dữ liệu, tinh chỉnh không đều giữa các 
+phương pháp, cấu hình bị đổi sau khi xem tập test không? 
+Ngoại tại (external) 
+Kết quả có còn đúng với bộ dữ liệu khác, giai đoạn khác, 
+mainnet hoặc L2 thay vì testnet, dữ liệu thật thay vì dữ liệu 
+tổng hợp không? 
+Cấu trúc (construct) 
+Độ đo có phản ánh đúng mục tiêu không (gas so với chi phí 
+thực tế, F1 so với chi phí của từng loại sai, độ trễ đến receipt so 
+với độ trễ đến finality)? 
+Kết luận (conclusion) 
+Số lượt đã đủ chưa; kiểm định có phù hợp; đã hiệu chỉnh cho 
+nhiều phép so sánh chưa? 
+ 
+Mỗi mối đe dọa ghi kèm cách nhóm đã giảm thiểu hoặc lý do chấp nhận. Mục này sẽ được 
+dùng lại gần như nguyên văn cho phần Threats to Validity của bài báo. 
+Phần 4 · Gói kết quả tái lập (chuẩn bị cho bài báo) 
+Các file kết quả, hình và bảng của nhóm sẽ được dùng lại để viết bài báo sau môn học, và 
+kết quả của nhiều nhóm có cùng câu hỏi có thể được ghép thành một bài chung. Vì vậy mọi 
+nhóm dùng cùng một cấu trúc thư mục, cùng quy ước đặt tên và cùng định dạng file thô. 
+Bộ khởi tạo IS355_Week5_Results_Kit.zip có sẵn thư mục, script sinh bảng và hình, và dữ 
+liệu ví dụ để chạy thử. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 8 
+4a) Cấu trúc thư mục 
+Thư mục / file 
+Nội dung 
+Quy định 
+configs/ 
+Một file YAML cho mỗi kịch bản: 
+Dữ liệu, cách chia, siêu tham số, 
+seed 
+Chốt ở M2; mỗi kết quả 
+ghi config_id 
+results/raw/ 
+File CSV/JSONL do script thí 
+nghiệm ghi ra, mỗi dòng một 
+quan sát 
+Không sửa tay; ghi mọi 
+lượt, kể cả lượt lỗi 
+results/processed/ 
+File trung gian do script sinh 
+Có thể xóa và sinh lại 
+results/tables/ 
+Bảng dạng CSV và LaTeX (.tex) 
+Sinh bằng script; không 
+gõ tay số vào slide 
+results/figures/ 
+Hình PDF (vector) và PNG 300 dpi 
+cùng tên 
+Sinh bằng script; không 
+chỉnh bằng phần mềm 
+vẽ 
+results/logs/ 
+Log chạy, receipt giao dịch, thông 
+tin máy 
+Không chứa khóa riêng, 
+mnemonic, file .env 
+results/RESULTS_MAN
+IFEST.csv 
+Mỗi bảng, hình, con số chính một 
+dòng 
+Xem mục 4d 
+results/DEVIATIONS.
+md 
+Nhật ký thay đổi so với kế hoạch 
+Xem Phần 0 
+Makefile hoặc 
+reproduce.sh 
+Một lệnh sinh lại mọi bảng và 
+hình từ results/raw/ 
+Ví dụ: make results 
+ 
+4b) Quy ước đặt tên 
+Loại 
+Mẫu 
+Ví dụ 
+File thô 
+<ScenarioID>_<nội dung>.csv 
+T1-01_runs.csv, T5-02_latency.csv 
+Bảng 
+Tab_<ScenarioID>_<nội 
+dung>.csv / .tex 
+Tab_T1-
+01_paired_vs_baseline.csv 
+Hình 
+Fig_<ScenarioID>_<nội dung>.pdf 
+/ .png 
+Fig_T5-01_gas_per_record.pdf 
+Mã kết quả 
+R1, R2, … (trong manifest) 
+Ghi ở chân slide cạnh hình hoặc 
+bảng 
+Tag Git 
+v1.0-report 
+Hash commit ghi ở slide tái lập 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 9 
+ 
+Tên file viết tiếng Anh không dấu, không khoảng trắng. ScenarioID dùng đúng mã đã đăng 
+ký ở tuần 4. 
+4c) Định dạng file thô (dạng dài, mỗi dòng một quan sát) 
+Loại 
+Các cột bắt buộc 
+Thí nghiệm (T1, T2, 
+T7) 
+scenario_id, hypothesis, method, config_id, seed, fold, metric, 
+value, dataset, split, git_commit, run_date, machine 
+Gas (T5) 
+scenario_id, contract, function, input_size, state 
+(new/overwrite), gas_used, estimated_gas, network, 
+git_commit, run_date 
+Độ trễ (T5) 
+scenario_id, function, window, tx_hash, latency_s, network, 
+rpc, git_commit, run_date 
+Chức năng, bảo mật 
+(T3, T4) 
+Xuất JUnit XML (pytest --
+junitxml=results/raw/T3_T4_tests.xml) hoặc CSV gồm test_id, 
+function, case, expected, observed, passed 
+ 
+Được thêm cột, không bớt cột. Dữ liệu gốc lớn không đưa vào repository: Ghi link tải, ngày 
+tải, phiên bản và mã băm SHA-256. 
+4d) Manifest kết quả 
+File results/RESULTS_MANIFEST.csv có một dòng cho mỗi bảng, hình hoặc con số chính 
+xuất hiện trên slide, gồm các cột: result_id, type, file, scenario_id, hypothesis, source_data, 
+script_command, git_commit, run_date, slide_no, paper_use, note. Chân mỗi slide kết quả 
+ghi mã R tương ứng, ví dụ “[R2] Fig_T1-01_pr_auc_by_method.pdf · commit a1b2c3d”. 
+4e) Tiêu chuẩn hình sẵn sàng cho bài báo 
+• Sinh bằng script từ results/raw/ (dùng scripts/paper_style.py trong bộ khởi tạo hoặc 
+tương đương). Không dùng ảnh chụp màn hình terminal, Excel hay Etherscan làm hình 
+kết quả. 
+• Lưu cả PDF (vector, cho bài báo) và PNG 300 dpi (cho slide), cùng tên file. 
+• Kích thước theo khổ bài báo: 1 cột khoảng 8,9 cm (3,5 in) hoặc 2 cột khoảng 18,2 cm (7,16 
+in) theo mẫu IEEE. Chữ trong hình từ 7–8 pt trở lên ở kích thước thật; mọi hình dùng 
+cùng một font. 
+• Trục có tên và đơn vị. Dùng thang log khi giá trị trải nhiều bậc (ví dụ gas theo kích thước 
+lô). Không cắt trục để phóng đại khác biệt mà không ghi chú. 
+• Thanh sai số ghi rõ là SD hay CI 95% và giá trị n. Ưu tiên hiện điểm của từng lượt cạnh 
+giá trị trung bình. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 10 
+• Màu an toàn cho người mù màu (bảng màu Okabe–Ito); mỗi phương pháp có thêm 
+marker hoặc kiểu đường riêng để đọc được khi in đen trắng; một phương pháp giữ cùng 
+màu trong mọi hình. 
+• Không đặt tiêu đề trong hình; thông điệp nằm ở tiêu đề slide và chú thích. Không dùng 
+biểu đồ 3D, biểu đồ tròn hoặc biểu đồ hai trục y. 
+4f) Tiêu chuẩn bảng 
+• Lưu CSV gốc và bản LaTeX (.tex, kiểu booktabs) do script sinh ra; ghi n, đơn vị và độ 
+phân tán. 
+• Chú thích bảng và hình tự đủ nghĩa: Người chỉ đọc chú thích vẫn hiểu bảng so sánh gì, 
+trên dữ liệu nào, bao nhiêu lượt. 
+4g) Bảng luận điểm – Bằng chứng 
+Liệt kê 3 - 5 luận điểm nhóm muốn đưa vào bài báo. Mỗi luận điểm ghi: Nội dung luận 
+điểm, bằng chứng (mã R), mức độ (Mạnh, Có điều kiện, Âm tính theo mục 3c), và còn thiếu 
+gì để thuyết phục phản biện. 
+Ví dụ minh họa: Một dòng của bảng luận điểm – Bằng chứng 
+Luận điểm: Gom lô bằng Merkle root giảm khoảng 99% gas mỗi bản ghi ở N = 100 mà 
+vẫn kiểm chứng được từng bản ghi. 
+Bằng chứng: R3 (Tab_T5-01_gas), R4 (Fig_T5-01_gas_per_record), R7 (T4-05: Proof giả bị 
+từ chối trong 200/200 ca). 
+Mức độ: Mạnh về gas; Có điều kiện về độ trễ, vì bản ghi chỉ có bằng chứng on-chain sau 
+khi đủ lô. 
+Còn thiếu: So với baseline lưu trữ tối thiểu (chỉ lưu hash, không lưu metadata); đo trên 
+một L2. 
+Số liệu trong ví dụ chỉ để minh họa. 
+ 
+Phần 5 · Cấu trúc bài trình bày 
+Dùng mẫu IS355_Week5_Results_Slides_Template.pptx. Thời lượng [12] phút trình bày và 
+[5] phút hỏi đáp. Phần chính tối đa 16 slide kể cả bìa (không tính slide ngăn cách mục); phần 
+phụ lục không trình bày nhưng phải nộp. 
+# 
+Slide 
+Nội dung bắt buộc 
+Thời gian 
+1 
+Bìa 
+Tên đề tài, nhóm, thành viên, lớp, ngày 
+– 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 11 
+# 
+Slide 
+Nội dung bắt buộc 
+Thời gian 
+2 
+Kết quả chính trong 
+một slide 
+3 con số quan trọng nhất (kèm baseline và 
+CI); kết luận từng giả thuyết; một câu tổng 
+kết 
+1 phút 
+3 
+Bài toán, RQ, giả 
+thuyết 
+Nhắc lại từ tuần 4: RQ, giả thuyết, độ đo 
+chính, tiêu chí chấp nhận 
+0,5 phút 
+4 
+Phương pháp và cải 
+tiến 
+Sơ đồ quy trình (đánh dấu I1, I2…); thay 
+đổi so với tuần 4 
+0,5 phút 
+5 
+Thiết lập thực nghiệm 
+Dữ liệu, cách chia, baseline, độ đo, ngân 
+sách tinh chỉnh, seed, mạng, phần cứng, tag 
+commit 
+1 phút 
+6 
+Tiến độ so với kế 
+hoạch 
+Bảng tiến độ (Phần 1) và các thay đổi đáng 
+kể 
+0,5 phút 
+7–
+12 
+Kết quả T1, T2, T5 
+(gas), T5 (độ trễ), 
+T3/T4, T6/T7 
+Mỗi slide: Tiêu đề là kết luận, một bảng 
+hoặc hình, ô Nhận xét, nguồn (mã R) 
+5 phút 
+13 
+Dự kiến so với thực tế 
+Bảng kết luận giả thuyết (mục 3b) 
+1 phút 
+14 
+Kết quả có tốt không? 
+Thẻ đánh giá theo sáu mốc (3a) và tự xếp 
+mức (3c) 
+1 phút 
+15 
+Phân tích lỗi, đe dọa 
+tính hợp lệ 
+Mục 3e và 3f 
+0,5 phút 
+16 
+Từ kết quả đến bài 
+báo; kế hoạch 
+Bảng luận điểm – Bằng chứng; việc còn lại 
+đến M4; câu hỏi cho giảng viên 
+1 phút 
+PL 
+Phụ lục 
+Phản hồi nhận xét tuần 4, nhật ký thay đổi, 
+tái lập, manifest, bảng đầy đủ, phân công 
+– 
+ 
+• Tiêu đề slide là kết luận, không phải chủ đề: “Gom lô Merkle giảm 99% gas mỗi bản 
+ghi ở N = 100”, không phải “Kết quả gas”. 
+• Mỗi slide kết quả có ô Nhận xét: Tốt, chưa tốt hay chưa đủ bằng chứng; so với mốc nào; 
+vì sao; hệ quả cho đề tài. 
+• Mỗi hình, bảng ghi nguồn ở chân slide: Mã R, tên file, commit. Số trên slide phải khớp 
+với file trong results/tables/; giảng viên sẽ đối chiếu ngẫu nhiên. 
+• Chữ nội dung từ 12 pt trở lên, chữ trong bảng từ 10 pt; không dán đoạn văn dài. Chi tiết 
+đưa vào phụ lục hoặc ghi chú người nói. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 12 
+• Nhóm Track B hoặc nhóm không có một loại kịch bản nào đó thì xóa slide tương ứng và 
+dùng thời gian cho kịch bản chính của nhóm. 
+• Slide viết bằng tiếng Anh, thống nhất với báo cáo các tuần trước và để dùng lại cho bài 
+báo. 
+• Mọi thành viên có mặt; phân công trình bày ghi ở slide phụ lục. Giảng viên có thể hỏi 
+bất kỳ thành viên nào về bất kỳ kết quả nào. 
+Phần 6 · Báo cáo dạng bài báo (Springer LNCS) và mã nguồn trên GitHub 
+Báo cáo môn học được viết như một bài báo hội nghị theo định dạng Springer LNCS, dùng 
+mẫu IS355_Week5_Report_LNCS_Template.zip, soạn và biên dịch trên Overleaf 
+(https://www.overleaf.com). Bản nộp tuần 5 là phiên bản đầu (v1) với các kết quả đã chạy; 
+báo cáo cuối kỳ là bản cập nhật của cùng file. Vì vậy nên viết đúng chuẩn ngay từ bây giờ. 
+6a) Định dạng 
+• Viết bằng tiếng Anh. Tối đa 15 trang khổ LNCS, tính cả tài liệu tham khảo. Không có 
+phụ lục trong PDF; bảng chi tiết, log và danh sách kịch bản đầy đủ đưa lên GitHub. Phần 
+vượt quá 15 trang không được chấm. 
+• Không sửa class llncs, cỡ chữ, lề, giãn dòng; không dùng \vspace âm hoặc thu nhỏ hình, 
+bảng đến mức không đọc được để lách giới hạn trang. 
+• Biên dịch bằng pdfLaTeX trên Overleaf: New Project → Upload Project → chọn file zip 
+mẫu; Menu → Settings → Compiler = pdfLaTeX. Overleaf có sẵn llncs.cls và splncs04.bst. 
+• Trước khi nộp: Đặt \guidefalse trong main.tex, xóa mọi chữ xám trong ngoặc vuông và 
+các hình EXAMPLE. 
+6b) Cấu trúc bài báo 
+Mục 
+Nội dung 
+Độ dài gợi 
+ý 
+Lấy từ 
+Title, Abstract, 
+Keywords 
+Abstract 150–250 từ, có con số chính 
+kèm độ bất định; footnote dẫn link 
+GitHub 
+– 
+– 
+1 Introduction 
+Bối cảnh, khoảng trống nghiên cứu, 
+RQ, 2–4 đóng góp đo được 
+1 trang 
+Đề cương, 
+tuần 3 
+2 Related Work 
+Nhóm theo hướng tiếp cận; bảng so 
+sánh; điểm khác của nhóm 
+1 trang 
+Tuần 3 
+3 Method 
+Sơ đồ quy trình; cải tiến I1, I2; thiết 
+kế smart contract; mô hình hoặc quy 
+tắc off-chain 
+2–3 trang 
+Tuần 4, 
+Phần 1 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 13 
+Mục 
+Nội dung 
+Độ dài gợi 
+ý 
+Lấy từ 
+4 Experimental 
+Setup 
+Dữ liệu, cách chia, baseline, độ đo, 
+tinh chỉnh, số lượt, kiểm định, môi 
+trường blockchain, giả thuyết, tái lập 
+1–1,5 trang 
+Tuần 4, 
+Phần 2–3 
+5 Results 
+Kết quả T1–T7: Bảng, hình, con số 
+kèm CI 
+3–4 trang 
+Phần 2 tuần 
+này 
+6 Discussion 
+Dự kiến so với thực tế; kết quả có tốt 
+không; phân tích lỗi 
+1,5 trang 
+Phần 3 tuần 
+này 
+7 Threats to 
+Validity 
+Bốn loại đe dọa và cách giảm thiểu 
+0,5 trang 
+Mục 3f 
+8 Conclusion 
+Trả lời từng RQ bằng con số; hạn chế; 
+hướng tiếp theo 
+0,5 trang 
+– 
+Credits 
+Code and Data Availability, Author 
+Contributions, Use of AI Tools, 
+Disclosure of Interests 
+– 
+– 
+References 
+BibTeX, kiểu splncs04 
+Khoảng 1 
+trang 
+– 
+ 
+6c) Hình, bảng và trích dẫn 
+• Hình và bảng lấy trực tiếp từ results/figures và results/tables của repository (cùng tên 
+file, cùng commit với bài nộp); không vẽ lại, không chụp màn hình. Hình một cột dùng 
+chiều rộng \linewidth. 
+• Mỗi hình, bảng được nhắc đến trong văn bản và có chú thích tự đủ nghĩa (n, đơn vị, SD 
+hay CI). 
+• Tài liệu tham khảo quản lý bằng BibTeX (references.bib). Mỗi mục phải có thật và đủ 
+thông tin: Tác giả, tên bài, nơi công bố, năm, DOI hoặc URL. Lấy BibTeX từ DBLP, 
+Google Scholar hoặc DOI rồi tự kiểm tra lại. Trích dẫn sai hoặc không tồn tại bị trừ điểm 
+nặng. 
+• Ít nhất [10] tài liệu tham khảo, phần lớn là bài báo khoa học hoặc tài liệu kỹ thuật chính 
+thức (EIP, tài liệu Vyper, tài liệu của bộ dữ liệu). 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 14 
+6d) Mã nguồn trên GitHub 
+Yêu cầu 
+Chi tiết 
+Repository 
+Một repository cho cả nhóm. Public, hoặc private và mời giảng 
+viên ([tài khoản GitHub của giảng viên]) làm collaborator. 
+README.md 
+Mô tả ngắn; cấu trúc thư mục; môi trường và phiên bản; cách cài 
+đặt; cách chạy từng thí nghiệm; một lệnh sinh lại mọi bảng và 
+hình (make results); cách deploy contract lên Anvil và Sepolia 
+(không kèm khóa); nguồn dữ liệu và cách tải; liên kết tới bài báo. 
+Tag và release 
+Gắn tag v1.0-report tại commit dùng cho bài nộp và tạo GitHub 
+Release từ tag đó. Báo cáo cuối kỳ dùng tag mới (ví dụ v2.0-final). 
+Không sửa tag sau khi nộp. 
+Trích dẫn trong 
+bài 
+Link repository đặt ở footnote của Abstract, trong mục Code and 
+Data Availability, và là một mục @misc trong references.bib. Mục 
+Reproducibility ghi tên tag và hash commit (7 ký tự). 
+Nội dung 
+contracts/, tests/, scripts/, configs/, results/ (theo Phần 4), 
+README, file khai báo thư viện (requirements.txt hoặc lock file). 
+Khuyến khích LICENSE (MIT) và CITATION.cff. 
+Bảo mật 
+Không commit khóa riêng, mnemonic, file .env, API key. Nếu lỡ 
+commit, coi khóa đó là đã lộ và đổi ngay; chỉ xóa khỏi lịch sử là 
+chưa đủ. 
+Dữ liệu lớn 
+Không đưa lên repository; README ghi link tải, phiên bản, ngày 
+tải và mã băm SHA-256. 
+Lịch sử commit 
+Commit thường xuyên với thông điệp rõ ràng. Giảng viên dùng 
+lịch sử commit để đối chiếu phần đóng góp của từng thành viên. 
+ 
+3. SẢN PHẨM NỘP VÀ QUY ĐỊNH 
+• Báo cáo: GroupNo_GroupName_IS355_Week5_Report.pdf biên dịch từ Overleaf, kèm 
+mã nguồn LaTeX GroupNo_GroupName_IS355_Week5_Report_LaTeX.zip (Overleaf → 
+Menu → Download → Source). 
+• Mã nguồn và gói kết quả: Link repository GitHub có tag v1.0-report, chứa gói kết quả 
+theo Phần 4. Link này phải giống link trích dẫn trong báo cáo. 
+• Nộp tại mục Exercise 5 trên Moodle trước buổi trình bày. Slide trình bày trên lớp phải 
+trùng với bản đã nộp. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 15 
+• Giảng viên có thể chọn ngẫu nhiên 1–2 hình hoặc bảng và chạy lại bằng lệnh trong 
+README tại tag v1.0-report. Hình hoặc bảng không sinh lại được sẽ bị trừ điểm ở tiêu 
+chí Mã nguồn & gói kết quả. 
+• Được dùng công cụ AI để hỗ trợ, nhưng nhóm phải tự kiểm chứng. Bịa hoặc sửa số liệu, 
+xóa lượt chạy xấu khỏi file thô đều được xem là gian lận. 
+• Không đưa khóa riêng, mnemonic, file .env hoặc API key lên repository hay vào file nộp. 
+• Nghiêm cấm sao chép bài của nhóm khác. 
+4. THANG ĐIỂM (10 ĐIỂM) 
+Tiêu chí 
+Mô tả 
+Điểm 
+Cập nhật & tiến độ 
+Phản hồi nhận xét tuần 4; nhật ký thay đổi; bảng tiến 
+độ có trạng thái và file thô cho từng kịch bản 
+1,0 
+Kết quả thực 
+nghiệm 
+Đủ kịch bản theo lịch đến tuần 5; mỗi con số có n và 
+độ phân tán; so sánh cặp đúng kiểm định đã đăng ký; 
+đủ bảng tối thiểu theo T1–T7 
+2,0 
+Đánh giá kết quả 
+So sánh theo sáu mốc; kết luận giả thuyết theo tiêu chí 
+đã đăng ký; tự xếp mức có căn cứ; đã kiểm tra dấu 
+hiệu bất thường 
+2,0 
+Phân tích & tính 
+hợp lệ 
+Ablation giải thích được khác biệt; phân tích lỗi cụ 
+thể; mối đe dọa tính hợp lệ và hạn chế 
+1,0 
+Báo cáo dạng bài 
+báo 
+Đúng mẫu LNCS, tối đa 15 trang kể cả tài liệu tham 
+khảo; đủ cấu trúc Phần 6; viết học thuật, mạch lạc; 
+hình bảng đạt tiêu chuẩn 4e; trích dẫn có thật và nhất 
+quán 
+1,5 
+Mã nguồn & gói kết 
+quả 
+Repository có README đầy đủ, tag v1.0-report, được 
+trích dẫn trong bài; đúng cấu trúc và quy ước Phần 4; 
+manifest; sinh lại được bằng một lệnh 
+1,5 
+Trình bày & hỏi đáp 
+Đúng mẫu, đúng giờ; tiêu đề là kết luận; số trên slide 
+khớp file; trả lời câu hỏi đúng và đủ 
+1,0 
+Tổng 
+ 
+10,0 
+ 
+5. LỖI THƯỜNG GẶP CẦN TRÁNH 
+• Chỉ báo cáo lượt chạy tốt nhất, hoặc chạy lại đến khi có kết quả đẹp. 
+• Bảng chỉ có một con số, không có n, độ lệch chuẩn hay khoảng tin cậy. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 16 
+• Kết luận “tốt hơn baseline” khi CI của chênh lệch chứa 0; hoặc kết luận “như nhau” chỉ 
+vì p > 0,05. 
+• Dùng accuracy làm độ đo chính trên dữ liệu mất cân bằng; không nêu mức tham chiếu 
+ngẫu nhiên. 
+• So sánh với số của một bài báo dùng dữ liệu hoặc cách chia khác như thể cùng điều kiện. 
+• Baseline yếu hơn nhiều so với bài gốc mà không giải thích; baseline không được tinh 
+chỉnh với cùng ngân sách. 
+• Báo cáo độ trễ đo trên Anvil; báo cáo gas không ghi kích thước input và trạng thái slot. 
+• Hình chụp màn hình, trục không có đơn vị, chữ quá nhỏ khi thu về khổ một cột, phân 
+biệt phương pháp chỉ bằng màu đỏ/xanh lá. 
+• Gõ tay số vào slide, khác với file kết quả. 
+• Đổi giả thuyết hoặc tiêu chí chấp nhận sau khi xem kết quả mà không ghi vào nhật ký 
+thay đổi. 
+• Slide nhiều chữ; tiêu đề chỉ là chủ đề (“Results”, “Gas”) thay vì kết luận. 
+• Báo cáo vượt 15 trang hoặc sửa định dạng LNCS để nhồi chữ; trích dẫn không có thật 
+hoặc thiếu thông tin. 
+• Link GitHub không truy cập được, không có tag, hoặc README không đủ để chạy lại. 
+6. GỢI Ý KẾT QUẢ CỐT LÕI CHO TỪNG NHÓM 
+Bảng dưới gợi ý bảng hoặc hình cốt lõi mỗi nhóm nên có, dựa trên nhận xét tuần 4 và bản 
+đánh giá tiềm năng phát triển đề tài thành bài báo. Đây là gợi ý; kế hoạch nhóm đã đăng ký 
+vẫn là căn cứ chính. Nếu chưa kịp, nhóm nêu trong slide kế hoạch tiếp theo. 
+Nhóm 
+Kết quả cốt lõi nên có 
+Trunginator 
+Bảng “kết quả công bố so với tái hiện” cho từng bài gốc; F1 khi 
+so trong cùng thế hệ trình biên dịch so với chia ngẫu nhiên; 
+ablation bỏ metadata CBOR và cột phiên bản trình biên dịch. 
+GreenPaddy 
+Precision/Recall/F1 theo từng kiểu gian lận (quy tắc ngưỡng, 
+Isolation Forest, kết hợp); độ nhạy theo tỷ lệ gian lận 1–10% và 
+mức khai tăng 5–30%; ablation bỏ dữ liệu thời tiết ERA5; gas và 
+độ trễ từng thao tác. 
+DICTATOR 
+Bảng E1–E4 (chia như tác giả, GroupKFold theo hash bytecode, 
+gom bản gần trùng, chia theo block); ablation CBOR và PUSH 
+data; đặc trưng gốc, đồ thị và cả hai; độ ổn định top-10 SHAP; 
+gas registry k-of-n. 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 17 
+Nhóm 
+Kết quả cốt lõi nên có 
+BC 
+Brier score, ECE và đường cong hiệu chuẩn theo quý, trước và 
+sau hiệu chuẩn lại; tỷ lệ thanh lý thực tế theo hạng A/B/C; 
+backtest qua các giai đoạn biến động lớn. 
+Jojo Steel Ball Run 
+So sánh từng phát hiện giữa phiên bản công cụ 2024 và 2026 
+(phát hiện mới, phát hiện mất, lý do); kết quả trên bộ dữ liệu 
+thứ hai; gas và chi phí của cơ chế neo kết quả on-chain. 
+Snakes 
+Mức thổi phồng F1 khi tạo embedding không theo kiểu out-of-
+fold so với out-of-fold; kết quả theo từng bước thời gian, nhất là 
+sau bước 43; tập hiệu chuẩn và chọn ngưỡng tách khỏi tập huấn 
+luyện. 
+All Hail Qin Shi 
+Huang 
+Độ nhạy của chỉ số tín nhiệm theo α, β và trọng số AHP; mức 
+khai sai đầu vào mà dự án vẫn được điểm cao; so với registry 
+tập trung có audit log; sai số fixed-point on-chain so với 
+Python. 
+ANTs 
+Độ hiệu chuẩn của mô hình xác suất trễ chuyến; backtest khả 
+năng chi trả của pool (xác suất vỡ quỹ, phụ phí an toàn); gas các 
+hàm chính. 
+ChargeLedger 
+Chi phí mỗi phiên sạc khi ghi từng phiên so với gom lô Merkle 
+theo trạm/ngày (và L2 nếu kịp); độ trễ; kích thước bằng chứng; 
+so với baseline lưu trữ tối thiểu. 
+Super Bells 
+Gas mỗi quyết định khi lưu vết mô hình, bản giải thích SHAP 
+và quyết định (từng bản ghi so với gom lô); thời gian kiểm 
+chứng và kích thước bằng chứng ở quy mô lớn. 
+TRION 
+Gas phát hành, chuyển, retire của ERC-721, ERC-1155 theo lô 
+và ERC-20 kèm dải serial ở lô 1, 100, 10.000 (kể cả khi vượt giới 
+hạn gas của block); khả năng truy vết từng tấn. 
+GreenCredit 
+Kết quả các kịch bản tấn công lên cơ chế EIP-712 (giả mạo, phát 
+lại, dùng điểm cũ, sai số tiền vay); so với oracle một khóa và 
+multisig về gas và số kiểu tấn công chặn được. 
+BIGBANG 
+Danh sách bất biến của máy trạng thái; số lỗi chuyển trạng thái 
+phát hiện bởi kiểm thử thuộc tính hoặc fuzzing so với kiểm thử 
+đơn vị. 
+ 
+
+IS355 – Công nghệ Blockchain · Yêu cầu đồ án tuần 5 
+Page 18 
+Kết quả của các nhóm có chung câu hỏi lớn (rò rỉ dữ liệu trong phát hiện gian lận; tính toàn 
+vẹn của tín chỉ carbon) có thể được ghép thành bài báo chung. Đây là lý do mọi nhóm phải 
+dùng đúng định dạng file thô ở Phần 4. 

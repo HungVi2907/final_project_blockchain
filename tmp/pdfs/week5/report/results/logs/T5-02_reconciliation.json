@@ -1,0 +1,8 @@
+{
+  "action": "replace_unknown_nonce_with_revoke",
+  "nonce": 5,
+  "tx_hash": "0x19deef9d7b555180d403713664f843ebb3e9f271fddd795002dfd5c10bc4f092",
+  "status": "CONFIRMED",
+  "block": 12221972,
+  "writer_revoked": true
+}

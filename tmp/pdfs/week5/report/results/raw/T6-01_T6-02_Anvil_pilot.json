@@ -1,0 +1,29 @@
+[
+  {
+    "category": "true_bad",
+    "source_position": 0,
+    "risk_probability": "0.70445007",
+    "verification": "VERIFIED",
+    "altered_copy_verification": "MISMATCH",
+    "gas_used": 93507,
+    "confirmation_ms": 469.155
+  },
+  {
+    "category": "missed_bad",
+    "source_position": 1,
+    "risk_probability": "0.33900392",
+    "verification": "VERIFIED",
+    "altered_copy_verification": "MISMATCH",
+    "gas_used": 93507,
+    "confirmation_ms": 464.604
+  },
+  {
+    "category": "false_alarm",
+    "source_position": 4,
+    "risk_probability": "0.50161970",
+    "verification": "VERIFIED",
+    "altered_copy_verification": "MISMATCH",
+    "gas_used": 93495,
+    "confirmation_ms": 460.668
+  }
+]

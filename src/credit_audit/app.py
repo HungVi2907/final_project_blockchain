@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 
 import streamlit as st
 
@@ -151,7 +152,7 @@ def render_explanation(record):
             <strong>{value:+.4g}</strong></div>''')
     if explanation["output_space"] == "probability":
         units = "xác suất"
-    elif explanation["method"] == "linear_interventional_shap_formula" or explanation["method"] == "synthetic_demo":
+    elif explanation["method"] in {"linear_interventional_shap_formula", "synthetic_demo", "xgboost_native_treeshap_tree_path_dependent"}:
         units = "log-odds của lớp Bad"
     else:
         units = "đầu ra thô"
@@ -426,7 +427,9 @@ def main():
     rpc_url = os.environ.get("RPC_URL", DEFAULT_RPC)
     pilot_root = Path(os.environ.get("CREDIT_AUDIT_PILOT_DIR", ARTIFACTS / "heloc_pilot"))
     pilot_dirs = sorted(path.parent for path in pilot_root.glob("*/summary.json"))
-    if (pilot_root / "summary.json").is_file() or ("CREDIT_AUDIT_PILOT_DIR" in os.environ and not pilot_dirs):
+    if ((pilot_root / "summary.json").is_file() and (pilot_root / "audit.sqlite3").is_file()) or (
+        "CREDIT_AUDIT_PILOT_DIR" in os.environ and not pilot_dirs
+    ):
         pilot_dirs = [pilot_root]
     pilot_paths = {f"pilot:{directory.resolve()}": directory for directory in pilot_dirs}
     sources = {key: f"FICO HELOC · Hồ sơ {directory.name.removeprefix('position-')}"
@@ -435,11 +438,12 @@ def main():
         synthetic_source = {"handoff": "Gói bàn giao B · dữ liệu giả lập trên Anvil"}
         sources = synthetic_source | sources if "ROLE_B_FIXTURE_DIR" in os.environ else sources | synthetic_source
     sources.update({key: f"Lượt pilot · {path.name}" for key, path in pilot_paths.items()})
+    sources["xgb-new"] = "FICO HELOC · Tạo hồ sơ XGBoost mới"
     sources["offline"] = "Mô phỏng ngoại tuyến"
     sources["uploaded"] = "Nạp JSON để kiểm toán"
     selection = st.selectbox("Nguồn hồ sơ", sources, format_func=sources.__getitem__, key="audit-source")
     pilot, fixture = None, None
-    can_register = selection == "handoff" or selection in heloc_paths
+    can_register = selection in {"handoff", "xgb-new"} or selection in heloc_paths
     try:
         if selection == "handoff":
             fixture = load_fixture(fixture_dir)
@@ -447,6 +451,32 @@ def main():
         elif selection in heloc_paths:
             fixture = load_fixture(heloc_paths[selection], synthetic=False)
             st.caption("Hồ sơ test FICO HELOC của B · Anvil cục bộ.")
+        elif selection == "xgb-new":
+            st.caption("Hồ sơ test HELOC · XGBoost huấn luyện lại · TreeSHAP log-odds lớp Bad.")
+            position = st.number_input("Vị trí hồ sơ trong tập test", min_value=0, max_value=1167, value=0, step=1)
+            if st.button("Tạo dự đoán và giải thích", key="generate-xgb"):
+                bundle = Path(os.environ.get("HELOC_XGB_BUNDLE", ARTIFACTS / "heloc_standard_v1"))
+                default_python = ROOT / "tmp/xai_retrained_env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+                python = os.environ.get("HELOC_XGB_PYTHON", str(default_python))
+                try:
+                    with st.spinner("Đang tính dự đoán và TreeSHAP…"):
+                        result = subprocess.run([python, str(ROOT / "scripts/prepare_xgb_dashboard.py"),
+                                                 "--bundle", str(bundle), "--position", str(position)],
+                                                check=True, capture_output=True, text=True, timeout=60)
+                        payload = json.loads(result.stdout)
+                        record, raw = create_record(payload["dataset_id"], payload["prediction"], payload["explanation"])
+                        record_hash, model_hash = (value.hex() for value in commitments(record, raw))
+                        st.session_state["xgb_fixture"] = (int(position), Fixture(record, raw, record_hash, model_hash), payload["threshold"])
+                        st.session_state.pop("last_audit", None)
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+                    st.session_state.pop("xgb_fixture", None)
+                    st.error("Không tạo được hồ sơ. Kiểm tra gói XGBoost, checksum và môi trường Python theo hướng dẫn.")
+            generated = st.session_state.get("xgb_fixture")
+            if generated and generated[0] == int(position):
+                fixture = generated[1]
+                st.caption(f"Ngưỡng phân loại Bad: {generated[2]:.4f} · Vị trí test: {generated[0]}.")
+            else:
+                st.info("Chọn vị trí và bấm Tạo dự đoán và giải thích.")
         elif selection == "uploaded":
             fixture = read_uploaded_source()
             if fixture is None:

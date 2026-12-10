@@ -1,0 +1,19 @@
+{
+  "pdf": "SuperBells_BaoCaoNgan_KetQua_HELOC_XAI_Web3.pdf",
+  "figure_files": [
+    "01_workflow.png",
+    "01_workflow.svg",
+    "02_global_shap.png",
+    "02_global_shap.svg",
+    "03_local_shap.png",
+    "03_local_shap.svg",
+    "04_sepolia_latency.png",
+    "04_sepolia_latency.svg"
+  ],
+  "sources": {
+    "artifacts\\heloc_standard_v1\\results\\metrics.csv": "2da24a644b2a4331775a2d8cf9d5c5ece5c6bbfabdc69d845fc5c84908364b77",
+    "artifacts\\heloc_retrained_xai\\summary.json": "09bf9a4eb9bfcbb28c28d87c8078375dfd5aea86ac1b163a88b78b46666c6ed9",
+    "artifacts\\heloc_retrained_audit\\summary.json": "792b6591c810fdfa23a3f567ec26e83fbb735356441e18e888095c5222a17d2d",
+    "artifacts\\sepolia_t5_publicnode\\window-1\\summary.json": "ca2756b56b6d1489f65c658bd3c0832f87894de1446caf3b9c27c8769a96404c"
+  }
+}

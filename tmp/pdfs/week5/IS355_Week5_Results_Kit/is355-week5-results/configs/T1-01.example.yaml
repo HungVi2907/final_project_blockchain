@@ -1,0 +1,12 @@
+# One config file per scenario. Results must name the config they came from.
+scenario_id: T1-01
+hypothesis: H1
+frozen_at: M2            # tag / commit where this config was frozen
+dataset: {name: example, version: "v1 (downloaded 2026-11-20)", split: temporal}
+methods:
+  baseline: {model: xgboost, params_file: configs/best_params_baseline.json}
+  ours:     {model: xgboost, features: [original, graph], params_file: configs/best_params_ours.json}
+tuning: {method: optuna-tpe, trials_per_method: 50, on: validation}
+seeds: [0, 1, 2, 3, 4]
+metrics: [pr_auc, f1]
+primary_metric: pr_auc

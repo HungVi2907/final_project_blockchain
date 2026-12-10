@@ -1,0 +1,53 @@
+% Figure proof using Springer's official llncs.cls v2.25.
+% Compile twice with XeLaTeX. See README.md for the official class download.
+\documentclass{llncs}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{graphicx}
+
+\begin{document}
+\title{Hình minh họa kết quả HELOC, XAI và Web3}
+\author{Nhóm Super Bells}
+\institute{Đồ án IS355, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM}
+\maketitle
+
+\section{Lỗi phân loại của XGBoost}
+Hình~\ref{fig:confusion} đặt nhãn thực tế theo hàng để so sánh tỷ lệ bỏ sót hồ sơ Bad với tỷ lệ báo nhầm hồ sơ Good tại ngưỡng đã chọn trên tập validation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Fig1.pdf}
+\caption{Ma trận nhầm lẫn của XGBoost trên tập test FICO HELOC. Tỷ lệ trong mỗi ô được tính theo tổng số hồ sơ của hàng tương ứng. Nguồn dữ liệu: \texttt{metrics.csv} của lần huấn luyện lại.}
+\label{fig:confusion}
+\end{figure}
+
+\clearpage
+\section{Giải thích hai dự đoán bằng TreeSHAP}
+Trong Hình~\ref{fig:shap}, hai hồ sơ có cùng nhãn thực tế Bad nhưng đầu ra nằm ở hai phía của ngưỡng phân loại. Các thanh thể hiện mức thay đổi log-odds của lớp Bad theo từng đặc trưng.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Fig2.pdf}
+\caption{TreeSHAP cộng dồn cho hai hồ sơ trong tập test. Mỗi đồ thị hiển thị năm đóng góp có trị tuyệt đối lớn nhất và tổng đóng góp của 38 đặc trưng còn lại. Đường nét đứt đánh dấu ngưỡng phân loại trên thang log-odds. Nguồn dữ liệu từ \texttt{examples.json}.}
+\label{fig:shap}
+\end{figure}
+
+\clearpage
+\section{Xác minh bản ghi và độ trễ giao dịch}
+Hình~\ref{fig:audit} minh họa kiểm thử toàn vẹn trên Anvil. Hình~\ref{fig:sepolia} trình bày độ trễ đến biên nhận của các giao dịch dùng mã băm thử nghiệm trên Sepolia.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{Fig3.pdf}
+\caption{Xác minh ba bản ghi XGBoost trên Anvil. Với mỗi bản sao, phép thử sửa P(Bad) và chuẩn hóa lại JSON. Hash bản ghi thay đổi, còn hash phiên bản mô hình vẫn khớp với giá trị đã đăng ký. Nguồn: tổng hợp kiểm toán của ba hồ sơ.}
+\label{fig:audit}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{Fig4.pdf}
+\caption{Phân phối tích lũy thực nghiệm của độ trễ nhận biên nhận ở cửa sổ Sepolia thứ nhất. Mỗi thao tác có 15 lượt xác nhận và không có timeout. Đường chấm ở 10 giây minh họa cách đọc tỷ lệ tích lũy trên mẫu đo qua PublicNode.}
+\label{fig:sepolia}
+\end{figure}
+
+\end{document}

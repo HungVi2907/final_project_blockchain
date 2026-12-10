@@ -9,12 +9,12 @@ import os
 from pathlib import Path
 from secrets import token_bytes
 from statistics import median
-from time import monotonic
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 from requests.exceptions import RequestException
 from web3 import Web3
-from web3.exceptions import TimeExhausted, Web3Exception
+from web3.exceptions import BadResponseFormat, TimeExhausted, Web3Exception, Web3RPCError
 
 from credit_audit.chain import compile_registry
 
@@ -61,7 +61,18 @@ def send(w3, call, signer, operation, fees, journal):
     start = monotonic()
     timed_out = False
     try:
-        if w3.eth.send_raw_transaction(signed.raw_transaction) != signed.hash:
+        try:
+            returned = w3.eth.send_raw_transaction(signed.raw_transaction)
+        except (BadResponseFormat, RequestException) as error:
+            # The request may already have reached the node. Resend the exact
+            # same signed bytes once; the hash and nonce remain unchanged.
+            log("SUBMISSION_UNCERTAIN", error_type=type(error).__name__)
+            try:
+                returned = w3.eth.send_raw_transaction(signed.raw_transaction)
+            except (BadResponseFormat, RequestException, Web3Exception) as retry_error:
+                log("RETRY_UNCERTAIN", error_type=type(retry_error).__name__)
+                returned = signed.hash
+        if returned != signed.hash:
             raise RuntimeError("RPC returned a different transaction hash")
         remaining = max(0, RECEIPT_TIMEOUT - (monotonic() - start))
         try:
@@ -97,6 +108,17 @@ def send(w3, call, signer, operation, fees, journal):
     return receipt, details
 
 
+def call_at_receipt_block(call, block_number):
+    # Load-balanced RPC backends can lag behind the node that returned a receipt.
+    for attempt in range(5):
+        try:
+            return call.call(block_identifier=block_number)
+        except Web3RPCError as error:
+            if "header not found" not in str(error).lower() or attempt == 4:
+                raise
+            sleep(2)
+
+
 def run_samples(w3, registry, admin, writer, fees, journal, *, samples=SAMPLES):
     timings = {key: [] for key in ("grant", "register", "revoke")}
     for _ in range(samples):
@@ -106,11 +128,11 @@ def run_samples(w3, registry, admin, writer, fees, journal, *, samples=SAMPLES):
             ("register", writer, registry.functions.register_record(*decision)),
             ("revoke", admin, registry.functions.revoke_writer(writer.address)),
         ):
-            _, result = send(w3, call, signer, name, fees, journal)
+            receipt, result = send(w3, call, signer, name, fees, journal)
             timings[name].append(result["latency_seconds"] if result["within_timeout"] else None)
-            if name == "register" and tuple(registry.functions.get_record(decision[0]).call()) != (*decision[1:], True):
+            if name == "register" and tuple(call_at_receipt_block(registry.functions.get_record(decision[0]), receipt.blockNumber)) != (*decision[1:], True):
                 raise RuntimeError("The registered commitments disagree with the receipt")
-        if registry.functions.writers(writer.address).call():
+        if call_at_receipt_block(registry.functions.writers(writer.address), receipt.blockNumber):
             raise RuntimeError("Writer permission was not revoked")
     return timings
 

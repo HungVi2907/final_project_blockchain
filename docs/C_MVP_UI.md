@@ -2,6 +2,21 @@
 
 Dashboard xem ba hồ sơ FICO HELOC schema v2 người B đã bàn giao, đăng ký hai hash lên Anvil và xác minh theo Decision ID.
 
+## Tạo hồ sơ XGBoost huấn luyện lại
+
+Luồng này dùng `artifacts/heloc_standard_v1/` từ gói `SuperBells_HELOC_XAI_v1_Retrained.zip`. Tạo môi trường riêng đúng phiên bản trong gói (Python 3.10):
+
+```powershell
+uv venv tmp/xai_retrained_env --python 3.10
+uv pip install --python tmp/xai_retrained_env/Scripts/python.exe -r artifacts/heloc_standard_v1/requirements.txt
+```
+
+Mở Anvil và triển khai registry như bên dưới. Trên dashboard chọn **FICO HELOC · Tạo hồ sơ XGBoost mới**, nhập `source_position` trong tập test, rồi bấm **Tạo dự đoán và giải thích**. Nút chạy mô hình XGBoost và TreeSHAP trong môi trường riêng, kiểm tra checksum và tính cộng được, tạo bản ghi schema v2. Sau đó bấm **Đăng ký trên Anvil**, sang tab **Xác minh** kiểm tra bản gốc và bản sao đã sửa.
+
+Có thể đặt `HELOC_XGB_BUNDLE` trỏ đến thư mục gói đã giải nén và `HELOC_XGB_PYTHON` trỏ tới Python của môi trường đã cài phiên bản trong gói. Mỗi lần tạo sinh Decision ID mới. TreeSHAP dùng thống kê đường đi của cây làm nền, giải thích log-odds lớp Bad. Đây là luồng chọn hồ sơ đã xử lý từ tập test; chưa phải nhập hồ sơ tín dụng tùy ý.
+
+Muốn xem các pilot XGBoost đã đăng ký trước đó, đặt `CREDIT_AUDIT_PILOT_DIR=artifacts/heloc_retrained_audit`. Các registry pilot chỉ xác minh trực tuyến khi đúng phiên Anvil của chúng còn hoạt động.
+
 ## Chạy demo
 
 1. Cài môi trường tại thư mục gốc bằng `uv sync --locked`. Trên Windows có thể chạy các lệnh trong WSL.

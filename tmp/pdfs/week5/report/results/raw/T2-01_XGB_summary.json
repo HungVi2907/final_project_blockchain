@@ -1,0 +1,32 @@
+{
+  "model_sha256": "301e7b873bedf8e4f932f72a04d2c2f40bfbdb9ae5347b8dfc7d1d26297bc5fd",
+  "xgboost_version": "2.1.4",
+  "method": "exact native TreeSHAP, tree-path-dependent",
+  "background": "training path cover in fitted model",
+  "output_space": "raw log-odds for Bad=1",
+  "test_rows": 1168,
+  "features": 43,
+  "threshold": 0.4324808418750763,
+  "max_additivity_error": 5.960464477539062e-07,
+  "max_probability_error": 0.0,
+  "max_saved_prediction_error": 5.551115123125783e-17,
+  "categories": {
+    "true_bad": 515,
+    "missed_bad": 108,
+    "false_alarm": 235
+  },
+  "examples": [
+    {
+      "category": "true_bad",
+      "source_position": 0
+    },
+    {
+      "category": "missed_bad",
+      "source_position": 1
+    },
+    {
+      "category": "false_alarm",
+      "source_position": 4
+    }
+  ]
+}

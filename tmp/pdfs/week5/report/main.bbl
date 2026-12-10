@@ -1,0 +1,76 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{breiman2001}
+Breiman, L.: Random forests. Machine Learning  \textbf{45},  5--32 (2001).
+  \doi{10.1023/A:1010933404324}
+
+\bibitem{eip1559}
+Buterin, V., Conner, E., Dudley, R., Slipper, M., Norden, I., Bakhta, A.:
+  {EIP-1559}: Fee market change for {ETH} 1.0 chain. Ethereum Improvement
+  Proposals (2019), \url{https://eips.ethereum.org/EIPS/eip-1559}
+
+\bibitem{eip2929}
+Buterin, V., Swende, M.: {EIP-2929}: Gas cost increases for state access
+  opcodes. Ethereum Improvement Proposals (2020),
+  \url{https://eips.ethereum.org/EIPS/eip-2929}
+
+\bibitem{eip3529}
+Buterin, V., Swende, M.: {EIP-3529}: Reduction in refunds. Ethereum Improvement
+  Proposals (2021), \url{https://eips.ethereum.org/EIPS/eip-3529}
+
+\bibitem{chen2016}
+Chen, T., Guestrin, C.: {XGBoost}: A scalable tree boosting system. In:
+  Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining. pp. 785--794 (2016). \doi{10.1145/2939672.2939785}
+
+\bibitem{cheon2025}
+Cheon, S.H., Wernerfelt, A., Friedler, S., Ustun, B.: Feature responsiveness
+  scores: Model-agnostic explanations for recourse. In: International
+  Conference on Learning Representations (2025),
+  \url{https://openreview.net/forum?id=wsWCVrH9dv}
+
+\bibitem{ethereumNetworks}
+{ethereum.org Contributors}: Networks: Sepolia. Official developer
+  documentation, accessed 27 November 2026 (2026),
+  \url{https://ethereum.org/developers/docs/networks/}
+
+\bibitem{hlongwane2024}
+Hlongwane, R., Ramabao, K., Mongwe, W.: A novel framework for enhancing
+  transparency in credit scoring: Leveraging shapley values for interpretable
+  credit scorecards. PLOS ONE  \textbf{19}(8),  e0308718 (2024).
+  \doi{10.1371/journal.pone.0308718}
+
+\bibitem{lundberg2020}
+Lundberg, S.M., Erion, G., Chen, H., DeGrave, A., Prutkin, J.M., Nair, B.,
+  Katz, R., Himmelfarb, J., Bansal, N., Lee, S.I.: From local explanations to
+  global understanding with explainable {AI} for trees. Nature Machine
+  Intelligence  \textbf{2},  56--67 (2020). \doi{10.1038/s42256-019-0138-9}
+
+\bibitem{lundberg2017}
+Lundberg, S.M., Lee, S.I.: A unified approach to interpreting model
+  predictions. In: Advances in Neural Information Processing Systems. vol.~30
+  (2017), \url{https://arxiv.org/abs/1705.07874}
+
+\bibitem{nist2015}
+{National Institute of Standards and Technology}: Secure hash standard (shs).
+  Tech. Rep. FIPS PUB 180-4, NIST (2015). \doi{10.6028/NIST.FIPS.180-4}
+
+\bibitem{sklearnAP}
+{scikit-learn Developers}: Average precision score: scikit-learn 1.5.2
+  documentation. Official API documentation (2024),
+  \url{https://scikit-learn.org/1.5/modules/generated/sklearn.metrics.average_precision_score.html}
+
+\bibitem{superbells2026}
+{Super Bells}: Is355 credit risk audit project repository. GitHub repository,
+  local snapshot based on commit 6a7b37f (2026),
+  \url{https://github.com/HungVi2907/final_project_blockchain}
+
+\bibitem{vyper043}
+{Vyper Contributors}: Vyper documentation, version 0.4.3. Official language
+  documentation, accessed 27 November 2026 (2026),
+  \url{https://docs.vyperlang.org/en/v0.4.3/}
+
+\end{thebibliography}

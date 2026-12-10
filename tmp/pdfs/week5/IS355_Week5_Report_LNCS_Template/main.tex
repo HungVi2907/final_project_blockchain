@@ -1,0 +1,303 @@
+% =====================================================================
+% IS355 – Blockchain Technology · Course project report (Springer LNCS)
+% ---------------------------------------------------------------------
+% Overleaf: New Project > Upload Project > select this .zip.
+%           Menu > Settings: Compiler = pdfLaTeX, Main document = main.tex.
+% Rules (see IS355_Week5_Project_Requirements):
+%   * English, at most 15 pages INCLUDING references, no appendix in the PDF.
+%   * Do not change the class options, fonts, margins or spacing of llncs.
+%   * Every figure/table comes from results/figures and results/tables of your
+%     GitHub repository (copy the files into figures/ and tables/ here).
+%   * Before submitting: set \guidefalse below and delete all [placeholders].
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}      % \toprule \midrule \bottomrule (pandas to_latex uses them)
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}       % \num{131136}, \SI{9.8}{\second}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cleveref}      % \cref{tab:main} -> "Table 2"
+
+% ---------- Template helpers (remove nothing; switch the guide off) ----------
+\newif\ifguide
+\guidetrue        % <-- change to \guidefalse before submitting
+\definecolor{guidecol}{HTML}{F48120}
+\newcommand{\guide}[1]{\ifguide\par\noindent\fcolorbox{guidecol}{guidecol!8}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\sffamily\textbf{Guide:} #1}}\par\smallskip\fi}
+\newcommand{\ph}[1]{\textcolor{gray}{[#1]}}   % placeholder text: replace it
+
+% Repository information: used in the abstract footnote and in Sect. 4.6
+\newcommand{\repourl}{https://github.com/[owner]/[repo]}
+\newcommand{\repotag}{v1.0-report}
+\newcommand{\repocommit}{[abc1234]}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
+
+\begin{document}
+
+\title{\ph{Paper-style title: method + problem + key result, max.\ about 15 words}}
+\titlerunning{\ph{Short title}}
+
+\author{\ph{Member 1}\orcidID{0000-0000-0000-0000} \and
+\ph{Member 2} \and \ph{Member 3} \and \ph{Member 4}}
+\authorrunning{\ph{Member 1} et al.}
+
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+\email{\{\ph{studentid1},\ph{studentid2}\}@gm.uit.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+\ph{150--250 words, one paragraph: context and problem (1--2 sentences); gap; what you
+propose (I1, I2); how you evaluate (data, baselines, networks, number of runs); the key
+results \emph{with numbers and their uncertainty}, e.g.\ ``+0.017 PR-AUC
+(95\% CI +0.015 to +0.020) over [baseline]'' and ``99\% lower gas per record at $N=100$'';
+one sentence on what this means.} Code and data are available on GitHub.\footnote{\url{\repourl}
+(release \texttt{\repotag}, commit \texttt{\repocommit}).}
+
+\keywords{\ph{Blockchain} \and \ph{Smart contracts} \and \ph{Keyword 3} \and \ph{Keyword 4}}
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+\guide{About 1 page. Paragraphs: (1) context and why it matters; (2) what existing work does
+and what is missing (the gap, with citations); (3) what you do; (4) research questions;
+(5) contributions as a list of 2--4 items, each \emph{measurable}. ``We build a system that
+integrates A and B'' is not a contribution; ``we show that X reduces Y by Z under condition W'' is.}
+
+\ph{Context.} \ph{Gap, e.g.\ prior studies split randomly and ignore duplicate bytecode~\cite{example-paper}.}
+This paper answers the following research questions:
+\begin{description}
+  \item[RQ1] \ph{\dots}
+  \item[RQ2] \ph{\dots}
+\end{description}
+Our contributions are:
+\begin{itemize}
+  \item \ph{Contribution 1, with the key number.}
+  \item \ph{Contribution 2.}
+  \item An open, reproducible implementation (smart contracts, pipeline, raw results)~\cite{repo}.
+\end{itemize}
+The rest of the paper is organised as follows. \ph{\dots}
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\guide{About 1 page. Group prior work by approach, not one paragraph per paper. End with how your
+work differs. A compact comparison table is welcome. Cite only sources you have read and checked;
+every entry in \texttt{references.bib} must be real and complete (authors, title, venue, year, DOI or URL).}
+
+\ph{\dots}
+
+\begin{table}[t]
+\caption{Comparison with related work. \ph{Columns = properties that matter for your RQs.}}\label{tab:related}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Work & \ph{Data} & \ph{Leakage-safe split} & \ph{On-chain} & \ph{Open code}\\
+\midrule
+\ph{Author et al.~\cite{example-paper}} & \ph{\dots} & \ph{no} & \ph{no} & \ph{yes}\\
+\ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots}\\
+\textbf{This work} & \ph{\dots} & \ph{yes} & \ph{yes} & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Method}\label{sec:method}
+\guide{2--3 pages. Start with the workflow figure (from your Week 4 report, updated): numbered
+steps, improvements I1/I2 marked, off-chain/on-chain boundary. Then describe only what a reader
+needs to reproduce the method: for each improvement, what differs from the baseline; the
+contract design (state, functions, events, access control); the off-chain model or rules.
+Long specifications stay in the repository; refer to them.}
+
+\subsection{Overview}
+\begin{figure}[t]
+\centering
+\fbox{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\ph{Insert workflow figure: figures/Fig\_method\_workflow.pdf}}}
+% \includegraphics[width=\linewidth]{figures/Fig_method_workflow.pdf}
+\caption{Workflow of the proposed method. Steps marked I1 and I2 are our improvements; the dashed
+line separates off-chain and on-chain components.}\label{fig:workflow}
+\end{figure}
+
+\subsection{Improvement I1: \ph{name}}
+\ph{What it changes compared with the baseline, why it should help (mechanism), formula if any.}
+
+\subsection{Smart Contract Design}
+\ph{Roles, state variables, main functions, events, life cycle. Summarise in a table; full spec in the repository.}
+
+\begin{table}[t]
+\caption{Main external functions of \ph{Contract}. Gas is measured on Anvil (Sect.~\ref{sec:res-chain}).}\label{tab:functions}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Function & Caller & Checks (revert message) & Event\\
+\midrule
+\ph{recordBatch(root, n)} & \ph{WRITER} & \ph{caller is writer; root unused} & \ph{BatchRecorded}\\
+\ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Off-chain Model / Business Rules}
+\ph{Model, features, loss, threshold selection on validation only. Track~B: business rules and data generator.}
+
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+\guide{About 1 page. Everything a reviewer needs to judge fairness and reproduce the numbers.}
+
+\subsection{Data and Split}
+\ph{Dataset name, version and download date, size, class balance; split (temporal / grouped); how leakage is prevented.}
+
+\subsection{Baselines and Metrics}
+\ph{Baselines (with citation) and why they are strong; primary and secondary metrics; reference
+values (e.g.\ random-classifier PR-AUC equals the positive rate).}
+
+\subsection{Tuning, Runs and Statistics}
+\ph{Same tuning budget for all methods (e.g.\ 50 Optuna trials on validation); runs (e.g.\ 5 seeds
+$\times$ 5 folds); reported as mean $\pm$ SD and 95\% CI; paired test as registered in Week~4
+(paired $t$, Wilcoxon, or Nadeau--Bengio corrected $t$ for repeated CV); Holm correction for $m$ comparisons.}
+
+\subsection{Blockchain Environment}
+\ph{Vyper, Ape/Titanoboa, Anvil versions; Anvil for functional tests and gas; Sepolia for latency
+and end-to-end runs (RPC provider, time windows, confirmations); gas price used for ETH cost.}
+
+\subsection{Hypotheses}
+\begin{table}[t]
+\caption{Hypotheses and acceptance criteria, as pre-registered in the Week~4 test plan.}\label{tab:hyp}
+\centering\small
+\begin{tabular}{@{}lp{5.6cm}ll@{}}
+\toprule
+& Hypothesis & Primary metric & Accepted if\\
+\midrule
+H1 & \ph{Feature group X increases PR-AUC over [baseline]} & \ph{PR-AUC} & \ph{95\% CI of $\Delta>0$}\\
+H2 & \ph{Merkle batching cuts gas per record by $\geq 90\%$ at $N=100$} & \ph{gas/record} & \ph{reduction $\geq 90\%$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility}\label{sec:repro}
+All code, configurations and raw results are in the repository~\cite{repo}, release
+\texttt{\repotag} (commit \texttt{\repocommit}). All tables and figures in this paper are
+regenerated from the raw results with \texttt{make results}. Hardware: \ph{CPU, RAM, GPU}; software: \ph{OS, Python, key library versions}.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+\guide{3--4 pages. One subsection per scenario group (delete those you did not run). For every
+result: the table or figure, then 2--4 sentences that state the number with its uncertainty and
+what it is compared with. Interpretation goes to Sect.~\ref{sec:discussion}. Figures: PDF from
+\texttt{results/figures}, width \texttt{\textbackslash linewidth} (single column), never a screenshot.
+Tables: from \texttt{results/tables} (\texttt{\textbackslash input\{tables/Tab\_...tex\}} or copied), booktabs, with $n$ and units.}
+
+\subsection{Main Comparison (T1)}\label{sec:res-main}
+\Cref{tab:main} and \cref{fig:main} show \ph{\dots}. Our method improves PR-AUC by \ph{+0.017}
+(95\% CI \ph{+0.015} to \ph{+0.020}; $p_\text{Holm}<\ph{0.001}$), and wins in \ph{25/25} folds.
+The reproduced baseline (\ph{0.799}) is within the registered $\pm0.02$ of the published value (\ph{0.80}).
+
+\begin{table}[t]
+\caption{Main results (mean $\pm$ SD over \ph{5 seeds $\times$ 5 folds}). $\Delta$: paired
+difference to the reproduced baseline with 95\% CI. Random-classifier PR-AUC $=\ph{0.12}$.}\label{tab:main}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & PR-AUC & F1 & $\Delta$ PR-AUC [95\% CI]\\
+\midrule
+\ph{Baseline [x] (reported)} & \ph{0.80} & -- & --\\
+\ph{Baseline [x] (reproduced)} & \ph{0.799 $\pm$ 0.006} & \ph{0.749 $\pm$ 0.007} & ref.\\
+\ph{Ours (I1+I2)} & \ph{0.817 $\pm$ 0.006} & \ph{0.764 $\pm$ 0.006} & \ph{+0.017 [+0.015, +0.020]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/Fig_T1-01_pr_auc_by_method.pdf}
+\caption{PR-AUC per run (dots) with mean and 95\% CI (bars), $n=\ph{25}$ paired runs.
+\ph{EXAMPLE figure with synthetic data: replace it.}}\label{fig:main}
+\end{figure}
+
+\subsection{Ablation and Sensitivity (T2)}\label{sec:res-ablation}
+\ph{Which component explains the gain; how results change with the key parameter.}
+
+\subsection{On-chain Cost and Latency (T5)}\label{sec:res-chain}
+\ph{Gas per function and input size (measured vs.\ estimated), cost in ETH at a stated gas price;
+latency on Sepolia (median, p95) per function and time window.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/Fig_T5-01_gas_per_record.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{figures/Fig_T5-02_latency_ecdf.pdf}
+\caption{Left: gas per record vs.\ input size ($n=10$ calls per configuration, Anvil).
+Right: confirmation latency on Sepolia, ECDF ($n=\ph{60}$ transactions per function, 2 time windows,
+1 confirmation). \ph{EXAMPLE figures with synthetic data: replace them.}}\label{fig:chain}
+\end{figure}
+
+\subsection{Functional and Security Tests (T3, T4)}\label{sec:res-sec}
+\ph{Pass counts; attacks blocked; at least one scenario at the edge of the design with a measured impact;
+what the design cannot prevent. Full case list: repository.}
+
+\subsection{End-to-End and Robustness (T6, T7)}\label{sec:res-e2e}
+\ph{Fresh end-to-end runs; off-chain/on-chain consistency; behaviour under distribution shift or on a second dataset.}
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+\guide{About 1.5 pages. This is where you judge whether the results are good. Use the six benchmarks
+of the requirements: baseline, published results, Week~4 expectation, reference bound, stability,
+trade-offs. Verdicts use the criteria registered in Week~4: Supported / Rejected / Inconclusive.
+A rejected hypothesis, analysed honestly, is a valid result.}
+
+\subsection{Hypotheses: Expected vs.\ Observed}
+\begin{table}[t]
+\caption{Hypothesis outcomes. Expected values are from the Week~4 test plan.}\label{tab:verdict}
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& Expected & Observed (95\% CI, $n$) & Verdict & Note\\
+\midrule
+H1 & \ph{+0.01 to +0.03} & \ph{+0.017 [+0.015, +0.020], 25} & \ph{Supported} & \ph{\dots}\\
+H2 & \ph{$-$99\%} & \ph{$-$99.4\%, 10} & \ph{Supported} & \ph{\dots}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Is the Improvement Meaningful?}
+\ph{Practical significance vs.\ statistical significance; comparison with published results (only like-for-like);
+stability across seeds/windows; trade-offs (proof size, waiting time, cost vs.\ decentralisation).}
+
+\subsection{Error Analysis}
+\ph{3--5 typical failure cases and why they happen; link to mechanism (ablation, SHAP, storage layout).}
+
+% =====================================================================
+\section{Threats to Validity}\label{sec:threats}
+\ph{\textbf{Internal:} implementation bugs, leakage, uneven tuning, and how they were mitigated.
+\textbf{External:} one dataset, testnet vs.\ mainnet/L2, synthetic data.
+\textbf{Construct:} does the metric reflect the goal (gas vs.\ real cost, F1 vs.\ error costs).
+\textbf{Conclusion:} number of runs, test choice, multiple comparisons.}
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+\ph{Answer each RQ in one or two sentences with the key number. Then the most important limitation and next steps.}
+
+% =====================================================================
+\begin{credits}
+\subsubsection{Code and Data Availability.} Source code, smart contracts, configurations and raw
+results: \url{\repourl}, release \texttt{\repotag}. \ph{Dataset source and licence.}
+
+\subsubsection{Author Contributions.} \ph{Member 1: method design, T1/T2 experiments, writing (Sect.~3, 5.1).
+Member 2: \dots}
+
+\subsubsection{Use of AI Tools.} \ph{Which tools were used, for what, and how the output was verified; or ``None''.}
+
+\subsubsection{\discintname} The authors have no competing interests to declare.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

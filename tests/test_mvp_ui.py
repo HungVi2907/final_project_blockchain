@@ -2,6 +2,7 @@ from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from streamlit.testing.v1 import AppTest
 
@@ -15,6 +16,47 @@ APP = Path(__file__).resolve().parents[1] / "src/credit_audit/app.py"
 
 def contains(app, text):
     return any(text in element.proto.body for element in app.get("html"))
+
+
+def test_xgb_generation_registration_and_tamper(tmp_path, anvil, registry, monkeypatch):
+    w3, rpc = anvil
+    runtime = tmp_path / "runtime"
+    write_deployment(runtime, w3, registry)
+    monkeypatch.setenv("ROLE_B_FIXTURE_DIR", str(tmp_path / "missing"))
+    monkeypatch.setenv("ROLE_B_HELOC_DIR", str(tmp_path / "missing"))
+    monkeypatch.setenv("ROLE_C_MVP_DIR", str(runtime))
+    monkeypatch.setenv("CREDIT_AUDIT_PILOT_DIR", str(tmp_path / "missing"))
+    monkeypatch.setenv("RPC_URL", rpc)
+    payload = {"dataset_id": "fico_heloc_iclr2025", "threshold": 0.4325,
+               "prediction": {"risk_probability": 0.5, "model_version": "xgb-test",
+                              "model_artifact_sha256": "a" * 64},
+               "explanation": {"method": "xgboost_native_treeshap_tree_path_dependent", "output_space": "raw",
+                               "base_value": 0, "model_output": 0,
+                               "feature_contributions": [{"feature": f"feature_{i}", "value": 0} for i in range(43)]}}
+    monkeypatch.setattr("subprocess.run", lambda *a, **kw: SimpleNamespace(stdout=json.dumps(payload)))
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    app.selectbox(key="audit-source").select("xgb-new").run()
+    app.button(key="generate-xgb").click().run()
+    assert not app.exception and not app.error and contains(app, "10/43 đặc trưng")
+    app.button(key="register-handoff").click().run()
+    app.button(key="verify-original").click().run()
+    assert contains(app, "VERIFIED")
+    app.button(key="verify-copy").click().run()
+    assert contains(app, "MISMATCH")
+
+
+def test_pilot_collection_with_aggregate_summary(tmp_path, monkeypatch):
+    root = tmp_path / "pilots"
+    for name in ("true_bad", "missed_bad", "false_alarm"):
+        directory = root / name
+        directory.mkdir(parents=True)
+        (directory / "summary.json").write_text("{}", encoding="utf-8")
+    (root / "summary.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setenv("CREDIT_AUDIT_PILOT_DIR", str(root))
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    choices = app.selectbox(key="audit-source").options
+    assert all(f"Lượt pilot · {name}" in choices for name in ("true_bad", "missed_bad", "false_alarm"))
+    assert "Lượt pilot · pilots" not in choices
 
 
 def write_deployment(runtime, w3, registry):
