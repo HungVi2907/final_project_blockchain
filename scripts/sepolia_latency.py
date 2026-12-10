@@ -16,12 +16,12 @@ from requests.exceptions import RequestException
 from web3 import Web3
 from web3.exceptions import BadResponseFormat, TimeExhausted, Web3Exception, Web3RPCError
 
-from credit_audit.chain import compile_registry
+from credit_audit.chain import SEPOLIA_CHAIN_ID as CHAIN_ID, compile_registry, connect_sepolia
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CHAIN_ID = 11155111
 SAMPLES = 15
+T6_TRIALS = 6
 RECEIPT_TIMEOUT = 120
 SETTLEMENT_TIMEOUT = 120
 GAS_BUDGET = {"grant": 55_000, "register": 105_000, "revoke": 35_000}
@@ -33,13 +33,47 @@ def save_json(path, value):
         file.write("\n")
 
 
-def estimate_limit(call, signer):
-    estimated = call.estimate_gas({"from": signer.address})
+def estimate_limit(call, sender):
+    estimated = call.estimate_gas({"from": sender})
     return (estimated * 11 + 9) // 10
 
 
+def preflight(w3, admin, writer, fees, provider):
+    if admin == writer:
+        raise ValueError("Use two distinct testnet accounts")
+    compiled = compile_registry(ROOT / "contracts/DecisionRegistry.vy")
+    constructor = w3.eth.contract(abi=compiled["abi"], bytecode=compiled["bytecode"]).constructor()
+    deployment_limit = estimate_limit(constructor, admin)
+    block = w3.eth.get_block("latest")
+    base_fee = block.baseFeePerGas
+    fee_cap = fees["maxFeePerGas"]
+    fee_headroom = fee_cap >= base_fee + fees["maxPriorityFeePerGas"]
+    t5_samples = 2 * SAMPLES
+    admin_gas = {
+        "t5_02": deployment_limit + t5_samples * (GAS_BUDGET["grant"] + GAS_BUDGET["revoke"]),
+        "t6": T6_TRIALS * (deployment_limit + GAS_BUDGET["grant"]),
+    }
+    writer_gas = {"t5_02": t5_samples * GAS_BUDGET["register"], "t6": T6_TRIALS * GAS_BUDGET["register"]}
+    wallets = {}
+    for role, address, gas in (("admin", admin, admin_gas), ("writer", writer, writer_gas)):
+        balance = w3.eth.get_balance(address, block_identifier=block.number)
+        total = sum(gas.values()) * fee_cap
+        wallets[role] = {
+            "address": address, "balance_wei": balance,
+            "t5_02_budget_wei": gas["t5_02"] * fee_cap, "t6_budget_wei": gas["t6"] * fee_cap,
+            "total_budget_wei": total, "target_with_20_percent_reserve_wei": (6 * total + 4) // 5,
+            "covers_total_budget": balance >= total,
+        }
+    return {
+        "chain_id": CHAIN_ID, "provider": provider, "observed_block": block.number,
+        "base_fee_wei": base_fee, "fees_wei": fees, "fee_cap_covers_base_plus_tip": fee_headroom,
+        "deployment_gas_limit": deployment_limit, "wallets": wallets,
+        "ready": fee_headroom and all(wallet["covers_total_budget"] for wallet in wallets.values()),
+    }
+
+
 def send(w3, call, signer, operation, fees, journal):
-    gas_limit = estimate_limit(call, signer)
+    gas_limit = estimate_limit(call, signer.address)
     if w3.eth.get_balance(signer.address) < gas_limit * fees["maxFeePerGas"]:
         raise ValueError(f"Insufficient Sepolia balance for {operation} at the current gas estimate")
     tx = call.build_transaction({
@@ -157,7 +191,7 @@ def run_window(w3, admin, writer, fees, output, window, provider):
     if window == 1:
         factory = w3.eth.contract(abi=compiled["abi"], bytecode=compiled["bytecode"])
         constructor = factory.constructor()
-        deploy_gas = estimate_limit(constructor, admin)
+        deploy_gas = estimate_limit(constructor, admin.address)
     else:
         deploy_gas = 0
     fee_cap = fees["maxFeePerGas"]
@@ -211,14 +245,25 @@ def run_window(w3, admin, writer, fees, output, window, provider):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--window", type=int, choices=(1, 2), required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--window", type=int, choices=(1, 2))
+    mode.add_argument("--preflight", action="store_true", help="Read balances and estimate the T5-02 and T6 budgets")
+    parser.add_argument("--admin-address")
+    parser.add_argument("--writer-address")
+    parser.add_argument("--output", type=Path, required=True, help="New preflight JSON file or experiment directory")
     parser.add_argument("--max-fee-gwei", type=int, required=True)
     parser.add_argument("--priority-fee-gwei", type=int, required=True)
     args = parser.parse_args()
     if not 0 < args.priority_fee_gwei <= args.max_fee_gwei:
         parser.error("Specify positive EIP-1559 caps with priority fee no higher than max fee.")
-    names = ("SEPOLIA_RPC_URL", "SEPOLIA_ADMIN_KEY", "SEPOLIA_WRITER_KEY")
+    if args.preflight:
+        if not all(Web3.is_address(value) for value in (args.admin_address, args.writer_address)):
+            parser.error("Provide both public wallet addresses for preflight")
+    elif args.admin_address or args.writer_address:
+        parser.error("Public address flags are only used for preflight")
+    names = ("SEPOLIA_RPC_URL",) if args.preflight else (
+        "SEPOLIA_RPC_URL", "SEPOLIA_ADMIN_KEY", "SEPOLIA_WRITER_KEY",
+    )
     missing = [name for name in names if not os.environ.get(name)]
     if missing:
         parser.error(f"Missing environment variables: {', '.join(missing)}")
@@ -228,12 +273,19 @@ def main():
         parser.error("Use an HTTPS Sepolia RPC endpoint.")
     fees = {"maxFeePerGas": Web3.to_wei(args.max_fee_gwei, "gwei"),
             "maxPriorityFeePerGas": Web3.to_wei(args.priority_fee_gwei, "gwei")}
-    w3 = Web3(Web3.HTTPProvider(url, request_kwargs={"timeout": 8}))
     try:
-        admin, writer = (w3.eth.account.from_key(os.environ[name]) for name in names[1:])
-    except ValueError:
-        parser.error("Use valid private keys for the two funded testnet accounts.")
-    try:
+        w3 = connect_sepolia(url)
+        if args.preflight:
+            admin, writer = map(Web3.to_checksum_address, (args.admin_address, args.writer_address))
+            result = preflight(w3, admin, writer, fees, endpoint.hostname)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            save_json(args.output, result)
+            print(f"Sepolia preflight saved to {args.output} (ready={result['ready']})")
+            return
+        try:
+            admin, writer = (w3.eth.account.from_key(os.environ[name]) for name in names[1:])
+        except ValueError:
+            parser.error("Use valid private keys for the two funded testnet accounts.")
         run_window(w3, admin, writer, fees, args.output, args.window, endpoint.hostname)
     except (Web3Exception, RequestException) as error:
         parser.exit(1, f"Sepolia RPC request failed ({type(error).__name__}).\n")
