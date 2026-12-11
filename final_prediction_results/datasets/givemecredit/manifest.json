@@ -1,0 +1,74 @@
+{
+  "dataset_id": "givemecredit",
+  "source_path": "artifacts/cheon_iclr2025/research/iclr2025/data/givemecredit/givemecredit_raw.csv",
+  "source_sha256": "2d08edf5891b8c3aa09e26e685a5de4f9f754ebc0f08bbe0f786ca976b77c01b",
+  "protocol": "fixed_split_7seeds",
+  "split_note": "Stratified 64/16/20 split (seed=2338); NO test resampling (fixing Cheon et al. evaluation resampling); median imputation + missingness indicator fit strictly on training rows.",
+  "seeds": [
+    2338,
+    2339,
+    2340,
+    2341,
+    2342,
+    2343,
+    2344
+  ],
+  "train_rows": 96000,
+  "val_rows": 24000,
+  "test_rows": 30000,
+  "n_raw_features": 10,
+  "feature_names": [
+    "RevolvingUtilizationOfUnsecuredLines",
+    "age",
+    "NumberOfTime30-59DaysPastDueNotWorse",
+    "DebtRatio",
+    "MonthlyIncome",
+    "NumberOfOpenCreditLinesAndLoans",
+    "NumberOfTimes90DaysLate",
+    "NumberRealEstateLoansOrLines",
+    "NumberOfTime60-89DaysPastDueNotWorse",
+    "NumberOfDependents"
+  ],
+  "label_encoding": {
+    "good": 0,
+    "bad": 1
+  },
+  "bad_rate": {
+    "train": 0.066844,
+    "val": 0.066833,
+    "test": 0.066833
+  },
+  "tuned_hyperparameters": {
+    "LR": {
+      "params": {
+        "model__C": 10.0
+      },
+      "cv_ap": 0.23727523009470444,
+      "tune_seconds": 1.66
+    },
+    "RF": {
+      "params": {
+        "model__max_depth": 8,
+        "model__min_samples_leaf": 10
+      },
+      "cv_ap": 0.3996068391685697,
+      "tune_seconds": 16.51
+    },
+    "XGBoost": {
+      "params": {
+        "model__learning_rate": 0.05,
+        "model__max_depth": 3,
+        "model__n_estimators": 300
+      },
+      "cv_ap": 0.40212801315880736,
+      "tune_seconds": 7.18
+    }
+  },
+  "selected_by_val_ap": "RF",
+  "models_saved_seed": 2338,
+  "models_sha256": {
+    "LR": "1e922cc868166f8d17e27c6b54d2362d6292917defb6ec064d5c408af2185669",
+    "RF": "bd614d2c2acbc0d69fde8a78807b724383a5b73f9aca79f08a7a0ef85eb54f90",
+    "XGBoost": "899e81086af4aabdae7239bb971bc808c9a5c92cf593f4631e5dfe91097fc049"
+  }
+}

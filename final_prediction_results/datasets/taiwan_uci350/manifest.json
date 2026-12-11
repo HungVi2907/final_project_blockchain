@@ -1,0 +1,87 @@
+{
+  "dataset_id": "taiwan_uci350",
+  "source_path": "data/raw/default of credit card clients.xls",
+  "source_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+  "protocol": "fixed_split_7seeds",
+  "split_note": "Stratified 70/15/15 split (seed=42), matching src/credit_audit/data.py and artifacts/taiwan_split.json.",
+  "seeds": [
+    2338,
+    2339,
+    2340,
+    2341,
+    2342,
+    2343,
+    2344
+  ],
+  "train_rows": 21000,
+  "val_rows": 4500,
+  "test_rows": 4500,
+  "n_raw_features": 23,
+  "feature_names": [
+    "LIMIT_BAL",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "label_encoding": {
+    "good": 0,
+    "bad": 1
+  },
+  "bad_rate": {
+    "train": 0.221238,
+    "val": 0.221111,
+    "test": 0.221111
+  },
+  "tuned_hyperparameters": {
+    "LR": {
+      "params": {
+        "model__C": 10.0
+      },
+      "cv_ap": 0.5002900946472012,
+      "tune_seconds": 1.14
+    },
+    "RF": {
+      "params": {
+        "model__max_depth": null,
+        "model__min_samples_leaf": 12
+      },
+      "cv_ap": 0.5570416903091552,
+      "tune_seconds": 34.76
+    },
+    "XGBoost": {
+      "params": {
+        "model__learning_rate": 0.03,
+        "model__max_depth": 4,
+        "model__n_estimators": 250
+      },
+      "cv_ap": 0.5556423845511872,
+      "tune_seconds": 5.65
+    }
+  },
+  "selected_by_val_ap": "RF",
+  "models_saved_seed": 2338,
+  "models_sha256": {
+    "LR": "bdb87bc361fba902f6c6e2dab517fa3cd48c283214cff74b5fccbf29e198c80b",
+    "RF": "e040c13abdf53a076aa0adfc66ab087d181f404763be5d285b04e87ab2497220",
+    "XGBoost": "fa46f7ac98ca306a2e153136643082934d321fcf41ea7a76b0314157665c0849"
+  }
+}

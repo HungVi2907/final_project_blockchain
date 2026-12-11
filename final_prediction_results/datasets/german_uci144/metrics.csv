@@ -1,0 +1,4 @@
+dataset_id,protocol,model,n_fits,train_rows,val_rows,test_rows,n_features,test_bad_rate,val_ap_mean,test_roc_auc_mean,test_roc_auc_sd,test_roc_auc_ci95_lo,test_roc_auc_ci95_hi,test_roc_auc_min,test_roc_auc_max,test_ap_mean,test_ap_sd,test_ap_ci95_lo,test_ap_ci95_hi,threshold_mean,test_precision_mean,test_recall_mean,test_f1_mean,test_f1_sd,test_brier_mean,test_log_loss_mean
+german_uci144,5fold_x_3seeds_cv,LR,15,800,160,200,20,0.3,0.616249,0.788413,0.032509,,,0.728571,0.836071,0.619506,0.047873,,,0.322631,0.534911,0.698889,0.596309,0.034502,0.164115,0.495055
+german_uci144,5fold_x_3seeds_cv,RF,15,800,160,200,20,0.3,0.635255,0.793484,0.034357,,,0.715357,0.841905,0.63264,0.050273,,,0.333761,0.523853,0.702222,0.591423,0.043655,0.166487,0.502214
+german_uci144,5fold_x_3seeds_cv,XGBoost,15,800,160,200,20,0.3,0.604776,0.775683,0.030791,,,0.719048,0.840476,0.615837,0.055345,,,0.208214,0.487391,0.75,0.579813,0.042573,0.176026,0.557723

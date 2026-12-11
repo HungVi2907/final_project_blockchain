@@ -1,0 +1,78 @@
+{
+  "dataset_id": "german_uci144",
+  "source_path": "data/raw/german_uci144/german.data",
+  "source_sha256": "b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871",
+  "matches_cheon_german_raw_csv": true,
+  "protocol": "5fold_x_3seeds_cv",
+  "note": "Repeated 5-fold CV over 1,000 rows shares profiles across seeds; SD and min-max range are descriptive (matching T7-01 convention).",
+  "seeds": [
+    2338,
+    2339,
+    2340
+  ],
+  "folds_per_seed": 5,
+  "n_raw_features": 20,
+  "numeric_features": [
+    "duration_months",
+    "credit_amount",
+    "installment_rate",
+    "residence_since",
+    "age_years",
+    "existing_credits",
+    "liable_persons"
+  ],
+  "categorical_features": [
+    "checking_status",
+    "credit_history",
+    "purpose",
+    "savings_status",
+    "employment_since",
+    "personal_status_sex",
+    "other_debtors",
+    "property_magnitude",
+    "other_payment_plans",
+    "housing",
+    "job",
+    "own_telephone",
+    "foreign_worker"
+  ],
+  "label_encoding": {
+    "good": 0,
+    "bad": 1,
+    "raw_good": 1,
+    "raw_bad": 2
+  },
+  "bad_rate_overall": 0.3,
+  "tuned_hyperparameters": {
+    "LR": {
+      "params": {
+        "model__C": 0.1
+      },
+      "cv_ap": 0.6260308399512381,
+      "tune_seconds": 0.48
+    },
+    "RF": {
+      "params": {
+        "model__max_depth": null,
+        "model__min_samples_leaf": 4
+      },
+      "cv_ap": 0.6429203162136643,
+      "tune_seconds": 10.19
+    },
+    "XGBoost": {
+      "params": {
+        "model__learning_rate": 0.1,
+        "model__max_depth": 4,
+        "model__n_estimators": 250
+      },
+      "cv_ap": 0.6324268343501963,
+      "tune_seconds": 5.13
+    }
+  },
+  "models_saved_seed": 2338,
+  "models_sha256": {
+    "LR": "9bb275ce945c0a87f4c10f9b341c0b9c0adff978755709fba7193d54af1ac446",
+    "RF": "ec672035aed341709052d9bd1f9ca58c91133be51d674aa92fe1caf844b62f3f",
+    "XGBoost": "273077160af905e3e38ba03fc3720dd7fcee66649f9c6b732bf6365e1bd8663f"
+  }
+}

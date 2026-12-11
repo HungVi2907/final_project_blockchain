@@ -1,0 +1,15 @@
+{
+  "dataset_id": "german_uci144",
+  "source_url": "https://archive.ics.uci.edu/static/public/144/statlog+german+credit+data.zip",
+  "dataset_page": "https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data",
+  "retrieved_utc": "2026-12-11T06:46:27.994826+00:00",
+  "archive_sha256": "e12d9d5def6845c0622634a1cd2ab87fa470668c4298f1ec52a4e403376a435b",
+  "source_file": "german.data",
+  "source_sha256": "b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871",
+  "extracted_files": [
+    "Index",
+    "german.data",
+    "german.data-numeric",
+    "german.doc"
+  ]
+}
