@@ -1,0 +1,16 @@
+{
+  "model": "rf",
+  "seed": 2338,
+  "test_auc": 0.7866405525203588,
+  "paper_auc": 0.79,
+  "delta": -0.003359447479641231,
+  "fit_seconds": 19.05223329999717,
+  "parameters": {
+    "n_estimators": 2000,
+    "max_depth": 110,
+    "min_samples_split": 48,
+    "min_samples_leaf": 29,
+    "max_features": "log2",
+    "bootstrap": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "address":  "0xC2Ab28d6f1D03Ac99050836c5Fd9Ca7aff75CBb6",
+    "admin":  "0xdBa58cd7CFEEe37EEc763c1745028a28d4dAa6e5",
+    "writer":  "0xE11949BBA7d9437a9408f979Dd4d951555cc1cAc",
+    "provider":  "ethereum-sepolia-rpc.publicnode.com",
+    "chain_id":  11155111,
+    "fees_wei":  {
+                     "maxFeePerGas":  1000000000,
+                     "maxPriorityFeePerGas":  1000000000
+                 },
+    "runtime_bytecode_sha256":  "01a2083bded77bd9a6ac6fbea2a20053c947456e23f37d1ebd51fc1373d6f2fb"
+}

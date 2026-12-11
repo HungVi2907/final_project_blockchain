@@ -1,0 +1,32 @@
+{
+  "trial": "changed-1",
+  "chain_id": 11155111,
+  "viewport": [
+    1440,
+    1800
+  ],
+  "checks": [
+    {
+      "file": "decision_record.json",
+      "decision_id": "e5117da3d4343247cbfc4dd66fc56166cf15cb8ce635a6f63cc64a6062d4288e",
+      "status": "VERIFIED",
+      "transaction_hash": "0x179f31ecc8cdd32d1e897f8c73f2d9ff24a0d89dd36646e0c6e57387948cbc24",
+      "gas_used": 351367,
+      "screenshot": "dashboard-verified.png"
+    },
+    {
+      "file": "changed.json",
+      "decision_id": "e5117da3d4343247cbfc4dd66fc56166cf15cb8ce635a6f63cc64a6062d4288e",
+      "status": "MISMATCH",
+      "transaction_hash": "0x179f31ecc8cdd32d1e897f8c73f2d9ff24a0d89dd36646e0c6e57387948cbc24",
+      "gas_used": 351367,
+      "screenshot": "dashboard-mismatch.png"
+    },
+    {
+      "file": "unregistered.json",
+      "decision_id": "aeda44f59e1ca358c041497edfcd02122102d9f658898b54a876645f3ae9290f",
+      "status": "NOT_FOUND",
+      "screenshot": "dashboard-not_found.png"
+    }
+  ]
+}

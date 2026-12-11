@@ -1,0 +1,41 @@
+{
+  "case": "clean",
+  "trial": 2,
+  "configuration": {
+    "author_commit": "4c68c73b34eef7c5e38847274048cb3ab66d702c",
+    "source_sha256": "65cf152304303b80c26c33808f7c2400e9b77f9222cc8160213d6893b11ee2a4",
+    "seed": 2338,
+    "fold_id": "K05N01",
+    "test_fold": 5,
+    "held_out_position": 1,
+    "train_rows": 4674,
+    "test_rows": 1168,
+    "features": 43,
+    "background_rows": 100,
+    "model_version_sklearn": "1.5.2",
+    "shap_residual": 0.0,
+    "probability_error": 5.551115123125783e-17
+  },
+  "network": "sepolia",
+  "chain_id": 11155111,
+  "decision_id": "dc860093f2b538191d8a4a72a143ef8a233011fc466fd8d544cf8b0e0939be50",
+  "registry": "0x7aB8A5D53C7db28edF963aFc69904dBb59C85895",
+  "outcomes": {
+    "original": {
+      "status": "VERIFIED",
+      "reason": "Confirmed registration and both hashes match",
+      "tx_hash": "0x3d1af62e38307747913c424bb24fd9715251e51e8d78874e97d70e341caa8a49",
+      "block_number": 12307765,
+      "gas_used": 351355,
+      "confirmations": 1,
+      "local_commitments": [
+        "3ae150ee67474905bfa9363d99afff394fc788b2a652a286c9d1e51d35938cb0",
+        "6d76899c5f889a63d6363e755e070ad5ab884d78c74e6f8bdfafc2811b2cafde"
+      ],
+      "on_chain_commitments": [
+        "3ae150ee67474905bfa9363d99afff394fc788b2a652a286c9d1e51d35938cb0",
+        "6d76899c5f889a63d6363e755e070ad5ab884d78c74e6f8bdfafc2811b2cafde"
+      ]
+    }
+  }
+}

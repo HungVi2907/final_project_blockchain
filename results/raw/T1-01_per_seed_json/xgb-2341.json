@@ -1,0 +1,20 @@
+{
+  "model": "xgb",
+  "seed": 2341,
+  "test_auc": 0.7898360993711988,
+  "paper_auc": 0.785,
+  "delta": 0.0048360993711987765,
+  "fit_seconds": 0.8420470000128262,
+  "parameters": {
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "n_estimators": 500,
+    "min_child_weight": 9,
+    "gamma": 7,
+    "booster": "gbtree",
+    "subsample": 0.8999999999999999,
+    "grow_policy": "lossguide",
+    "reg_alpha": 0.01,
+    "reg_lambda": 1
+  }
+}

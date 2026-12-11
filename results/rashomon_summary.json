@@ -1,0 +1,112 @@
+{
+  "experiment": "Task_A3_E2_Empirical_Rashomon_Set",
+  "created_utc": "2026-12-11T08:09:32.629279+00:00",
+  "elapsed_seconds": 34.11,
+  "git_commit": "5e649672d197f834a4826d057103ccd662df8e6f",
+  "config_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "candidate_pool_size": 123,
+  "candidate_by_family": {
+    "LR": 22,
+    "RF": 46,
+    "XGBoost": 55
+  },
+  "best_val_ap_model": "XGB_d2_lr0p03_n100_sub0p8_s2339",
+  "best_val_ap": 0.767276,
+  "rashomon_sets": {
+    "0.005": {
+      "epsilon": 0.005,
+      "total_models": 31,
+      "by_family": {
+        "LR": 11,
+        "RF": 13,
+        "XGBoost": 7
+      },
+      "includes_all_3_locked_anchors": false,
+      "val_ap_range": [
+        0.762616,
+        0.767276
+      ],
+      "test_ap_range": [
+        0.795828,
+        0.803815
+      ],
+      "test_ap_mean": 0.799469,
+      "test_roc_auc_range": [
+        0.785948,
+        0.788409
+      ],
+      "test_roc_auc_mean": 0.787061,
+      "predictive_multiplicity_test": {
+        "denied_by_at_least_one": 934,
+        "unanimously_denied": 682,
+        "unanimously_approved": 234,
+        "decision_ambiguity_count": 252,
+        "decision_ambiguity_rate": 0.2158
+      }
+    },
+    "0.01": {
+      "epsilon": 0.01,
+      "total_models": 73,
+      "by_family": {
+        "LR": 22,
+        "RF": 33,
+        "XGBoost": 18
+      },
+      "includes_all_3_locked_anchors": true,
+      "val_ap_range": [
+        0.757449,
+        0.767276
+      ],
+      "test_ap_range": [
+        0.795828,
+        0.806356
+      ],
+      "test_ap_mean": 0.799926,
+      "test_roc_auc_range": [
+        0.785948,
+        0.791032
+      ],
+      "test_roc_auc_mean": 0.787401,
+      "predictive_multiplicity_test": {
+        "denied_by_at_least_one": 968,
+        "unanimously_denied": 676,
+        "unanimously_approved": 200,
+        "decision_ambiguity_count": 292,
+        "decision_ambiguity_rate": 0.25
+      }
+    },
+    "0.02": {
+      "epsilon": 0.02,
+      "total_models": 107,
+      "by_family": {
+        "LR": 22,
+        "RF": 46,
+        "XGBoost": 39
+      },
+      "includes_all_3_locked_anchors": true,
+      "val_ap_range": [
+        0.747538,
+        0.767276
+      ],
+      "test_ap_range": [
+        0.792755,
+        0.807619
+      ],
+      "test_ap_mean": 0.799974,
+      "test_roc_auc_range": [
+        0.783368,
+        0.791032
+      ],
+      "test_roc_auc_mean": 0.787256,
+      "predictive_multiplicity_test": {
+        "denied_by_at_least_one": 987,
+        "unanimously_denied": 666,
+        "unanimously_approved": 181,
+        "decision_ambiguity_count": 321,
+        "decision_ambiguity_rate": 0.2748
+      }
+    }
+  },
+  "saved_r020_models_dir": "artifacts/rashomon_models",
+  "saved_r020_models_count": 107
+}

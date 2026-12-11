@@ -1,0 +1,13 @@
+{
+  "model": "logreg",
+  "seed": 2344,
+  "test_auc": 0.7882486341614268,
+  "paper_auc": 0.788,
+  "delta": 0.00024863416142673067,
+  "fit_seconds": 1.6261460999958217,
+  "parameters": {
+    "penalty": null,
+    "solver": "saga",
+    "max_iter": 3000000
+  }
+}

@@ -1,0 +1,62 @@
+# Super Bells SCFF27 Master Experiment Configuration
+# SHA-256 of this file is included in the on-chain pre-commitment hash (RQ3).
+
+project:
+  name: "Super Bells - Credit-Denial Explanations under the Rashomon Effect"
+  target_venue: "SCFF27 (Springer LNNS)"
+  schema_version: "scff27-v1"
+  frozen_date: "2026-12-11"
+
+dataset_s1:
+  dataset_id: "fico_heloc_iclr2025"
+  author_repository: "https://github.com/ustunb/responsiveness"
+  author_commit: "4c68c73b34eef7c5e38847274048cb3ab66d702c"
+  fold_id: "K05N01"
+  test_fold: 5
+  total_rows: 5842
+  num_features: 43
+  positive_label_name: "Bad"
+  positive_label_value: 1
+  splits:
+    train_path: "artifacts/heloc_standard_v1/data/train.csv"
+    train_rows: 3739
+    train_sha256: "96186b88afe1bbf585401f23fc0a84f0573b928db1287b86073cee27c27e7dbc"
+    validation_path: "artifacts/heloc_standard_v1/data/validation.csv"
+    validation_rows: 935
+    validation_sha256: "79299f781ac41cd192c3f198f0e64ba9fb9c919ecdef1242d337f844696a4d41"
+    test_path: "artifacts/heloc_standard_v1/data/test.csv"
+    test_rows: 1168
+    test_sha256: "eb4bb0db9b50ad664698ee44326992b528b498099b236ad708db92dcad69a52d"
+    xai_background_path: "artifacts/heloc_standard_v1/data/xai_background.csv"
+    xai_background_rows: 100
+    xai_background_sha256: "05c8f531a2522929557f257bc0f9a8022c91ecbf3431bdbc75124baab2ad813f"
+
+random_seeds:
+  split_seed: 2338
+  cv_seed: 2338
+  replication_seeds: [2338, 2339, 2340, 2341, 2342, 2343, 2344]
+  rashomon_seeds: [2338, 2339, 2340, 2341, 2342]
+  shap_seed: 2338
+  shap_sensitivity_seeds: [2338, 2339, 2340, 2341, 2342]
+  audit_paired_seeds: [2338, 2339, 2340, 2341, 2342]
+
+rashomon_protocol:
+  selection_metric: "validation_average_precision"
+  threshold_rule: "maximize_validation_f1"
+  epsilons: [0.005, 0.01, 0.02]
+  families: ["LR", "RF", "XGBoost"]
+
+shap_protocol:
+  top_k: 4
+  reason_direction: "positive_bad_contribution"
+  tie_breaker: "feature_name_ascending"
+  comparison_mode: "rank_and_topk_set_only"
+  lr_explainer: "linear_interventional_shap"
+  tree_explainer: "interventional_treeshap"
+  background_rows: 100
+
+pre_commitment_protocol:
+  hash_algorithm: "SHA-256"
+  components: ["config_sha256", "model_artifact_sha256", "background_sha256", "explainer_id", "shap_seed", "top_k"]
+  merkle_batch_sizes: [1, 16, 128, 1024]
+  evm_hardforks: ["cancun", "amsterdam"]

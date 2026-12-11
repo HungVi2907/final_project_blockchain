@@ -1,0 +1,30 @@
+{
+  "windows": [
+    "window-1/summary.json",
+    "window-2/summary.json"
+  ],
+  "combined": {
+    "grant": {
+      "samples": 30,
+      "confirmed": 30,
+      "timeouts": 0,
+      "median_seconds": 5.687999999994645,
+      "p95_seconds": 13.515999999988708
+    },
+    "register": {
+      "samples": 30,
+      "confirmed": 30,
+      "timeouts": 0,
+      "median_seconds": 7.609500000005937,
+      "p95_seconds": 19.812999999994645
+    },
+    "revoke": {
+      "samples": 30,
+      "confirmed": 30,
+      "timeouts": 0,
+      "median_seconds": 5.726999999998952,
+      "p95_seconds": 17.953000000008615
+    }
+  },
+  "passes": true
+}

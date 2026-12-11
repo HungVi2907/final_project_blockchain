@@ -1,0 +1,6 @@
+{
+  "status": "FAILED",
+  "updated_at": "2026-12-10T08:05:42.200248+00:00",
+  "error_type": "Web3RPCError",
+  "message": "{'code': -32001, 'message': 'block not found: 0xbbcd02'}"
+}

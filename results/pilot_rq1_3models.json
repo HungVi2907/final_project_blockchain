@@ -1,0 +1,289 @@
+{
+  "experiment": "Task_A4_Pilot_RQ1_3_Locked_Models",
+  "created_utc": "2026-12-11T08:09:47.450831+00:00",
+  "git_commit": "5e649672d197f834a4826d057103ccd662df8e6f",
+  "config_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "background_path": "artifacts/heloc_standard_v1/data/xai_background.csv",
+  "background_rows": 100,
+  "background_sha256": "05c8f531a2522929557f257bc0f9a8022c91ecbf3431bdbc75124baab2ad813f",
+  "top_k": 4,
+  "explainers": {
+    "LR": "linear_interventional_shap (log-odds space)",
+    "RF": "interventional_treeshap (probability space, shap.TreeExplainer)",
+    "XGB": "interventional_treeshap (raw log-odds margin space, shap.TreeExplainer)"
+  },
+  "max_additivity_residuals": {
+    "LR": 1.7763568394002505e-15,
+    "XGB": 4.499509835831361e-07,
+    "RF": 1.0835536468078999e-08
+  },
+  "predictive_multiplicity": {
+    "n_test_total": 1168,
+    "denied_LR": 820,
+    "denied_RF": 933,
+    "denied_XGB": 750,
+    "denied_by_at_least_one_model": 933,
+    "denied_unanimously_by_all_three": 733,
+    "decision_ambiguity_count": 200,
+    "decision_ambiguity_rate": 0.1712
+  },
+  "adverse_denial_reasons_positive_shap": {
+    "denied_by_at_least_one_model": {
+      "n_profiles": 933,
+      "any_top4_set_disagreement_rate": 0.9335,
+      "any_top4_set_disagreement_ci95": [
+        0.9175,
+        0.9486
+      ],
+      "any_top1_reason_disagreement_rate": 0.686,
+      "any_top1_reason_disagreement_ci95": [
+        0.657,
+        0.716
+      ],
+      "mean_pairwise_jaccard": 0.6013,
+      "mean_pairwise_jaccard_ci95": [
+        0.5911,
+        0.6121
+      ],
+      "distinct_reasons_union_mean": 5.8242,
+      "distinct_reasons_union_median": 6.0,
+      "distinct_reasons_union_max": 10,
+      "all_top4_immutable_rate": {
+        "LR": 0.0107,
+        "RF": 0.0011,
+        "XGB": 0.0482
+      },
+      "mean_immutable_share_in_top4": {
+        "LR": 0.437,
+        "RF": 0.4818,
+        "XGB": 0.5445
+      },
+      "pairwise": {
+        "LR_vs_RF": {
+          "top4_set_disagreement_rate": 0.8071,
+          "mean_jaccard": 0.6041,
+          "mean_top4_overlap": 0.727,
+          "mean_spearman_rank_corr": 0.8574
+        },
+        "LR_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8307,
+          "mean_jaccard": 0.6175,
+          "mean_top4_overlap": 0.7444,
+          "mean_spearman_rank_corr": 0.7528
+        },
+        "RF_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8521,
+          "mean_jaccard": 0.5824,
+          "mean_top4_overlap": 0.7138,
+          "mean_spearman_rank_corr": 0.7521
+        }
+      }
+    },
+    "unanimously_denied_by_all_three": {
+      "n_profiles": 733,
+      "any_top4_set_disagreement_rate": 0.9441,
+      "any_top4_set_disagreement_ci95": [
+        0.9277,
+        0.9604
+      ],
+      "any_top1_reason_disagreement_rate": 0.6467,
+      "any_top1_reason_disagreement_ci95": [
+        0.6112,
+        0.6794
+      ],
+      "mean_pairwise_jaccard": 0.6124,
+      "mean_pairwise_jaccard_ci95": [
+        0.602,
+        0.6237
+      ],
+      "distinct_reasons_union_mean": 5.7462,
+      "distinct_reasons_union_median": 6.0,
+      "distinct_reasons_union_max": 8,
+      "all_top4_immutable_rate": {
+        "LR": 0.0136,
+        "RF": 0.0014,
+        "XGB": 0.03
+      },
+      "mean_immutable_share_in_top4": {
+        "LR": 0.4478,
+        "RF": 0.5116,
+        "XGB": 0.5426
+      },
+      "pairwise": {
+        "LR_vs_RF": {
+          "top4_set_disagreement_rate": 0.8417,
+          "mean_jaccard": 0.5953,
+          "mean_top4_overlap": 0.7241,
+          "mean_spearman_rank_corr": 0.8609
+        },
+        "LR_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8295,
+          "mean_jaccard": 0.6346,
+          "mean_top4_overlap": 0.7609,
+          "mean_spearman_rank_corr": 0.7551
+        },
+        "RF_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8527,
+          "mean_jaccard": 0.6071,
+          "mean_top4_overlap": 0.7381,
+          "mean_spearman_rank_corr": 0.7581
+        }
+      }
+    },
+    "all_test_profiles": {
+      "n_profiles": 1168,
+      "any_top4_set_disagreement_rate": 0.9418,
+      "any_top4_set_disagreement_ci95": [
+        0.9289,
+        0.9555
+      ],
+      "any_top1_reason_disagreement_rate": 0.661,
+      "any_top1_reason_disagreement_ci95": [
+        0.6335,
+        0.6884
+      ],
+      "mean_pairwise_jaccard": 0.5555,
+      "mean_pairwise_jaccard_ci95": [
+        0.5438,
+        0.5673
+      ],
+      "distinct_reasons_union_mean": 6.2021,
+      "distinct_reasons_union_median": 6.0,
+      "distinct_reasons_union_max": 11,
+      "all_top4_immutable_rate": {
+        "LR": 0.0086,
+        "RF": 0.0009,
+        "XGB": 0.0882
+      },
+      "mean_immutable_share_in_top4": {
+        "LR": 0.3793,
+        "RF": 0.4,
+        "XGB": 0.57
+      },
+      "pairwise": {
+        "LR_vs_RF": {
+          "top4_set_disagreement_rate": 0.8074,
+          "mean_jaccard": 0.5894,
+          "mean_top4_overlap": 0.7115,
+          "mean_spearman_rank_corr": 0.8604
+        },
+        "LR_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8562,
+          "mean_jaccard": 0.5548,
+          "mean_top4_overlap": 0.6781,
+          "mean_spearman_rank_corr": 0.747
+        },
+        "RF_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8716,
+          "mean_jaccard": 0.5223,
+          "mean_top4_overlap": 0.6477,
+          "mean_spearman_rank_corr": 0.7417
+        }
+      }
+    }
+  },
+  "magnitude_attribution_abs_shap_check": {
+    "denied_by_at_least_one_model": {
+      "n_profiles": 933,
+      "any_top4_set_disagreement_rate": 0.9603,
+      "any_top4_set_disagreement_ci95": [
+        0.9475,
+        0.9721
+      ],
+      "any_top1_reason_disagreement_rate": 0.5906,
+      "any_top1_reason_disagreement_ci95": [
+        0.5595,
+        0.6217
+      ],
+      "mean_pairwise_jaccard": 0.5879,
+      "mean_pairwise_jaccard_ci95": [
+        0.5782,
+        0.5979
+      ],
+      "distinct_reasons_union_mean": 5.9496,
+      "distinct_reasons_union_median": 6.0,
+      "distinct_reasons_union_max": 8,
+      "all_top4_immutable_rate": {
+        "LR": 0.0,
+        "RF": 0.0,
+        "XGB": 0.0011
+      },
+      "mean_immutable_share_in_top4": {
+        "LR": 0.3714,
+        "RF": 0.4689,
+        "XGB": 0.5289
+      },
+      "pairwise": {
+        "LR_vs_RF": {
+          "top4_set_disagreement_rate": 0.8017,
+          "mean_jaccard": 0.6279,
+          "mean_top4_overlap": 0.7511,
+          "mean_spearman_rank_corr": 0.8768
+        },
+        "LR_vs_XGB": {
+          "top4_set_disagreement_rate": 0.9046,
+          "mean_jaccard": 0.5788,
+          "mean_top4_overlap": 0.7178,
+          "mean_spearman_rank_corr": 0.662
+        },
+        "RF_vs_XGB": {
+          "top4_set_disagreement_rate": 0.9046,
+          "mean_jaccard": 0.5571,
+          "mean_top4_overlap": 0.6964,
+          "mean_spearman_rank_corr": 0.6703
+        }
+      }
+    },
+    "unanimously_denied_by_all_three": {
+      "n_profiles": 733,
+      "any_top4_set_disagreement_rate": 0.9563,
+      "any_top4_set_disagreement_ci95": [
+        0.9413,
+        0.97
+      ],
+      "any_top1_reason_disagreement_rate": 0.6698,
+      "any_top1_reason_disagreement_ci95": [
+        0.6357,
+        0.7026
+      ],
+      "mean_pairwise_jaccard": 0.601,
+      "mean_pairwise_jaccard_ci95": [
+        0.5911,
+        0.6115
+      ],
+      "distinct_reasons_union_mean": 5.899,
+      "distinct_reasons_union_median": 6.0,
+      "distinct_reasons_union_max": 8,
+      "all_top4_immutable_rate": {
+        "LR": 0.0,
+        "RF": 0.0,
+        "XGB": 0.0014
+      },
+      "mean_immutable_share_in_top4": {
+        "LR": 0.3707,
+        "RF": 0.4853,
+        "XGB": 0.5188
+      },
+      "pairwise": {
+        "LR_vs_RF": {
+          "top4_set_disagreement_rate": 0.8172,
+          "mean_jaccard": 0.6242,
+          "mean_top4_overlap": 0.7497,
+          "mean_spearman_rank_corr": 0.8779
+        },
+        "LR_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8854,
+          "mean_jaccard": 0.6008,
+          "mean_top4_overlap": 0.736,
+          "mean_spearman_rank_corr": 0.6606
+        },
+        "RF_vs_XGB": {
+          "top4_set_disagreement_rate": 0.8922,
+          "mean_jaccard": 0.5779,
+          "mean_top4_overlap": 0.7152,
+          "mean_spearman_rank_corr": 0.6764
+        }
+      }
+    }
+  }
+}
