@@ -1,0 +1,1153 @@
+{
+  "experiment": "Task_B2_E3_RQ1_Full_Rashomon_Disagreement",
+  "created_utc": "2026-12-11T08:38:39.092962+00:00",
+  "elapsed_seconds": 18.45,
+  "git_commit": "f9dec7f63b7b0af5cfa825124b5344b9b97a6ffb",
+  "config_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "background_sha256": "05c8f531a2522929557f257bc0f9a8022c91ecbf3431bdbc75124baab2ad813f",
+  "concept_count": 14,
+  "concept_names": [
+    "AverageMInFile",
+    "ExternalRiskEstimate",
+    "MSinceMostRecentDelq",
+    "MSinceMostRecentDelq == -7",
+    "MSinceMostRecentTradeOpen",
+    "MSinceOldestTradeOpen",
+    "MaxDelqEver",
+    "NetFractionInstallBurden",
+    "NetFractionRevolvingBurden",
+    "NumBank2NatlTradesWHighUtilization",
+    "NumInstallTradesWBalance",
+    "NumRevolvingTradesWBalance",
+    "NumTotalTrades * PercentInstallTrades",
+    "NumTotalTrades - NumInstallTrades"
+  ],
+  "immutable_concept_names": [
+    "ExternalRiskEstimate",
+    "MSinceMostRecentDelq == -7",
+    "MSinceOldestTradeOpen",
+    "MaxDelqEver"
+  ],
+  "results_by_epsilon": {
+    "0.005": {
+      "epsilon": 0.005,
+      "n_models": 30,
+      "by_family": {
+        "LR": 10,
+        "RF": 13,
+        "XGBoost": 7
+      },
+      "predictive_multiplicity_val_f1_threshold": {
+        "denied_by_at_least_one": 934,
+        "unanimously_denied": 682,
+        "decision_ambiguity_count": 252,
+        "decision_ambiguity_rate": 0.2158
+      },
+      "predictive_multiplicity_matched_denial_rate_control": {
+        "matched_denial_count_per_model": 750,
+        "denied_by_at_least_one": 831,
+        "unanimously_denied": 680,
+        "decision_ambiguity_count": 151,
+        "decision_ambiguity_rate": 0.1293
+      },
+      "features_43_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 934,
+          "n_models": 30,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9604,
+          "any_topk_set_disagreement_ci95": [
+            0.9475,
+            0.9722
+          ],
+          "any_top1_disagreement_rate": 0.7184,
+          "any_top1_disagreement_ci95": [
+            0.6895,
+            0.7473
+          ],
+          "distinct_topk_sets_mean": 5.121,
+          "distinct_topk_sets_median": 5.0,
+          "distinct_topk_sets_max": 15,
+          "distinct_reasons_union_mean": 6.9893,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 12,
+          "distinct_top1_reasons_mean": 2.3073,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.6992,
+          "mean_pairwise_jaccard_within_family": 0.8494,
+          "mean_pairwise_jaccard_cross_family": 0.6249,
+          "mean_pairwise_topk_overlap": 0.7964,
+          "mean_pairwise_disagreement_rate": 0.6374,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.3597,
+            "mean_max_immutable_in_topk": 2.4475,
+            "applicants_with_anchor_immutable": 930,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7452,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 554,
+                "displaced_by_other_rashomon_model": 144,
+                "displacement_rate": 0.2599
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 554,
+                "displaced_by_other_rashomon_model": 548,
+                "displacement_rate": 0.9892
+              },
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 8,
+                "displacement_rate": 0.0146
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 0,
+                "displacement_rate": 0.0
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 113,
+                "displaced_by_other_rashomon_model": 92,
+                "displacement_rate": 0.8142
+              },
+              "AnyDerogatoryComment": {
+                "present_in_anchor_topk": 85,
+                "displaced_by_other_rashomon_model": 85,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 682,
+          "n_models": 30,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9853,
+          "any_topk_set_disagreement_ci95": [
+            0.9765,
+            0.9941
+          ],
+          "any_top1_disagreement_rate": 0.6818,
+          "any_top1_disagreement_ci95": [
+            0.6481,
+            0.7156
+          ],
+          "distinct_topk_sets_mean": 5.0191,
+          "distinct_topk_sets_median": 4.0,
+          "distinct_topk_sets_max": 15,
+          "distinct_reasons_union_mean": 6.9457,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 11,
+          "distinct_top1_reasons_mean": 1.871,
+          "distinct_top1_reasons_max": 6,
+          "mean_pairwise_jaccard_all": 0.7034,
+          "mean_pairwise_jaccard_within_family": 0.8565,
+          "mean_pairwise_jaccard_cross_family": 0.6276,
+          "mean_pairwise_topk_overlap": 0.8025,
+          "mean_pairwise_disagreement_rate": 0.6488,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.5147,
+            "mean_max_immutable_in_topk": 2.5455,
+            "applicants_with_anchor_immutable": 682,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7199,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 545,
+                "displaced_by_other_rashomon_model": 8,
+                "displacement_rate": 0.0147
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 417,
+                "displaced_by_other_rashomon_model": 417,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 338,
+                "displaced_by_other_rashomon_model": 111,
+                "displacement_rate": 0.3284
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 0,
+                "displacement_rate": 0.0
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 32,
+                "displaced_by_other_rashomon_model": 27,
+                "displacement_rate": 0.8438
+              }
+            }
+          }
+        },
+        "unanimously_denied_matched_rate": {
+          "n_profiles": 680,
+          "n_models": 30,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9882,
+          "any_topk_set_disagreement_ci95": [
+            0.9794,
+            0.9956
+          ],
+          "any_top1_disagreement_rate": 0.6868,
+          "any_top1_disagreement_ci95": [
+            0.6515,
+            0.7221
+          ],
+          "distinct_topk_sets_mean": 5.0353,
+          "distinct_topk_sets_median": 4.5,
+          "distinct_topk_sets_max": 15,
+          "distinct_reasons_union_mean": 6.9574,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 11,
+          "distinct_top1_reasons_mean": 1.8882,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.7019,
+          "mean_pairwise_jaccard_within_family": 0.8559,
+          "mean_pairwise_jaccard_cross_family": 0.6257,
+          "mean_pairwise_topk_overlap": 0.8015,
+          "mean_pairwise_disagreement_rate": 0.6517,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.5147,
+            "mean_max_immutable_in_topk": 2.5529,
+            "applicants_with_anchor_immutable": 680,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7265,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 544,
+                "displaced_by_other_rashomon_model": 8,
+                "displacement_rate": 0.0147
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 418,
+                "displaced_by_other_rashomon_model": 418,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 336,
+                "displaced_by_other_rashomon_model": 112,
+                "displacement_rate": 0.3333
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 0,
+                "displacement_rate": 0.0
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 33,
+                "displaced_by_other_rashomon_model": 28,
+                "displacement_rate": 0.8485
+              }
+            }
+          }
+        }
+      },
+      "concepts_14_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 934,
+          "n_models": 30,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9625,
+          "any_topk_set_disagreement_ci95": [
+            0.9507,
+            0.9743
+          ],
+          "any_top1_disagreement_rate": 0.5493,
+          "any_top1_disagreement_ci95": [
+            0.5171,
+            0.5814
+          ],
+          "distinct_topk_sets_mean": 4.258,
+          "distinct_topk_sets_median": 4.0,
+          "distinct_topk_sets_max": 12,
+          "distinct_reasons_union_mean": 6.6445,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 8.0,
+          "distinct_reasons_union_max": 11,
+          "distinct_top1_reasons_mean": 1.6499,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.7673,
+          "mean_pairwise_jaccard_within_family": 0.8908,
+          "mean_pairwise_jaccard_cross_family": 0.7063,
+          "mean_pairwise_topk_overlap": 0.8463,
+          "mean_pairwise_disagreement_rate": 0.5172,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.1467,
+            "mean_max_immutable_in_topk": 2.1638,
+            "applicants_with_anchor_immutable": 925,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7038,
+            "by_target_immutable_feature": {
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 592,
+                "displaced_by_other_rashomon_model": 321,
+                "displacement_rate": 0.5422
+              },
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 2,
+                "displacement_rate": 0.0036
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 441,
+                "displaced_by_other_rashomon_model": 290,
+                "displacement_rate": 0.6576
+              },
+              "MaxDelqEver": {
+                "present_in_anchor_topk": 171,
+                "displaced_by_other_rashomon_model": 171,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 682,
+          "n_models": 30,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9487,
+          "any_topk_set_disagreement_ci95": [
+            0.9311,
+            0.9648
+          ],
+          "any_top1_disagreement_rate": 0.4765,
+          "any_top1_disagreement_ci95": [
+            0.4413,
+            0.5147
+          ],
+          "distinct_topk_sets_mean": 3.7185,
+          "distinct_topk_sets_median": 4.0,
+          "distinct_topk_sets_max": 11,
+          "distinct_reasons_union_mean": 6.2771,
+          "distinct_reasons_union_median": 6.0,
+          "distinct_reasons_union_p90": 8.0,
+          "distinct_reasons_union_max": 10,
+          "distinct_top1_reasons_mean": 1.5117,
+          "distinct_top1_reasons_max": 4,
+          "mean_pairwise_jaccard_all": 0.7846,
+          "mean_pairwise_jaccard_within_family": 0.9093,
+          "mean_pairwise_jaccard_cross_family": 0.7229,
+          "mean_pairwise_topk_overlap": 0.8581,
+          "mean_pairwise_disagreement_rate": 0.4815,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.2845,
+            "mean_max_immutable_in_topk": 2.2933,
+            "applicants_with_anchor_immutable": 678,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.6696,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 545,
+                "displaced_by_other_rashomon_model": 2,
+                "displacement_rate": 0.0037
+              },
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 455,
+                "displaced_by_other_rashomon_model": 312,
+                "displacement_rate": 0.6857
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 340,
+                "displaced_by_other_rashomon_model": 230,
+                "displacement_rate": 0.6765
+              },
+              "MaxDelqEver": {
+                "present_in_anchor_topk": 23,
+                "displaced_by_other_rashomon_model": 23,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        }
+      },
+      "k_sensitivity_denied_any": {
+        "k=3": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.8683,
+            "mean_pairwise_jaccard": 0.6941,
+            "distinct_reasons_union_mean": 5.4818,
+            "distinct_reasons_union_max": 10
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.8747,
+            "mean_pairwise_jaccard": 0.7919,
+            "distinct_reasons_union_mean": 4.8715,
+            "distinct_reasons_union_max": 9
+          }
+        },
+        "k=4": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9604,
+            "mean_pairwise_jaccard": 0.6992,
+            "distinct_reasons_union_mean": 6.9893,
+            "distinct_reasons_union_max": 12
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9625,
+            "mean_pairwise_jaccard": 0.7673,
+            "distinct_reasons_union_mean": 6.6445,
+            "distinct_reasons_union_max": 11
+          }
+        },
+        "k=5": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9818,
+            "mean_pairwise_jaccard": 0.7211,
+            "distinct_reasons_union_mean": 8.4775,
+            "distinct_reasons_union_max": 14
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9872,
+            "mean_pairwise_jaccard": 0.7679,
+            "distinct_reasons_union_mean": 8.1424,
+            "distinct_reasons_union_max": 12
+          }
+        }
+      }
+    },
+    "0.01": {
+      "epsilon": 0.01,
+      "n_models": 72,
+      "by_family": {
+        "LR": 21,
+        "RF": 33,
+        "XGBoost": 18
+      },
+      "predictive_multiplicity_val_f1_threshold": {
+        "denied_by_at_least_one": 968,
+        "unanimously_denied": 676,
+        "decision_ambiguity_count": 292,
+        "decision_ambiguity_rate": 0.25
+      },
+      "predictive_multiplicity_matched_denial_rate_control": {
+        "matched_denial_count_per_model": 750,
+        "denied_by_at_least_one": 843,
+        "unanimously_denied": 668,
+        "decision_ambiguity_count": 175,
+        "decision_ambiguity_rate": 0.1498
+      },
+      "features_43_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 968,
+          "n_models": 72,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9793,
+          "any_topk_set_disagreement_ci95": [
+            0.97,
+            0.9876
+          ],
+          "any_top1_disagreement_rate": 0.7262,
+          "any_top1_disagreement_ci95": [
+            0.6983,
+            0.7552
+          ],
+          "distinct_topk_sets_mean": 6.6983,
+          "distinct_topk_sets_median": 6.0,
+          "distinct_topk_sets_max": 21,
+          "distinct_reasons_union_mean": 7.4721,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 10.0,
+          "distinct_reasons_union_max": 13,
+          "distinct_top1_reasons_mean": 2.3946,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.695,
+          "mean_pairwise_jaccard_within_family": 0.8384,
+          "mean_pairwise_jaccard_cross_family": 0.6182,
+          "mean_pairwise_topk_overlap": 0.7933,
+          "mean_pairwise_disagreement_rate": 0.6443,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.2727,
+            "mean_max_immutable_in_topk": 2.5052,
+            "applicants_with_anchor_immutable": 963,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7788,
+            "by_target_immutable_feature": {
+              "NoDelqEver": {
+                "present_in_anchor_topk": 566,
+                "displaced_by_other_rashomon_model": 554,
+                "displacement_rate": 0.9788
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 562,
+                "displaced_by_other_rashomon_model": 276,
+                "displacement_rate": 0.4911
+              },
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 15,
+                "displacement_rate": 0.0273
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 3,
+                "displacement_rate": 0.0192
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 125,
+                "displaced_by_other_rashomon_model": 102,
+                "displacement_rate": 0.816
+              },
+              "AnyDerogatoryComment": {
+                "present_in_anchor_topk": 105,
+                "displaced_by_other_rashomon_model": 105,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 676,
+          "n_models": 72,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9896,
+          "any_topk_set_disagreement_ci95": [
+            0.9808,
+            0.9956
+          ],
+          "any_top1_disagreement_rate": 0.6953,
+          "any_top1_disagreement_ci95": [
+            0.6598,
+            0.7308
+          ],
+          "distinct_topk_sets_mean": 6.5044,
+          "distinct_topk_sets_median": 6.0,
+          "distinct_topk_sets_max": 21,
+          "distinct_reasons_union_mean": 7.2959,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 12,
+          "distinct_top1_reasons_mean": 1.8994,
+          "distinct_top1_reasons_max": 6,
+          "mean_pairwise_jaccard_all": 0.6958,
+          "mean_pairwise_jaccard_within_family": 0.8436,
+          "mean_pairwise_jaccard_cross_family": 0.6168,
+          "mean_pairwise_topk_overlap": 0.7971,
+          "mean_pairwise_disagreement_rate": 0.662,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.4423,
+            "mean_max_immutable_in_topk": 2.6036,
+            "applicants_with_anchor_immutable": 676,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7589,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 543,
+                "displaced_by_other_rashomon_model": 15,
+                "displacement_rate": 0.0276
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 414,
+                "displaced_by_other_rashomon_model": 414,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 332,
+                "displaced_by_other_rashomon_model": 224,
+                "displacement_rate": 0.6747
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 3,
+                "displacement_rate": 0.0192
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 30,
+                "displaced_by_other_rashomon_model": 26,
+                "displacement_rate": 0.8667
+              }
+            }
+          }
+        },
+        "unanimously_denied_matched_rate": {
+          "n_profiles": 668,
+          "n_models": 72,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9895,
+          "any_topk_set_disagreement_ci95": [
+            0.9805,
+            0.997
+          ],
+          "any_top1_disagreement_rate": 0.6991,
+          "any_top1_disagreement_ci95": [
+            0.6647,
+            0.7335
+          ],
+          "distinct_topk_sets_mean": 6.4626,
+          "distinct_topk_sets_median": 6.0,
+          "distinct_topk_sets_max": 21,
+          "distinct_reasons_union_mean": 7.2844,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 12,
+          "distinct_top1_reasons_mean": 1.8952,
+          "distinct_top1_reasons_max": 6,
+          "mean_pairwise_jaccard_all": 0.6966,
+          "mean_pairwise_jaccard_within_family": 0.8448,
+          "mean_pairwise_jaccard_cross_family": 0.6173,
+          "mean_pairwise_topk_overlap": 0.7977,
+          "mean_pairwise_disagreement_rate": 0.6613,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.4476,
+            "mean_max_immutable_in_topk": 2.6093,
+            "applicants_with_anchor_immutable": 668,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.759,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 542,
+                "displaced_by_other_rashomon_model": 15,
+                "displacement_rate": 0.0277
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 408,
+                "displaced_by_other_rashomon_model": 408,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 324,
+                "displaced_by_other_rashomon_model": 222,
+                "displacement_rate": 0.6852
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 3,
+                "displacement_rate": 0.0192
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 28,
+                "displaced_by_other_rashomon_model": 24,
+                "displacement_rate": 0.8571
+              }
+            }
+          }
+        }
+      },
+      "concepts_14_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 968,
+          "n_models": 72,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9721,
+          "any_topk_set_disagreement_ci95": [
+            0.9618,
+            0.9814
+          ],
+          "any_top1_disagreement_rate": 0.5671,
+          "any_top1_disagreement_ci95": [
+            0.5351,
+            0.5981
+          ],
+          "distinct_topk_sets_mean": 5.4277,
+          "distinct_topk_sets_median": 5.0,
+          "distinct_topk_sets_max": 16,
+          "distinct_reasons_union_mean": 7.0857,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 12,
+          "distinct_top1_reasons_mean": 1.7273,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.7657,
+          "mean_pairwise_jaccard_within_family": 0.8828,
+          "mean_pairwise_jaccard_cross_family": 0.7031,
+          "mean_pairwise_topk_overlap": 0.846,
+          "mean_pairwise_disagreement_rate": 0.5265,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.061,
+            "mean_max_immutable_in_topk": 2.2469,
+            "applicants_with_anchor_immutable": 959,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7508,
+            "by_target_immutable_feature": {
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 604,
+                "displaced_by_other_rashomon_model": 337,
+                "displacement_rate": 0.5579
+              },
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 4,
+                "displacement_rate": 0.0073
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 454,
+                "displaced_by_other_rashomon_model": 343,
+                "displacement_rate": 0.7555
+              },
+              "MaxDelqEver": {
+                "present_in_anchor_topk": 191,
+                "displaced_by_other_rashomon_model": 191,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 676,
+          "n_models": 72,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9601,
+          "any_topk_set_disagreement_ci95": [
+            0.9438,
+            0.9749
+          ],
+          "any_top1_disagreement_rate": 0.4926,
+          "any_top1_disagreement_ci95": [
+            0.4571,
+            0.5325
+          ],
+          "distinct_topk_sets_mean": 4.6701,
+          "distinct_topk_sets_median": 5.0,
+          "distinct_topk_sets_max": 16,
+          "distinct_reasons_union_mean": 6.6568,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 8.0,
+          "distinct_reasons_union_max": 11,
+          "distinct_top1_reasons_mean": 1.5473,
+          "distinct_top1_reasons_max": 4,
+          "mean_pairwise_jaccard_all": 0.7824,
+          "mean_pairwise_jaccard_within_family": 0.9007,
+          "mean_pairwise_jaccard_cross_family": 0.7191,
+          "mean_pairwise_topk_overlap": 0.8574,
+          "mean_pairwise_disagreement_rate": 0.492,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.2322,
+            "mean_max_immutable_in_topk": 2.3861,
+            "applicants_with_anchor_immutable": 672,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7128,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 543,
+                "displaced_by_other_rashomon_model": 4,
+                "displacement_rate": 0.0074
+              },
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 452,
+                "displaced_by_other_rashomon_model": 323,
+                "displacement_rate": 0.7146
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 337,
+                "displaced_by_other_rashomon_model": 259,
+                "displacement_rate": 0.7685
+              },
+              "MaxDelqEver": {
+                "present_in_anchor_topk": 21,
+                "displaced_by_other_rashomon_model": 21,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        }
+      },
+      "k_sensitivity_denied_any": {
+        "k=3": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.8771,
+            "mean_pairwise_jaccard": 0.6961,
+            "distinct_reasons_union_mean": 5.7469,
+            "distinct_reasons_union_max": 10
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9236,
+            "mean_pairwise_jaccard": 0.7867,
+            "distinct_reasons_union_mean": 5.2562,
+            "distinct_reasons_union_max": 11
+          }
+        },
+        "k=4": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9793,
+            "mean_pairwise_jaccard": 0.695,
+            "distinct_reasons_union_mean": 7.4721,
+            "distinct_reasons_union_max": 13
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9721,
+            "mean_pairwise_jaccard": 0.7657,
+            "distinct_reasons_union_mean": 7.0857,
+            "distinct_reasons_union_max": 12
+          }
+        },
+        "k=5": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9897,
+            "mean_pairwise_jaccard": 0.7146,
+            "distinct_reasons_union_mean": 9.1911,
+            "distinct_reasons_union_max": 16
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9959,
+            "mean_pairwise_jaccard": 0.7674,
+            "distinct_reasons_union_mean": 8.6167,
+            "distinct_reasons_union_max": 12
+          }
+        }
+      }
+    },
+    "0.02": {
+      "epsilon": 0.02,
+      "n_models": 106,
+      "by_family": {
+        "LR": 21,
+        "RF": 46,
+        "XGBoost": 39
+      },
+      "predictive_multiplicity_val_f1_threshold": {
+        "denied_by_at_least_one": 987,
+        "unanimously_denied": 666,
+        "decision_ambiguity_count": 321,
+        "decision_ambiguity_rate": 0.2748
+      },
+      "predictive_multiplicity_matched_denial_rate_control": {
+        "matched_denial_count_per_model": 750,
+        "denied_by_at_least_one": 854,
+        "unanimously_denied": 641,
+        "decision_ambiguity_count": 213,
+        "decision_ambiguity_rate": 0.1824
+      },
+      "features_43_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 987,
+          "n_models": 106,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9919,
+          "any_topk_set_disagreement_ci95": [
+            0.9858,
+            0.997
+          ],
+          "any_top1_disagreement_rate": 0.7447,
+          "any_top1_disagreement_ci95": [
+            0.7173,
+            0.771
+          ],
+          "distinct_topk_sets_mean": 8.3992,
+          "distinct_topk_sets_median": 7.0,
+          "distinct_topk_sets_max": 28,
+          "distinct_reasons_union_mean": 8.0851,
+          "distinct_reasons_union_median": 8.0,
+          "distinct_reasons_union_p90": 10.0,
+          "distinct_reasons_union_max": 15,
+          "distinct_top1_reasons_mean": 2.4924,
+          "distinct_top1_reasons_max": 8,
+          "mean_pairwise_jaccard_all": 0.6779,
+          "mean_pairwise_jaccard_within_family": 0.8053,
+          "mean_pairwise_jaccard_cross_family": 0.6072,
+          "mean_pairwise_topk_overlap": 0.7811,
+          "mean_pairwise_disagreement_rate": 0.6761,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.1682,
+            "mean_max_immutable_in_topk": 2.5633,
+            "applicants_with_anchor_immutable": 981,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.8247,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 570,
+                "displaced_by_other_rashomon_model": 377,
+                "displacement_rate": 0.6614
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 569,
+                "displaced_by_other_rashomon_model": 559,
+                "displacement_rate": 0.9824
+              },
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 28,
+                "displacement_rate": 0.051
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 4,
+                "displacement_rate": 0.0256
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 129,
+                "displaced_by_other_rashomon_model": 116,
+                "displacement_rate": 0.8992
+              },
+              "AnyDerogatoryComment": {
+                "present_in_anchor_topk": 121,
+                "displaced_by_other_rashomon_model": 121,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 666,
+          "n_models": 106,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.997,
+          "any_topk_set_disagreement_ci95": [
+            0.9925,
+            1.0
+          ],
+          "any_top1_disagreement_rate": 0.7162,
+          "any_top1_disagreement_ci95": [
+            0.6817,
+            0.7508
+          ],
+          "distinct_topk_sets_mean": 7.9324,
+          "distinct_topk_sets_median": 7.0,
+          "distinct_topk_sets_max": 24,
+          "distinct_reasons_union_mean": 7.7673,
+          "distinct_reasons_union_median": 8.0,
+          "distinct_reasons_union_p90": 10.0,
+          "distinct_reasons_union_max": 13,
+          "distinct_top1_reasons_mean": 1.979,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.6797,
+          "mean_pairwise_jaccard_within_family": 0.8132,
+          "mean_pairwise_jaccard_cross_family": 0.6056,
+          "mean_pairwise_topk_overlap": 0.7854,
+          "mean_pairwise_disagreement_rate": 0.6902,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.3438,
+            "mean_max_immutable_in_topk": 2.6592,
+            "applicants_with_anchor_immutable": 666,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7913,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 539,
+                "displaced_by_other_rashomon_model": 28,
+                "displacement_rate": 0.0519
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 406,
+                "displaced_by_other_rashomon_model": 406,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 322,
+                "displaced_by_other_rashomon_model": 290,
+                "displacement_rate": 0.9006
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 4,
+                "displacement_rate": 0.0256
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 29,
+                "displaced_by_other_rashomon_model": 26,
+                "displacement_rate": 0.8966
+              }
+            }
+          }
+        },
+        "unanimously_denied_matched_rate": {
+          "n_profiles": 641,
+          "n_models": 106,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9969,
+          "any_topk_set_disagreement_ci95": [
+            0.9922,
+            1.0
+          ],
+          "any_top1_disagreement_rate": 0.7254,
+          "any_top1_disagreement_ci95": [
+            0.6911,
+            0.7582
+          ],
+          "distinct_topk_sets_mean": 7.8658,
+          "distinct_topk_sets_median": 7.0,
+          "distinct_topk_sets_max": 24,
+          "distinct_reasons_union_mean": 7.7707,
+          "distinct_reasons_union_median": 8.0,
+          "distinct_reasons_union_p90": 10.0,
+          "distinct_reasons_union_max": 13,
+          "distinct_top1_reasons_mean": 1.9672,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.6806,
+          "mean_pairwise_jaccard_within_family": 0.8146,
+          "mean_pairwise_jaccard_cross_family": 0.6062,
+          "mean_pairwise_topk_overlap": 0.7862,
+          "mean_pairwise_disagreement_rate": 0.69,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.3682,
+            "mean_max_immutable_in_topk": 2.6755,
+            "applicants_with_anchor_immutable": 641,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7847,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate_geq_70": {
+                "present_in_anchor_topk": 536,
+                "displaced_by_other_rashomon_model": 28,
+                "displacement_rate": 0.0522
+              },
+              "NoDelqEver": {
+                "present_in_anchor_topk": 391,
+                "displaced_by_other_rashomon_model": 391,
+                "displacement_rate": 1.0
+              },
+              "ExternalRiskEstimate_geq_80": {
+                "present_in_anchor_topk": 297,
+                "displaced_by_other_rashomon_model": 273,
+                "displacement_rate": 0.9192
+              },
+              "ExternalRiskEstimate_geq_60": {
+                "present_in_anchor_topk": 156,
+                "displaced_by_other_rashomon_model": 4,
+                "displacement_rate": 0.0256
+              },
+              "YearsOfAccountHistory": {
+                "present_in_anchor_topk": 27,
+                "displaced_by_other_rashomon_model": 24,
+                "displacement_rate": 0.8889
+              }
+            }
+          }
+        }
+      },
+      "concepts_14_k4": {
+        "denied_by_at_least_one": {
+          "n_profiles": 987,
+          "n_models": 106,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.9858,
+          "any_topk_set_disagreement_ci95": [
+            0.9777,
+            0.9919
+          ],
+          "any_top1_disagreement_rate": 0.5917,
+          "any_top1_disagreement_ci95": [
+            0.5603,
+            0.6231
+          ],
+          "distinct_topk_sets_mean": 6.8622,
+          "distinct_topk_sets_median": 6.0,
+          "distinct_topk_sets_max": 28,
+          "distinct_reasons_union_mean": 7.5572,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 10.0,
+          "distinct_reasons_union_max": 12,
+          "distinct_top1_reasons_mean": 1.8349,
+          "distinct_top1_reasons_max": 7,
+          "mean_pairwise_jaccard_all": 0.7362,
+          "mean_pairwise_jaccard_within_family": 0.8414,
+          "mean_pairwise_jaccard_cross_family": 0.6779,
+          "mean_pairwise_topk_overlap": 0.8259,
+          "mean_pairwise_disagreement_rate": 0.5872,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 0.9838,
+            "mean_max_immutable_in_topk": 2.3313,
+            "applicants_with_anchor_immutable": 977,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.8096,
+            "by_target_immutable_feature": {
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 607,
+                "displaced_by_other_rashomon_model": 349,
+                "displacement_rate": 0.575
+              },
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 549,
+                "displaced_by_other_rashomon_model": 11,
+                "displacement_rate": 0.02
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 459,
+                "displaced_by_other_rashomon_model": 398,
+                "displacement_rate": 0.8671
+              },
+              "MaxDelqEver": {
+                "present_in_anchor_topk": 207,
+                "displaced_by_other_rashomon_model": 207,
+                "displacement_rate": 1.0
+              }
+            }
+          }
+        },
+        "unanimously_denied": {
+          "n_profiles": 666,
+          "n_models": 106,
+          "k": 4,
+          "any_topk_set_disagreement_rate": 0.979,
+          "any_topk_set_disagreement_ci95": [
+            0.967,
+            0.9895
+          ],
+          "any_top1_disagreement_rate": 0.5135,
+          "any_top1_disagreement_ci95": [
+            0.476,
+            0.5526
+          ],
+          "distinct_topk_sets_mean": 5.7703,
+          "distinct_topk_sets_median": 5.0,
+          "distinct_topk_sets_max": 21,
+          "distinct_reasons_union_mean": 7.0901,
+          "distinct_reasons_union_median": 7.0,
+          "distinct_reasons_union_p90": 9.0,
+          "distinct_reasons_union_max": 11,
+          "distinct_top1_reasons_mean": 1.6096,
+          "distinct_top1_reasons_max": 4,
+          "mean_pairwise_jaccard_all": 0.7518,
+          "mean_pairwise_jaccard_within_family": 0.8637,
+          "mean_pairwise_jaccard_cross_family": 0.6896,
+          "mean_pairwise_topk_overlap": 0.8367,
+          "mean_pairwise_disagreement_rate": 0.5562,
+          "immutable_shopping_shift": {
+            "mean_min_immutable_in_topk": 1.1697,
+            "mean_max_immutable_in_topk": 2.485,
+            "applicants_with_anchor_immutable": 662,
+            "can_drop_at_least_one_anchor_immutable_rate": 0.7779,
+            "by_target_immutable_feature": {
+              "ExternalRiskEstimate": {
+                "present_in_anchor_topk": 539,
+                "displaced_by_other_rashomon_model": 11,
+                "displacement_rate": 0.0204
+              },
+              "MSinceMostRecentDelq == -7": {
+                "present_in_anchor_topk": 444,
+                "displaced_by_other_rashomon_model": 332,
+                "displacement_rate": 0.7477
+              },
+              "MSinceOldestTradeOpen": {
+                "present_in_anchor_topk": 335,
+                "displaced_by_other_rashomon_model": 294,
+                "displacement_rate": 0.8776
+              }
+            }
+          }
+        }
+      },
+      "k_sensitivity_denied_any": {
+        "k=3": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9027,
+            "mean_pairwise_jaccard": 0.6876,
+            "distinct_reasons_union_mean": 6.1135,
+            "distinct_reasons_union_max": 11
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9463,
+            "mean_pairwise_jaccard": 0.7489,
+            "distinct_reasons_union_mean": 5.7386,
+            "distinct_reasons_union_max": 11
+          }
+        },
+        "k=4": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9919,
+            "mean_pairwise_jaccard": 0.6779,
+            "distinct_reasons_union_mean": 8.0851,
+            "distinct_reasons_union_max": 15
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.9858,
+            "mean_pairwise_jaccard": 0.7362,
+            "distinct_reasons_union_mean": 7.5572,
+            "distinct_reasons_union_max": 12
+          }
+        },
+        "k=5": {
+          "features_43": {
+            "any_topk_set_disagreement_rate": 0.9959,
+            "mean_pairwise_jaccard": 0.6922,
+            "distinct_reasons_union_mean": 10.002,
+            "distinct_reasons_union_max": 19
+          },
+          "concepts_14": {
+            "any_topk_set_disagreement_rate": 0.998,
+            "mean_pairwise_jaccard": 0.7445,
+            "distinct_reasons_union_mean": 9.0648,
+            "distinct_reasons_union_max": 12
+          }
+        }
+      }
+    }
+  }
+}

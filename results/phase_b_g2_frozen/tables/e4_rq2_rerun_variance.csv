@@ -1,0 +1,6 @@
+explainer,seed,n_profiles,vs_exact_feat43_top4_change_rate,vs_exact_feat43_mean_jaccard,vs_exact_concept14_top4_change_rate,vs_exact_concept14_mean_jaccard
+PermutationExplainer(max_evals=250),2338,100,0.0,1.0,0.0,1.0
+PermutationExplainer(max_evals=250),2339,100,0.0,1.0,0.0,1.0
+PermutationExplainer(max_evals=250),2340,100,0.0,1.0,0.0,1.0
+PermutationExplainer(max_evals=250),2341,100,0.0,1.0,0.0,1.0
+PermutationExplainer(max_evals=250),2342,100,0.0,1.0,0.0,1.0

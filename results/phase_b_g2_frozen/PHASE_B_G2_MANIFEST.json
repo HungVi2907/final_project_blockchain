@@ -1,0 +1,97 @@
+{
+  "status": "PHASE_B_G2_FROZEN",
+  "milestone": "G2 (RQ1 + RQ2)",
+  "frozen_date": "2026-12-11",
+  "created_utc": "2026-12-11T12:54:34.936597+00:00",
+  "git_commit": "f9dec7f63b7b0af5cfa825124b5344b9b97a6ffb",
+  "config_yaml_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "background_sha256": "05c8f531a2522929557f257bc0f9a8022c91ecbf3431bdbc75124baab2ad813f",
+  "shap_cache_count": 106,
+  "all_shap_additivity_passed": true,
+  "background_linearity_max_error": 5.436098824418423e-07,
+  "frozen_file_count": 16,
+  "frozen_files": {
+    "figures/fig_rq1_pairwise_jaccard.pdf": {
+      "sha256": "41aa05add6b922be4642b2510609fbef4fa288779c020b2be5133ee7c1606f62",
+      "bytes": 34164
+    },
+    "figures/fig_rq1_pairwise_jaccard.png": {
+      "sha256": "f4c329771ce63c71c606a14a5948bc75d87f410255b0de135a4c011c03452d0c",
+      "bytes": 130608
+    },
+    "figures/fig_rq1_rashomon_disagreement.pdf": {
+      "sha256": "af94c10f0db574ca30851320ff28232aaff48e74969af4819b5e05a6649c6e25",
+      "bytes": 34113
+    },
+    "figures/fig_rq1_rashomon_disagreement.png": {
+      "sha256": "44488bd686a6b1745918139a043c8a70f638507a8d0f86d8494aef27853fde1e",
+      "bytes": 204690
+    },
+    "figures/fig_rq2_background_and_attack.pdf": {
+      "sha256": "64d85f1b36e5720d4cfa94c95384b01104c8ea712ed1c1e4b6d1d1590e2ecdf2",
+      "bytes": 28890
+    },
+    "figures/fig_rq2_background_and_attack.png": {
+      "sha256": "55202e7885cd4de8e3336488f22b76ecf54fe51950f8d748e81a513aa078339b",
+      "bytes": 345915
+    },
+    "README.md": {
+      "sha256": "9ad2a5e998ef75534ac0de0deffabd8d94eaf3593d564f449f2ddfb0f41fa6aa",
+      "bytes": 2536
+    },
+    "summaries/e3_rq1_summary.json": {
+      "sha256": "3bfb8d4eb1782a5914e6f283c98284201eac0b6ba75e8d54945d918aa97e0b08",
+      "bytes": 44680
+    },
+    "summaries/e3_shap_audit.json": {
+      "sha256": "629b4d83bd8f7055235da2ec73429beac501415fd32e11e4ffc5e188d4aea5b4",
+      "bytes": 37586
+    },
+    "summaries/e4_rq2_summary.json": {
+      "sha256": "1a8ff020cb44a77c8a2db1f167fb277a07cd6134c8544b1340841df47793be6d",
+      "bytes": 19018
+    },
+    "tables/e3_rq1_pairwise.csv": {
+      "sha256": "6e3d3b68ab336430d49997a2b4edf0d29697f44d29cc1550a7122a529fe61531",
+      "bytes": 2933
+    },
+    "tables/e3_rq1_per_applicant.csv": {
+      "sha256": "780117603add13b41b981d9b983a7a923687df58c0c4e09971de98f6359a6268",
+      "bytes": 246766
+    },
+    "tables/e4_rq2_background_sensitivity.csv": {
+      "sha256": "f519faa833b1f26b92a401018c165da1e92d7bc540af576781a353eacabedaf9",
+      "bytes": 5795
+    },
+    "tables/e4_rq2_biased_background.csv": {
+      "sha256": "01e07835ff98338ff76e7093daac08f94bca376ec8663801396c2e1502952c49",
+      "bytes": 2546
+    },
+    "tables/e4_rq2_rerun_variance.csv": {
+      "sha256": "7342d3775c242d2eb0f9e6e1b47a3948551ba6bc52d2067ee9bb2c9dcc2aeeeb",
+      "bytes": 467
+    },
+    "tables/rashomon_set_dedup.csv": {
+      "sha256": "2c0b1d756e3b5da0d1568b6025576f5b9cc5e28779622a6d59002251ee74a168",
+      "bytes": 30262
+    }
+  },
+  "reproduction_scripts": {
+    "scripts/compute_rashomon_shap.py": {
+      "sha256": "9e49bcda449709bd71a9ef5b31760ff8d94000259a512f82ac84db4f7459b020",
+      "bytes": 8027
+    },
+    "scripts/run_e3_rq1_analysis.py": {
+      "sha256": "777d0436a4f0d81aa9c3a5147e460044529d0129d789243c6d7c922338cb5266",
+      "bytes": 22272
+    },
+    "scripts/run_e4_rq2.py": {
+      "sha256": "d1e3130470e76b61fd5b5006fff8c738c13623c1b9c581200fb8ba104984b72f",
+      "bytes": 24988
+    },
+    "scripts/build_phase_b_figures.py": {
+      "sha256": "fe293136121f3869f2e5ea01372e9265bb5acf34975c0319db3010a2d3654edf",
+      "bytes": 10267
+    }
+  }
+}

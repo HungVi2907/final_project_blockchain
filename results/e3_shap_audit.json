@@ -1,0 +1,979 @@
+{
+  "experiment": "Task_B1_Rashomon_SHAP_Cache",
+  "created_utc": "2026-12-11T08:38:07.278147+00:00",
+  "elapsed_seconds": 761.16,
+  "git_commit": "f9dec7f63b7b0af5cfa825124b5344b9b97a6ffb",
+  "config_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "background_sha256": "05c8f531a2522929557f257bc0f9a8022c91ecbf3431bdbc75124baab2ad813f",
+  "dropped_exact_duplicates": [
+    "LR_l2_C0p01_s2338"
+  ],
+  "deduplicated_counts": {
+    "R(0.005)": 30,
+    "R(0.010)": 72,
+    "R(0.020)": 106
+  },
+  "models_computed": 106,
+  "max_additivity_residual_by_family": {
+    "LR": 2.6645352591003757e-15,
+    "RF": 3.360913591876624e-08,
+    "XGBoost": 3.3149547045141503e-06
+  },
+  "all_passed_additivity_1e4": true,
+  "models": [
+    {
+      "model_id": "LR_enet_C0p05_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2593110679609414,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.02,
+      "cache_file": "artifacts/rashomon_shap/LR_enet_C0p05_s2338.npy"
+    },
+    {
+      "model_id": "LR_enet_C0p1_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25860295741510525,
+      "max_additivity_residual": 1.1102230246251565e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_enet_C0p1_s2338.npy"
+    },
+    {
+      "model_id": "LR_enet_C0p25_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25533915673109503,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_enet_C0p25_s2338.npy"
+    },
+    {
+      "model_id": "LR_enet_C0p5_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25416547449630394,
+      "max_additivity_residual": 2.220446049250313e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_enet_C0p5_s2338.npy"
+    },
+    {
+      "model_id": "LR_enet_C1p0_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2536236695801939,
+      "max_additivity_residual": 2.220446049250313e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_enet_C1p0_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C0p05_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25834746154782307,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.08,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C0p05_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C0p1_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25974097711968125,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.02,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C0p1_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C0p2_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25875140278955183,
+      "max_additivity_residual": 1.1102230246251565e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C0p2_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C0p5_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2553595356855325,
+      "max_additivity_residual": 1.7763568394002505e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C0p5_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C1p0_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25416730072102856,
+      "max_additivity_residual": 2.220446049250313e-15,
+      "elapsed_seconds": 0.02,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C1p0_s2338.npy"
+    },
+    {
+      "model_id": "LR_l1_C2p0_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25362345646687523,
+      "max_additivity_residual": 1.7763568394002505e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l1_C2p0_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p005_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2490618600390145,
+      "max_additivity_residual": 1.1102230246251565e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p005_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p02_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2527144424074965,
+      "max_additivity_residual": 2.6645352591003757e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p02_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p05_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2529745245233067,
+      "max_additivity_residual": 2.220446049250313e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p05_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p1_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2529856391927344,
+      "max_additivity_residual": 1.7763568394002505e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p1_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p25_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25296870962868867,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p25_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C0p5_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25295865786227795,
+      "max_additivity_residual": 1.7763568394002505e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C0p5_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C1p0_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2529527547820579,
+      "max_additivity_residual": 2.220446049250313e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C1p0_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C2p5_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.2529489253145142,
+      "max_additivity_residual": 1.3322676295501878e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C2p5_s2338.npy"
+    },
+    {
+      "model_id": "LR_l2_C5p0_s2338",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25294760029690566,
+      "max_additivity_residual": 2.6645352591003757e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_l2_C5p0_s2338.npy"
+    },
+    {
+      "model_id": "LR_locked_anchor",
+      "family": "LR",
+      "explainer": "linear_interventional_shap_log_odds",
+      "base_value": 0.25168089474928573,
+      "max_additivity_residual": 1.7763568394002505e-15,
+      "elapsed_seconds": 0.03,
+      "cache_file": "artifacts/rashomon_shap/LR_locked_anchor.npy"
+    },
+    {
+      "model_id": "RF_d12_l16_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5614140946979631,
+      "max_additivity_residual": 1.109666925014352e-08,
+      "elapsed_seconds": 68.06,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l16_s2338.npy"
+    },
+    {
+      "model_id": "RF_d12_l16_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5606799447473488,
+      "max_additivity_residual": 1.144059250113294e-08,
+      "elapsed_seconds": 66.48,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l16_s2339.npy"
+    },
+    {
+      "model_id": "RF_d12_l16_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5629373139838024,
+      "max_additivity_residual": 1.3031890233605736e-08,
+      "elapsed_seconds": 68.19,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l16_s2340.npy"
+    },
+    {
+      "model_id": "RF_d12_l4_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5658988720583192,
+      "max_additivity_residual": 3.1485656082352875e-08,
+      "elapsed_seconds": 154.04,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l4_s2338.npy"
+    },
+    {
+      "model_id": "RF_d12_l4_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5640613821010115,
+      "max_additivity_residual": 3.2452510567715365e-08,
+      "elapsed_seconds": 136.05,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l4_s2339.npy"
+    },
+    {
+      "model_id": "RF_d12_l4_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5658750824166878,
+      "max_additivity_residual": 3.115601709957616e-08,
+      "elapsed_seconds": 153.79,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l4_s2340.npy"
+    },
+    {
+      "model_id": "RF_d12_l8_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5623700475923485,
+      "max_additivity_residual": 2.336452586959581e-08,
+      "elapsed_seconds": 107.75,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l8_s2338.npy"
+    },
+    {
+      "model_id": "RF_d12_l8_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5625926310018926,
+      "max_additivity_residual": 2.5121627666990776e-08,
+      "elapsed_seconds": 105.39,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l8_s2339.npy"
+    },
+    {
+      "model_id": "RF_d12_l8_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5631726295158253,
+      "max_additivity_residual": 2.1965626650910508e-08,
+      "elapsed_seconds": 101.73,
+      "cache_file": "artifacts/rashomon_shap/RF_d12_l8_s2340.npy"
+    },
+    {
+      "model_id": "RF_d16_l16_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5608961685008805,
+      "max_additivity_residual": 1.1918167674984659e-08,
+      "elapsed_seconds": 69.66,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l16_s2338.npy"
+    },
+    {
+      "model_id": "RF_d16_l16_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5604649273536632,
+      "max_additivity_residual": 1.2053726017313693e-08,
+      "elapsed_seconds": 67.7,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l16_s2339.npy"
+    },
+    {
+      "model_id": "RF_d16_l16_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5626702377403159,
+      "max_additivity_residual": 1.1760091234158665e-08,
+      "elapsed_seconds": 69.64,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l16_s2340.npy"
+    },
+    {
+      "model_id": "RF_d16_l4_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5635798153372623,
+      "max_additivity_residual": 3.212586374701232e-08,
+      "elapsed_seconds": 187.28,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l4_s2338.npy"
+    },
+    {
+      "model_id": "RF_d16_l4_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5644065561180659,
+      "max_additivity_residual": 3.110637303294084e-08,
+      "elapsed_seconds": 176.46,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l4_s2339.npy"
+    },
+    {
+      "model_id": "RF_d16_l4_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5666276701251012,
+      "max_additivity_residual": 3.199666886999353e-08,
+      "elapsed_seconds": 181.33,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l4_s2340.npy"
+    },
+    {
+      "model_id": "RF_d16_l8_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5633733790350058,
+      "max_additivity_residual": 2.479917882158844e-08,
+      "elapsed_seconds": 115.99,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l8_s2338.npy"
+    },
+    {
+      "model_id": "RF_d16_l8_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.561724412356821,
+      "max_additivity_residual": 2.6193079261105368e-08,
+      "elapsed_seconds": 108.9,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l8_s2339.npy"
+    },
+    {
+      "model_id": "RF_d16_l8_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5642485188743747,
+      "max_additivity_residual": 2.2181934067333486e-08,
+      "elapsed_seconds": 108.13,
+      "cache_file": "artifacts/rashomon_shap/RF_d16_l8_s2340.npy"
+    },
+    {
+      "model_id": "RF_d6_l16_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5573706887178301,
+      "max_additivity_residual": 9.795369071419202e-09,
+      "elapsed_seconds": 35.98,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l16_s2338.npy"
+    },
+    {
+      "model_id": "RF_d6_l16_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.557521367725641,
+      "max_additivity_residual": 1.1353294748772669e-08,
+      "elapsed_seconds": 34.98,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l16_s2339.npy"
+    },
+    {
+      "model_id": "RF_d6_l16_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5590384422431914,
+      "max_additivity_residual": 1.1475280281558753e-08,
+      "elapsed_seconds": 30.37,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l16_s2340.npy"
+    },
+    {
+      "model_id": "RF_d6_l4_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.557704388829979,
+      "max_additivity_residual": 1.981789510274723e-08,
+      "elapsed_seconds": 37.41,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l4_s2338.npy"
+    },
+    {
+      "model_id": "RF_d6_l4_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5575385115752307,
+      "max_additivity_residual": 2.099214524431403e-08,
+      "elapsed_seconds": 37.76,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l4_s2339.npy"
+    },
+    {
+      "model_id": "RF_d6_l4_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5581131637957659,
+      "max_additivity_residual": 2.2442290914526097e-08,
+      "elapsed_seconds": 32.35,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l4_s2340.npy"
+    },
+    {
+      "model_id": "RF_d6_l8_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.556586408265602,
+      "max_additivity_residual": 1.8868826390239235e-08,
+      "elapsed_seconds": 36.25,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l8_s2338.npy"
+    },
+    {
+      "model_id": "RF_d6_l8_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5573804582030499,
+      "max_additivity_residual": 1.8844788507443866e-08,
+      "elapsed_seconds": 32.96,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l8_s2339.npy"
+    },
+    {
+      "model_id": "RF_d6_l8_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.558295643828425,
+      "max_additivity_residual": 1.857314946285271e-08,
+      "elapsed_seconds": 35.72,
+      "cache_file": "artifacts/rashomon_shap/RF_d6_l8_s2340.npy"
+    },
+    {
+      "model_id": "RF_d8_l16_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5603775018835071,
+      "max_additivity_residual": 1.3005974408564214e-08,
+      "elapsed_seconds": 49.45,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l16_s2338.npy"
+    },
+    {
+      "model_id": "RF_d8_l16_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5582867588124024,
+      "max_additivity_residual": 1.053041898124718e-08,
+      "elapsed_seconds": 49.98,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l16_s2339.npy"
+    },
+    {
+      "model_id": "RF_d8_l16_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5613451555352552,
+      "max_additivity_residual": 1.177291719667295e-08,
+      "elapsed_seconds": 49.37,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l16_s2340.npy"
+    },
+    {
+      "model_id": "RF_d8_l4_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5604329150503403,
+      "max_additivity_residual": 3.268824533275705e-08,
+      "elapsed_seconds": 69.47,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l4_s2338.npy"
+    },
+    {
+      "model_id": "RF_d8_l4_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5599196136179928,
+      "max_additivity_residual": 3.211355170673613e-08,
+      "elapsed_seconds": 71.77,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l4_s2339.npy"
+    },
+    {
+      "model_id": "RF_d8_l4_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5612479480915757,
+      "max_additivity_residual": 3.0397478090193886e-08,
+      "elapsed_seconds": 71.95,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l4_s2340.npy"
+    },
+    {
+      "model_id": "RF_d8_l8_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5592059691872443,
+      "max_additivity_residual": 2.189780690109444e-08,
+      "elapsed_seconds": 62.03,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l8_s2338.npy"
+    },
+    {
+      "model_id": "RF_d8_l8_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5586232690073861,
+      "max_additivity_residual": 2.2619195405582104e-08,
+      "elapsed_seconds": 63.04,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l8_s2339.npy"
+    },
+    {
+      "model_id": "RF_d8_l8_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5624040188386982,
+      "max_additivity_residual": 2.3601132603801034e-08,
+      "elapsed_seconds": 62.93,
+      "cache_file": "artifacts/rashomon_shap/RF_d8_l8_s2340.npy"
+    },
+    {
+      "model_id": "RF_dnone_l16_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5609494569220232,
+      "max_additivity_residual": 1.1857429704775768e-08,
+      "elapsed_seconds": 67.54,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l16_s2338.npy"
+    },
+    {
+      "model_id": "RF_dnone_l16_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.560585926961392,
+      "max_additivity_residual": 1.2181541442224386e-08,
+      "elapsed_seconds": 67.8,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l16_s2339.npy"
+    },
+    {
+      "model_id": "RF_dnone_l16_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5624969755765931,
+      "max_additivity_residual": 1.1681048683875872e-08,
+      "elapsed_seconds": 70.18,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l16_s2340.npy"
+    },
+    {
+      "model_id": "RF_dnone_l4_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5647174962281574,
+      "max_additivity_residual": 3.1443928238950036e-08,
+      "elapsed_seconds": 183.16,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l4_s2338.npy"
+    },
+    {
+      "model_id": "RF_dnone_l4_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5640461918426107,
+      "max_additivity_residual": 3.1494531538278636e-08,
+      "elapsed_seconds": 157.65,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l4_s2339.npy"
+    },
+    {
+      "model_id": "RF_dnone_l4_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5669817813470085,
+      "max_additivity_residual": 3.360913591876624e-08,
+      "elapsed_seconds": 161.69,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l4_s2340.npy"
+    },
+    {
+      "model_id": "RF_dnone_l8_s2338",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5628563811004185,
+      "max_additivity_residual": 2.4945607912663093e-08,
+      "elapsed_seconds": 114.87,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l8_s2338.npy"
+    },
+    {
+      "model_id": "RF_dnone_l8_s2339",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.562004455043525,
+      "max_additivity_residual": 2.7175997008299646e-08,
+      "elapsed_seconds": 109.52,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l8_s2339.npy"
+    },
+    {
+      "model_id": "RF_dnone_l8_s2340",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5640370120505889,
+      "max_additivity_residual": 2.3340701593710378e-08,
+      "elapsed_seconds": 111.71,
+      "cache_file": "artifacts/rashomon_shap/RF_dnone_l8_s2340.npy"
+    },
+    {
+      "model_id": "RF_locked_anchor",
+      "family": "RF",
+      "explainer": "interventional_treeshap_probability",
+      "base_value": 0.5603298247753982,
+      "max_additivity_residual": 1.0835536468078999e-08,
+      "elapsed_seconds": 70.89,
+      "cache_file": "artifacts/rashomon_shap/RF_locked_anchor.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.24520289863063255,
+      "max_additivity_residual": 8.177199564141091e-07,
+      "elapsed_seconds": 3.51,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.23822753373799999,
+      "max_additivity_residual": 4.742785946199035e-07,
+      "elapsed_seconds": 3.59,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.24431654545126577,
+      "max_additivity_residual": 6.375147767467837e-07,
+      "elapsed_seconds": 3.37,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n250_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25436395877287876,
+      "max_additivity_residual": 9.262280902255782e-07,
+      "elapsed_seconds": 2.54,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n250_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n250_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2593417989504181,
+      "max_additivity_residual": 1.8477002501349205e-06,
+      "elapsed_seconds": 2.58,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n250_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p03_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26003295714694474,
+      "max_additivity_residual": 1.6560974072099555e-06,
+      "elapsed_seconds": 2.49,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p03_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26121244872038946,
+      "max_additivity_residual": 8.735310172980348e-07,
+      "elapsed_seconds": 1.1,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2554940364412099,
+      "max_additivity_residual": 8.313696664430381e-07,
+      "elapsed_seconds": 1.12,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2608428958275502,
+      "max_additivity_residual": 9.680182526672354e-07,
+      "elapsed_seconds": 0.85,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n250_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2569629708666983,
+      "max_additivity_residual": 2.3208906716476463e-06,
+      "elapsed_seconds": 3.08,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n250_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n250_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2563542823382184,
+      "max_additivity_residual": 2.3101839885519837e-06,
+      "elapsed_seconds": 3.49,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n250_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p05_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25872150984428754,
+      "max_additivity_residual": 3.3149547045141503e-06,
+      "elapsed_seconds": 2.62,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p05_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.27439756730577786,
+      "max_additivity_residual": 1.1602789804499025e-06,
+      "elapsed_seconds": 0.92,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25686773166388804,
+      "max_additivity_residual": 1.1431410436024692e-06,
+      "elapsed_seconds": 1.14,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.27289496066580826,
+      "max_additivity_residual": 1.0820589615434528e-06,
+      "elapsed_seconds": 1.02,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n250_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.24959308066157093,
+      "max_additivity_residual": 2.52257756994112e-06,
+      "elapsed_seconds": 2.62,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n250_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n250_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2432305028027716,
+      "max_additivity_residual": 2.3754831546263233e-06,
+      "elapsed_seconds": 2.49,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n250_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d2_lr0p1_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2652027004568211,
+      "max_additivity_residual": 1.8461870330277463e-06,
+      "elapsed_seconds": 2.68,
+      "cache_file": "artifacts/rashomon_shap/XGB_d2_lr0p1_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2562660194470848,
+      "max_additivity_residual": 7.166536128977441e-07,
+      "elapsed_seconds": 2.0,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25084875945219237,
+      "max_additivity_residual": 6.055446197805736e-07,
+      "elapsed_seconds": 1.82,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2578558742468388,
+      "max_additivity_residual": 8.740650578875631e-07,
+      "elapsed_seconds": 1.87,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n250_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25980035503252824,
+      "max_additivity_residual": 1.5790422573935814e-06,
+      "elapsed_seconds": 5.19,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n250_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n250_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2602984671575726,
+      "max_additivity_residual": 2.0265670714891826e-06,
+      "elapsed_seconds": 4.52,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n250_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p03_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.270763873938545,
+      "max_additivity_residual": 2.420867954988637e-06,
+      "elapsed_seconds": 4.03,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p03_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p05_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2748322217418084,
+      "max_additivity_residual": 1.0330286839277392e-06,
+      "elapsed_seconds": 2.34,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p05_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p05_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2688420227091322,
+      "max_additivity_residual": 1.857112228886848e-06,
+      "elapsed_seconds": 1.87,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p05_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p05_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.27211150882939394,
+      "max_additivity_residual": 7.542444016017669e-07,
+      "elapsed_seconds": 1.77,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p05_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p05_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26177433383959425,
+      "max_additivity_residual": 1.821863233608667e-06,
+      "elapsed_seconds": 4.25,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p05_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p1_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2753784065887251,
+      "max_additivity_residual": 1.2698520635012756e-06,
+      "elapsed_seconds": 1.64,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p1_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p1_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25097196679244943,
+      "max_additivity_residual": 1.4370385623685422e-06,
+      "elapsed_seconds": 1.76,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p1_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d3_lr0p1_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26433644730511363,
+      "max_additivity_residual": 1.7006820325349281e-06,
+      "elapsed_seconds": 1.68,
+      "cache_file": "artifacts/rashomon_shap/XGB_d3_lr0p1_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p03_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2606523428044514,
+      "max_additivity_residual": 8.816223184826555e-07,
+      "elapsed_seconds": 3.26,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p03_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p03_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26140272309402945,
+      "max_additivity_residual": 1.1220680282697515e-06,
+      "elapsed_seconds": 3.64,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p03_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p03_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26259739507050683,
+      "max_additivity_residual": 8.132111091185834e-07,
+      "elapsed_seconds": 3.2,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p03_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p03_n250_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.2643088443652235,
+      "max_additivity_residual": 1.471427749422105e-06,
+      "elapsed_seconds": 6.65,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p03_n250_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p05_n100_sub0p8_s2338",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.26697758632440155,
+      "max_additivity_residual": 9.501912159315395e-07,
+      "elapsed_seconds": 2.79,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p05_n100_sub0p8_s2338.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p05_n100_sub0p8_s2339",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.25960502209615727,
+      "max_additivity_residual": 8.613966295811792e-07,
+      "elapsed_seconds": 3.17,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p05_n100_sub0p8_s2339.npy"
+    },
+    {
+      "model_id": "XGB_d4_lr0p05_n100_sub0p8_s2340",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.28047528745610206,
+      "max_additivity_residual": 1.2002994118631705e-06,
+      "elapsed_seconds": 3.07,
+      "cache_file": "artifacts/rashomon_shap/XGB_d4_lr0p05_n100_sub0p8_s2340.npy"
+    },
+    {
+      "model_id": "XGB_locked_anchor",
+      "family": "XGBoost",
+      "explainer": "interventional_treeshap_raw_margin",
+      "base_value": 0.23667763308045506,
+      "max_additivity_residual": 4.499509835831361e-07,
+      "elapsed_seconds": 3.42,
+      "cache_file": "artifacts/rashomon_shap/XGB_locked_anchor.npy"
+    }
+  ]
+}

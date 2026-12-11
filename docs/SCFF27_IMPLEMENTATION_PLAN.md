@@ -1,4 +1,4 @@
-q# Kế hoạch Triển khai Nâng cấp Đồ án hướng tới Bài báo SCFF27 (4 Giai đoạn)
+# Kế hoạch Triển khai Nâng cấp Đồ án hướng tới Bài báo SCFF27 (4 Giai đoạn)
 
 - **Ngày lập kế hoạch**: `11/12/2026`
 - **Nhóm thực hiện**: Group 07 — Super Bells (`IS355.R11.CTTT.2`, Khoa HTTT, UIT – ĐHQG-HCM)
