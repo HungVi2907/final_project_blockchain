@@ -1,517 +1,916 @@
-"""Super Bells Streamlit dashboard for decision records and audit evidence."""
+"""Super Bells v2 Streamlit DApp — Pre-Committed Credit Audit & Merkle Batching."""
+from __future__ import annotations
 
-from contextlib import closing
-import csv
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
+import hmac
 from html import escape
 import json
-import math
 import os
 from pathlib import Path
-import sqlite3
-import subprocess
+import secrets
+import sys
+from typing import Any
 
+_SRC_DIR = Path(__file__).resolve().parents[1]
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from dotenv import load_dotenv
 import streamlit as st
 
-from credit_audit.chain import DEFAULT_RPC, RPC_ERRORS, Verification, decision_bytes
-from credit_audit.mvp import (
-    MAX_AUDIT_UPLOAD_BYTES, Fixture, audit, audit_uploaded_record, load_audit_json,
-    load_fixture, read_only, register_fixture,
+from credit_audit.chain import (
+    ANVIL_CHAIN_ID,
+    DEFAULT_RPC,
+    RPC_ERRORS,
+    SEPOLIA_CHAIN_ID,
+    VerificationV2,
+    bytes32_from_hex,
+    connect_rpc,
+    load_v2_registry,
+    register_batch_on_chain,
+    register_config_on_chain,
+    register_record_on_chain,
+    verify_batched_record_v2,
+    verify_single_record_v2,
 )
-from credit_audit.pilot import load_pilot
-from credit_audit.records import canonical_serialize, commitments, create_record
-from credit_audit.storage import get
+from credit_audit.precommit import build_merkle_tree, merkle_leaf, merkle_proof
+from credit_audit.records import canonical_serialize
+from credit_audit.scoring import (
+    default_feature_values,
+    get_test_profile_features,
+    get_v2_config_spec,
+    load_feature_specs,
+    parse_uploaded_profile,
+    score_profile,
+)
+from credit_audit.storage import AuditStore
 
 ROOT = Path(__file__).resolve().parents[2]
-ARTIFACTS = ROOT / "artifacts"
-AUC_PATH = ROOT / "docs/references/CHEON_2025_REPLICATION_COMPARISON.csv"
-RESEARCH_PATH = ROOT / "docs/references/HELOC_RESEARCH_SUMMARY.json"
-APP_ERRORS = (ValueError, KeyError, TypeError, IndexError, RuntimeError, sqlite3.Error, *RPC_ERRORS)
-DATASETS = {
-    "fico_heloc_iclr2025": "FICO HELOC",
-    "taiwan_uci350": "Taiwan Credit · smoke test",
-    "home_credit_2018": "Home Credit · smoke test",
+load_dotenv(ROOT / ".env")
+
+APP_ERRORS = (ValueError, KeyError, TypeError, IndexError, RuntimeError, OSError, *RPC_ERRORS)
+
+STATUS_META = {
+    "VERIFIED": ("Đã xác minh", "Bản ghi, cấu hình cam kết trước và bằng chứng trên chuỗi đều khớp.", "good", "✓"),
+    "MISMATCH": ("Phát hiện sai lệch", "Bản ghi hoặc bằng chứng không khớp với cam kết đã neo trên chuỗi.", "bad", "!"),
+    "PENDING": ("Chờ xác nhận", "Giao dịch đang chờ xác nhận trên block.", "wait", "…"),
+    "NOT_FOUND": ("Không tìm thấy", "Chưa có cam kết tương ứng trên hợp đồng v2.", "neutral", "–"),
+    "TRANSACTION_FAILED": ("Giao dịch thất bại", "Giao dịch ghi on-chain đã revert.", "bad", "!"),
+    "UNAVAILABLE": ("Chưa thể xác minh", "Không kết nối được RPC hoặc chưa có manifest triển khai v2.", "neutral", "?"),
 }
-STATUS = {
-    "VERIFIED": ("Đã xác minh", "Giao dịch đủ xác nhận và cả hai hash đều khớp.", "good", "✓"),
-    "MISMATCH": ("Phát hiện sai lệch", "Bản ghi hoặc giao dịch không khớp với cam kết đã đăng ký.", "bad", "!"),
-    "PENDING": ("Chờ xác nhận", "Kiểm tra lại khi giao dịch đã vào block.", "wait", "…"),
-    "NOT_FOUND": ("Không tìm thấy", "Kiểm tra Decision ID và nguồn hồ sơ đang chọn.", "neutral", "–"),
-    "TRANSACTION_FAILED": ("Giao dịch thất bại", "Kiểm tra giao dịch và quyền writer trên Anvil.", "bad", "!"),
-    "UNAVAILABLE": ("Chưa thể xác minh", "Kiểm tra Anvil, cấu hình triển khai và dữ liệu SQLite rồi thử lại.", "neutral", "?"),
+
+GROUP_LABELS = {
+    "external_score": "Điểm tín dụng bên thứ ba (ExternalRiskEstimate)",
+    "credit_history_length": "Độ dài lịch sử tín dụng",
+    "recent_credit_activity": "Hoạt động mở tài khoản gần đây",
+    "historical_delinquency": "Lịch sử quá hạn (bất biến)",
+    "recent_delinquency": "Quá hạn gần đây",
+    "trade_counts": "Số lượng khoản vay / thẻ",
+    "trade_balances": "Số khoản còn dư nợ",
+    "utilization_burden": "Tỷ lệ sử dụng hạn mức & gánh nặng nợ",
 }
-PAIR_LABELS = ("Hash bản ghi", "Hash phiên bản mô hình")
 
 
-def make_offline_fixture():
-    base, contributions = -0.15, [0.62, -0.21, 0.15]
-    output = base + sum(contributions)
-    record, raw = create_record(
-        "fico_heloc_iclr2025",
-        {"risk_probability": 1 / (1 + math.exp(-output)), "model_version": "offline-demo-v2",
-         "model_artifact_sha256": sha256(b"Super Bells offline demonstration").hexdigest()},
-        {"method": "synthetic_demo", "output_space": "raw", "base_value": base, "model_output": output,
-         "feature_contributions": [
-             {"feature": name, "value": value}
-             for name, value in zip(("Mức sử dụng tín dụng", "Lịch sử thanh toán", "Số lần tra cứu"), contributions)
-         ]},
-    )
-    record_hash, model_hash = (value.hex() for value in commitments(record, raw))
-    return Fixture(record, raw, record_hash, model_hash)
-
-
-def demo_verification(fixture, decision_id, modified):
-    if decision_id != fixture.decision_id:
-        return Verification("NOT_FOUND", "No matching simulated commitment")
-    original = (fixture.record_hash, fixture.model_hash)
-    candidate = original
-    if modified:
-        record = fixture.record | {"risk_probability": "0.20000000"}
-        candidate = tuple(value.hex() for value in commitments(record, canonical_serialize(record)))
-    status = "VERIFIED" if candidate == original else "MISMATCH"
-    return Verification(status, "Offline comparison", local_commitments=candidate, on_chain_commitments=original)
-
-
-def code_value(label, value):
+def code_value(label: str, value: Any) -> None:
     st.caption(label)
     st.code(str(value), language=None, wrap_lines=True)
 
 
-def render_table(label, headers, rows):
+def render_table(label: str, headers: tuple[str, ...], rows: list[tuple[str, ...]]) -> None:
     headings = "".join(f'<th scope="col">{escape(header)}</th>' for header in headers)
-    body = "".join(f"<tr>{''.join(f'<td>{escape(cell)}</td>' for cell in row)}</tr>" for row in rows)
-    st.html(f'''<div class="audit-table-scroll" tabindex="0" role="region" aria-label="{escape(label)}">
-        <table class="audit-table"><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></div>''')
+    body = "".join(f"<tr>{''.join(f'<td>{escape(str(cell))}</td>' for cell in row)}</tr>" for row in rows)
+    st.html(
+        f'<div class="audit-table-scroll" tabindex="0" role="region" aria-label="{escape(label)}">'
+        f'<table class="audit-table"><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></div>'
+    )
 
 
-def render_result(result, *, offline, modified, checked_at, uploaded=False, network="Anvil"):
-    title, description, tone, symbol = STATUS[result.status]
-    if result.reason == "Decision has no submitted transaction":
-        title = "Chưa đăng ký"
-        description = "Đăng ký hồ sơ trong tab Hồ sơ rồi chạy lại phép xác minh."
-    elif result.reason == "Submission is in progress or needs audit":
-        description = "Giao dịch đang được gửi hoặc cần đối soát trên Anvil."
-    elif result.status == "MISMATCH" and modified and result.local_commitments:
-        description = "Bản sao có xác suất đã sửa. Hash bản ghi thay đổi, hash phiên bản mô hình giữ nguyên."
-    elif offline and result.status == "VERIFIED":
-        description = "Hai hash của hồ sơ khớp với cam kết mô phỏng trong bộ nhớ."
-    elif result.reason == "Decision is outside the selected pilot":
-        description = "Decision ID không thuộc lượt pilot đang chọn. Hãy chọn đúng lượt pilot hoặc kiểm tra lại ID."
-    elif result.reason == "Decision commitment is missing on chain":
-        description = f"Decision ID này chưa có cam kết trên registry {network} đang dùng."
-    elif uploaded and result.status == "UNAVAILABLE":
-        description = f"Kiểm tra kết nối {network} và cấu hình registry rồi thử lại."
-    status_label = f"Mô phỏng · {result.status}" if offline else result.status
-    st.html(f'''<section class="audit-status {tone}" role="status">
-      <div><span class="status-icon" aria-hidden="true">{symbol}</span>
-      <strong>{title}</strong><code class="status-code">{status_label}</code></div>
-      <p>{description}</p></section>''')
-    candidate = "Tệp đã nạp" if uploaded else "Bản sao đã sửa" if modified else "Bản ghi gốc"
-    st.caption(f"{candidate} · Kiểm tra lúc {checked_at:%H:%M:%S UTC · %d/%m/%Y}")
-
-    if result.local_commitments and result.on_chain_commitments:
-        st.subheader("Đối chiếu hai cam kết")
-        chain_label = "Cam kết mô phỏng" if offline else f"Cam kết trên {network}"
-        for label, local, anchored in zip(PAIR_LABELS, result.local_commitments, result.on_chain_commitments):
-            with st.container(border=True):
-                st.markdown(f"**{label}** · {'Khớp' if local == anchored else 'Sai lệch'}")
-                off_chain, on_chain = st.columns(2)
-                with off_chain:
-                    code_value("Hash off-chain", local)
-                with on_chain:
-                    code_value(chain_label, anchored)
-
-    if result.tx_hash:
-        with st.expander(f"Biên nhận giao dịch trên {network}", expanded=True):
-            code_value("Mã giao dịch", result.tx_hash)
-            metrics = [(label, value) for label, value in (
-                ("Block", result.block_number), ("Gas sử dụng", result.gas_used),
-                ("Số xác nhận", result.confirmations),
-            ) if value is not None]
-            if metrics:
-                for column, (label, value) in zip(st.columns(len(metrics)), metrics):
-                    column.metric(label, value)
+def etherscan_tx_url(chain_id: int | None, tx_hash: str | None) -> str | None:
+    if chain_id == SEPOLIA_CHAIN_ID and tx_hash:
+        return f"https://sepolia.etherscan.io/tx/{tx_hash}"
+    return None
 
 
-def render_explanation(record):
+def etherscan_addr_url(chain_id: int | None, address: str | None) -> str | None:
+    if chain_id == SEPOLIA_CHAIN_ID and address:
+        return f"https://sepolia.etherscan.io/address/{address}"
+    return None
+
+
+@st.cache_resource
+def get_store(db_target: str) -> AuditStore:
+    return AuditStore(db_target)
+
+
+def _get_setting(key: str, default: str | None = None) -> str | None:
+    val = os.environ.get(key)
+    if val not in (None, ""):
+        return val
+    try:
+        secret_val = st.secrets.get(key)
+        if secret_val not in (None, ""):
+            return str(secret_val)
+    except Exception:
+        pass
+    return default
+
+
+def resolve_runtime_config() -> dict[str, Any]:
+    db_target = _get_setting("DATABASE_URL") or _get_setting(
+        "LOCAL_SQLITE_PATH", str(ROOT / "artifacts" / "audit_v2.sqlite3")
+    )
+    manifest_env = _get_setting("V2_DEPLOYMENT_MANIFEST", str(ROOT / "deployments" / "sepolia_v2.json"))
+    manifest_path = Path(manifest_env)
+    if not manifest_path.is_absolute():
+        manifest_path = ROOT / manifest_path
+
+    manifest = None
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            manifest = None
+
+    chain_id = int(manifest["chain_id"]) if manifest and "chain_id" in manifest else None
+    if chain_id == SEPOLIA_CHAIN_ID:
+        rpc_url = _get_setting("SEPOLIA_RPC_URL") or _get_setting("SEPOLIA_AUDIT_RPC_URL")
+        network_name = "Ethereum Sepolia"
+    elif chain_id == ANVIL_CHAIN_ID:
+        rpc_url = _get_setting("RPC_URL", DEFAULT_RPC)
+        network_name = "Anvil Local"
+    else:
+        rpc_url = _get_setting("RPC_URL")
+        network_name = "Chưa deploy (Offline)"
+
+    private_key = _get_setting("SEPOLIA_WRITER_KEY") or _get_setting("SEPOLIA_ADMIN_KEY")
+    if chain_id == ANVIL_CHAIN_ID:
+        private_key = None  # Anvil uses unlocked accounts
+
+    return {
+        "db_target": db_target,
+        "manifest_path": manifest_path,
+        "manifest": manifest,
+        "chain_id": chain_id,
+        "rpc_url": rpc_url,
+        "network_name": network_name,
+        "private_key": private_key,
+        "operator_pin": _get_setting("OPERATOR_PIN", "") or "",
+    }
+
+
+def get_chain_connection(runtime: dict[str, Any]):
+    manifest = runtime["manifest"]
+    rpc_url = runtime["rpc_url"]
+    if not manifest or not rpc_url:
+        return None, None
+    w3 = connect_rpc(rpc_url)
+    registry = load_v2_registry(w3, manifest)
+    return w3, registry
+
+
+def is_operator_unlocked(runtime: dict[str, Any]) -> bool:
+    expected = runtime["operator_pin"]
+    if not expected:
+        # On Sepolia without an OPERATOR_PIN configured, lock writes for safety.
+        return runtime["chain_id"] != SEPOLIA_CHAIN_ID
+    entered = st.session_state.get("operator_pin_value", "")
+    return bool(entered) and hmac.compare_digest(entered, expected)
+
+
+def build_audit_bundle(
+    *,
+    record: dict[str, Any],
+    canonical_bytes: bytes,
+    config_id: str,
+    config_hash: str,
+    anchor_mode: str,
+    batch_id: str | None = None,
+    merkle_proof_data: list[list[str]] | None = None,
+    tx_hash: str | None = None,
+) -> bytes:
+    bundle = {
+        "schema": "superbells-audit-bundle-v2",
+        "decision_id": record["decision_id"],
+        "record_hash": sha256(canonical_bytes).hexdigest(),
+        "config_id": config_id,
+        "config_hash": config_hash,
+        "anchor_mode": anchor_mode,
+        "batch_id": batch_id,
+        "merkle_proof": merkle_proof_data,
+        "tx_hash": tx_hash,
+        "record": record,
+    }
+    return json.dumps(bundle, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def parse_audit_bundle(raw_bytes: bytes) -> dict[str, Any]:
+    payload = json.loads(raw_bytes.decode("utf-8"))
+    if isinstance(payload, dict) and payload.get("schema") == "superbells-audit-bundle-v2":
+        record = payload["record"]
+        c_bytes = canonical_serialize(record)
+        return {
+            "record": record,
+            "canonical_bytes": c_bytes,
+            "record_hash": sha256(c_bytes).hexdigest(),
+            "decision_id": record["decision_id"],
+            "config_id": payload["config_id"],
+            "config_hash": payload.get("config_hash"),
+            "anchor_mode": payload.get("anchor_mode", "SINGLE"),
+            "batch_id": payload.get("batch_id"),
+            "merkle_proof": payload.get("merkle_proof"),
+            "tx_hash": payload.get("tx_hash"),
+        }
+    raise ValueError("Tệp JSON không đúng định dạng gói kiểm toán v2 (superbells-audit-bundle-v2).")
+
+
+def render_explanation(record: dict[str, Any]) -> None:
     explanation = record["shap_explanation"]
     rows = sorted(
         [(entry["feature"], Decimal(entry["value"])) for entry in explanation["feature_contributions"]],
-        key=lambda row: abs(row[1]), reverse=True,
+        key=lambda row: abs(row[1]),
+        reverse=True,
     )
-    maximum = max(abs(value) for _, value in rows) or 1
+    maximum = max(abs(value) for _, value in rows) or Decimal(1)
     bars = []
     for feature, value in rows[:10]:
         direction = "raised" if value > 0 else "lowered"
         width = 50 * abs(value) / maximum
-        bars.append(f'''<div class="shap-row">
-            <code>{escape(feature)}</code><span class="shap-track" aria-hidden="true">
-              <span class="shap-bar {direction}" style="width:{width:.3f}%"></span></span>
-            <strong>{value:+.4g}</strong></div>''')
-    if explanation["output_space"] == "probability":
-        units = "xác suất"
-    elif explanation["method"] in {"linear_interventional_shap_formula", "synthetic_demo", "xgboost_native_treeshap_tree_path_dependent"}:
-        units = "log-odds của lớp Bad"
-    else:
-        units = "đầu ra thô"
+        bars.append(
+            f'<div class="shap-row"><code>{escape(feature)}</code>'
+            f'<span class="shap-track" aria-hidden="true">'
+            f'<span class="shap-bar {direction}" style="width:{width:.3f}%"></span></span>'
+            f"<strong>{value:+.4g}</strong></div>"
+        )
     base, output = (Decimal(explanation[key]) for key in ("base_value", "model_output"))
     count = len(rows)
     visible = f"{min(count, 10)}/{count} đặc trưng"
-    st.html(f'''<section class="explanation" aria-labelledby="shap-heading">
-      <h2 id="shap-heading">Đóng góp SHAP</h2>
-      <p>{visible} theo độ lớn tuyệt đối · đơn vị {units}</p>
-      <div class="shap-legend"><span>− Giảm đầu ra</span><span>+ Tăng đầu ra</span></div>
-      <div class="shap-list">{''.join(bars)}</div>
-      <div class="shap-total"><span>Giá trị nền <strong>{base:+.4g}</strong></span>
-        <span>Đầu ra mô hình <strong>{output:+.4g}</strong></span></div>
-      </section>''')
+    st.html(
+        f'<section class="explanation" aria-labelledby="shap-heading">'
+        f'<h2 id="shap-heading">Đóng góp TreeSHAP</h2>'
+        f"<p>{visible} theo độ lớn tuyệt đối · đơn vị log-odds của lớp Bad</p>"
+        f'<div class="shap-legend"><span>− Giảm rủi ro</span><span>+ Tăng rủi ro</span></div>'
+        f'<div class="shap-list">{"".join(bars)}</div>'
+        f'<div class="shap-total"><span>Giá trị nền <strong>{base:+.4g}</strong></span>'
+        f"<span>Đầu ra mô hình <strong>{output:+.4g}</strong></span></div>"
+        f"</section>"
+    )
     with st.expander(f"Chi tiết SHAP · {count} đặc trưng"):
-        st.caption(f"Phương pháp lưu trong hồ sơ: {explanation['method']}.")
-        st.caption("SHAP mô tả đóng góp vào đầu ra của mô hình. Diễn giải nguyên nhân cần bằng chứng riêng.")
-        residual = output - base - sum(value for _, value in rows)
-        st.caption(f"Sai số cộng trên các giá trị đã làm tròn: {residual:+.2E}.")
-        render_table("Bảng đóng góp SHAP", ("Đặc trưng", "Đóng góp"),
-                     [(name, f"{value:+.8f}") for name, value in rows])
+        st.caption(f"Phương pháp: {explanation['method']}.")
+        render_table(
+            "Bảng đóng góp SHAP",
+            ("Đặc trưng", "Đóng góp (log-odds)"),
+            [(name, f"{value:+.8f}") for name, value in rows],
+        )
 
 
-def render_profile(fixture, mode, database, manifest, rpc_url, *, can_register):
-    record = fixture.record
-    dataset = escape(DATASETS.get(record["dataset_id"], record["dataset_id"]))
-    if mode == "offline":
-        dataset += " (mô phỏng)"
-    probability = f'{Decimal(record["risk_probability"]):.2%}'.replace(".", ",")
-    risk, explanation = st.columns([1, 1.65], gap="large")
-    with risk:
-        st.html(f'''<section class="risk-panel" aria-labelledby="risk-heading">
-          <p class="record-source">{dataset} · schema v{escape(record["schema_version"])}</p>
-          <h2 id="risk-heading">Xác suất lớp Bad</h2><div class="risk-number">{probability}</div>
-          <p class="risk-context">Khả năng hồ sơ thuộc nhóm rủi ro theo mô hình.</p>
-          <div class="risk-model"><span>Phiên bản mô hình</span>
-            <code>{escape(record["model_version"])}</code></div></section>''')
-    with explanation:
-        render_explanation(record)
+def render_verification_result(result: VerificationV2, *, chain_id: int | None, checked_at: datetime) -> None:
+    title, default_desc, tone, symbol = STATUS_META[result.status]
+    description = result.reason or default_desc
+    st.html(
+        f'<section class="audit-status {tone}" role="status">'
+        f'<div><span class="status-icon" aria-hidden="true">{symbol}</span>'
+        f'<strong>{escape(title)}</strong><code class="status-code">{escape(result.mode)} · {escape(result.status)}</code></div>'
+        f"<p>{escape(description)}</p></section>"
+    )
+    st.caption(f"Kiểm tra lúc {checked_at:%H:%M:%S UTC · %d/%m/%Y}")
 
-    with st.expander("Bản ghi và hai hash off-chain"):
-        code_value("Decision ID", fixture.decision_id)
-        st.caption(f"Tạo lúc {record['timestamp_utc']} · P(Bad) lưu trong hồ sơ: {record['risk_probability']}")
-        code_value(PAIR_LABELS[0], fixture.record_hash)
-        code_value(PAIR_LABELS[1], fixture.model_hash)
-        code_value("SHA-256 của hiện vật mô hình", record["model_artifact_sha256"])
-        with st.expander("Xem JSON canonical"):
-            st.code(fixture.canonical_bytes.decode("utf-8"), language="json", wrap_lines=True)
-        st.download_button("Tải JSON canonical", fixture.canonical_bytes,
-                           file_name=f"decision-{fixture.decision_id}.json",
-                           mime="application/json", on_click="ignore")
+    if result.local_commitments or result.on_chain_commitments:
+        st.subheader("Đối chiếu cam kết")
+        local = result.local_commitments or {}
+        on_chain = result.on_chain_commitments or {}
+        keys = list(dict.fromkeys([*local.keys(), *on_chain.keys()]))
+        for key in keys:
+            l_val = local.get(key, "—")
+            c_val = on_chain.get(key, "—")
+            match_label = "Khớp" if (l_val == c_val and l_val != "—") else ("Thông tin chuỗi" if l_val == "—" else "Sai lệch")
+            with st.container(border=True):
+                st.markdown(f"**{key}** · {match_label}")
+                col1, col2 = st.columns(2)
+                with col1:
+                    code_value("Off-chain / Cục bộ", l_val)
+                with col2:
+                    code_value("On-chain (PreCommittedDecisionRegistry)", c_val)
 
-    if can_register:
-        with st.container(border=True):
-            st.subheader("Đăng ký hồ sơ trên Anvil")
-            st.caption("Hành động này gửi Decision ID và hai hash lên Anvil cục bộ.")
-            saved = None
-            if database.is_file():
-                try:
-                    with closing(read_only(database)) as db:
-                        saved = get(db, fixture.decision_id)
-                except APP_ERRORS:
-                    st.warning("Không đọc được thông tin giao dịch trong SQLite.")
-                    return
-            if saved and saved["tx_hash"]:
-                code_value("Mã giao dịch đã lưu", saved["tx_hash"])
-                st.info("Mở tab Xác minh để kiểm tra biên nhận và hai cam kết.")
-            elif saved and saved["status"] == "SUBMITTING":
-                st.warning("Đang gửi hoặc cần đối soát giao dịch trên Anvil trước khi thử lại.")
-            elif st.button("Đăng ký trên Anvil", type="primary", key="register-handoff"):
-                try:
-                    with st.spinner("Đang gửi giao dịch tới Anvil…"):
-                        register_fixture(fixture, database, manifest, rpc_url)
-                except APP_ERRORS:
-                    st.error("Chưa hoàn tất đăng ký. Kiểm tra Anvil và manifest triển khai rồi thử lại.")
-                else:
-                    st.session_state.pop("last_audit", None)
-                    st.rerun()
+    if result.tx_hash:
+        with st.expander("Biên nhận giao dịch trên chuỗi", expanded=True):
+            code_value("Tx Hash", result.tx_hash)
+            url = etherscan_tx_url(chain_id, result.tx_hash)
+            if url:
+                st.markdown(f"[Xem giao dịch trên Sepolia Etherscan]({url})")
+            metrics = [
+                (lbl, val)
+                for lbl, val in (
+                    ("Block", result.block_number),
+                    ("Gas sử dụng", result.gas_used),
+                    ("Xác nhận", result.confirmations),
+                )
+                if val is not None
+            ]
+            if metrics:
+                for col, (lbl, val) in zip(st.columns(len(metrics)), metrics):
+                    col.metric(lbl, val)
 
 
-def render_verification(fixture, selection, pilot, database, manifest, rpc_url):
-    offline = selection == "offline"
-    sepolia = selection == "uploaded-sepolia"
-    uploaded = selection in {"uploaded", "uploaded-sepolia"}
-    network = "Sepolia" if sepolia else "Anvil"
-    st.subheader("Xác minh cam kết")
-    if pilot:
-        st.caption(f"Registry của lượt pilot · Chain ID {pilot.summary['chain_id']}")
-        code_value("Địa chỉ registry đã lưu", pilot.summary["contract_address"])
-    st.caption("Xác minh kiểm tra tính toàn vẹn bản ghi. Độ đúng của dữ liệu và mô hình cần được đánh giá riêng.")
-    with st.container(border=True):
-        if uploaded:
-            entered = fixture.decision_id
-            code_value("Decision ID trong tệp", entered)
-            verify_original = st.button("Xác minh bản ghi", type="primary", key="verify-original")
-            verify_modified = False
+def render_precommit_tab(store: AuditStore, runtime: dict[str, Any], unlocked: bool) -> None:
+    cfg = get_v2_config_spec()
+    st.subheader("Cấu hình mô hình & XAI đã cam kết trước")
+    st.caption(
+        "Giao thức khóa trước bộ (config.yaml, XGB.joblib, xai_background.csv, TreeSHAP, seed=2338, k=4) "
+        "lên chuỗi trước khi chấm hồ sơ để ngăn chọn giải thích hậu nghiệm."
+    )
+
+    on_chain_hash = None
+    on_chain_exists = False
+    rpc_error = None
+    try:
+        w3, registry = get_chain_connection(runtime)
+        if registry is not None:
+            raw_hash, exists = registry.functions.get_config(bytes32_from_hex(cfg.config_id)).call()
+            on_chain_exists = bool(exists)
+            if on_chain_exists:
+                on_chain_hash = bytes(raw_hash).hex()
+    except APP_ERRORS as exc:
+        rpc_error = str(exc)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        code_value("Config ID (bytes32)", cfg.config_id)
+        code_value("Config Hash (h_cfg)", cfg.config_hash)
+        code_value("Model SHA-256 (XGB.joblib)", cfg.model_sha256)
+    with col2:
+        code_value("Background SHA-256 (100 rows)", cfg.background_sha256)
+        code_value("Explainer / Seed / Top-k", f"{cfg.explainer_id} · seed={cfg.shap_seed} · k={cfg.top_k}")
+        if rpc_error:
+            st.warning(f"Chưa đọc được trạng thái chuỗi: {rpc_error}")
+        elif runtime["manifest"] is None:
+            st.info("Chưa có manifest deploy. Chạy `scripts/deploy_v2_sepolia.py` để kích hoạt on-chain.")
+        elif on_chain_exists:
+            st.success(f"Đã neo trên {runtime['network_name']} (`config_hash` khớp: {on_chain_hash == cfg.config_hash}).")
         else:
-            entered = st.text_input("Decision ID", value=fixture.decision_id,
-                                    key=f"decision-id:{selection}:{fixture.decision_id}",
-                                    help="Mã định danh 64 ký tự hex của bản ghi.").strip().lower()
-            original, alternate = st.columns(2)
-            verify_original = original.button("Xác minh bản ghi", type="primary", key="verify-original")
-            verify_modified = pilot is None and alternate.button("Thử trên bản sao đã sửa", key="verify-copy")
-    registry_context = tuple(pilot.summary.get(field) for field in (
-        "chain_id", "contract_address", "runtime_bytecode_sha256",
-    )) if pilot else (manifest, rpc_url)
-    context = (selection, entered, fixture.record_hash, fixture.model_hash, registry_context)
-    last = st.session_state.get("last_audit")
-    if last and last[0] != context:
-        st.session_state.pop("last_audit")
-        last = None
-    if verify_original or verify_modified:
-        try:
-            decision_bytes(entered)
-        except ValueError:
-            st.warning("Nhập đúng 64 ký tự hex (0–9, a–f) trong trường Decision ID.")
-            return
-        with st.spinner("Đang đối chiếu hai cam kết…"):
+            st.warning("Cấu hình này chưa được đăng ký trên contract v2.")
+
+    if runtime["manifest"] and not on_chain_exists:
+        if not unlocked:
+            st.info("Nhập Mã PIN vận hành ở thanh bên để đăng ký cấu hình lên chuỗi.")
+        elif st.button("Đăng ký cấu hình lên chuỗi (register_config)", type="primary", key="register-config-btn"):
             try:
-                if offline:
-                    result = demo_verification(fixture, entered, verify_modified)
-                elif uploaded:
-                    result = audit_uploaded_record(fixture, manifest, rpc_url, sepolia=sepolia)
-                elif pilot:
-                    result = pilot.verify(entered)
-                else:
-                    result = audit(fixture, database, manifest, rpc_url, entered, simulate_change=verify_modified)
-            except APP_ERRORS:
-                result = Verification("UNAVAILABLE", "The chain or working copy is unavailable")
-        last = (context, result, verify_modified, datetime.now(timezone.utc))
-        st.session_state["last_audit"] = last
-    if last:
-        _, result, modified, checked_at = last
-        render_result(result, offline=offline, modified=modified, checked_at=checked_at,
-                      uploaded=uploaded, network=network)
+                with st.spinner("Đang gửi giao dịch register_config..."):
+                    w3, registry = get_chain_connection(runtime)
+                    tx_hash, receipt = register_config_on_chain(
+                        registry,
+                        w3,
+                        bytes32_from_hex(cfg.config_id),
+                        bytes32_from_hex(cfg.config_hash),
+                        private_key=runtime["private_key"],
+                    )
+                    store.save_config(
+                        config_id=cfg.config_id,
+                        config_hash=cfg.config_hash,
+                        config_sha256=cfg.config_sha256,
+                        model_sha256=cfg.model_sha256,
+                        background_sha256=cfg.background_sha256,
+                        explainer_id=cfg.explainer_id,
+                        shap_seed=cfg.shap_seed,
+                        top_k=cfg.top_k,
+                        model_version=cfg.model_version,
+                        tx_hash=tx_hash,
+                        chain_id=runtime["chain_id"],
+                        block_number=int(receipt.blockNumber),
+                        status="CONFIRMED",
+                    )
+                st.success(f"Đã đăng ký config thành công! Tx: {tx_hash}")
+                st.rerun()
+            except APP_ERRORS as exc:
+                st.error(f"Lỗi khi đăng ký config: {exc}")
+
+    configs = store.list_configs()
+    if configs:
+        st.subheader("Lịch sử cấu hình trong DB")
+        render_table(
+            "Danh sách cấu hình",
+            ("Config ID", "Model Version", "Trạng thái", "Block", "Tx Hash"),
+            [
+                (
+                    c["config_id"][:14] + "…",
+                    c["model_version"],
+                    c["status"],
+                    str(c["block_number"] or "—"),
+                    (c["tx_hash"][:14] + "…") if c["tx_hash"] else "—",
+                )
+                for c in configs
+            ],
+        )
+
+
+def render_feature_editor(initial_values: dict[str, float]) -> dict[str, float]:
+    specs = load_feature_specs()
+    grouped: dict[str, list[Any]] = {}
+    for spec in specs:
+        grouped.setdefault(spec.group, []).append(spec)
+
+    edited = dict(initial_values)
+    for group_key, items in grouped.items():
+        with st.expander(GROUP_LABELS.get(group_key, group_key), expanded=(group_key == "external_score")):
+            cols = st.columns(2)
+            for idx, spec in enumerate(items):
+                tag = "bất biến" if not spec.actionable else "có thể cải thiện"
+                with cols[idx % 2]:
+                    if spec.value_type == "binary_0_1":
+                        checked = bool(round(edited.get(spec.name, 0.0)))
+                        val = st.checkbox(
+                            f"{spec.name} ({tag})",
+                            value=checked,
+                            key=f"feat_{spec.name}",
+                            help=spec.description,
+                        )
+                        edited[spec.name] = 1.0 if val else 0.0
+                    else:
+                        val = st.number_input(
+                            f"{spec.name} ({tag})",
+                            min_value=0,
+                            max_value=100,
+                            value=int(round(edited.get(spec.name, 16.0))),
+                            step=1,
+                            key=f"feat_{spec.name}",
+                            help=spec.description,
+                        )
+                        edited[spec.name] = float(val)
+    return edited
+
+
+def render_scoring_tab(store: AuditStore, runtime: dict[str, Any], unlocked: bool) -> None:
+    st.subheader("Chấm điểm XGBoost & Giải thích TreeSHAP")
+    mode = st.radio(
+        "Cách nhập hồ sơ (43 đặc trưng FICO HELOC)",
+        options=(
+            "Chọn mẫu test HELOC (chỉnh sửa tùy ý)",
+            "Nhập form thủ công (43 đặc trưng)",
+            "Tải tệp CSV / JSON (1 hồ sơ)",
+        ),
+        horizontal=True,
+        key="input-mode",
+    )
+
+    if "editor_features" not in st.session_state:
+        st.session_state["editor_features"] = default_feature_values()
+
+    feature_values: dict[str, float] | None = None
+    if mode == "Chọn mẫu test HELOC (chỉnh sửa tùy ý)":
+        pos = st.number_input("Vị trí mẫu trong tập test HELOC (0–1167)", min_value=0, max_value=1167, value=0, step=1)
+        if st.button("Nạp mẫu test vào form", key="load-test-sample"):
+            st.session_state["editor_features"] = get_test_profile_features(int(pos))
+            st.session_state.pop("last_scored", None)
+        feature_values = render_feature_editor(st.session_state["editor_features"])
+        st.session_state["editor_features"] = feature_values
+    elif mode == "Nhập form thủ công (43 đặc trưng)":
+        if st.button("Đặt lại giá trị mặc định", key="reset-manual-form"):
+            st.session_state["editor_features"] = default_feature_values()
+            st.session_state.pop("last_scored", None)
+        feature_values = render_feature_editor(st.session_state["editor_features"])
+        st.session_state["editor_features"] = feature_values
     else:
-        st.info("Chưa kiểm tra. Bấm Xác minh bản ghi để đối chiếu hai cam kết.")
+        template_json = json.dumps(default_feature_values(), indent=2).encode("utf-8")
+        st.download_button(
+            "Tải tệp JSON mẫu (43 đặc trưng)",
+            template_json,
+            file_name="heloc_profile_template.json",
+            mime="application/json",
+            on_click="ignore",
+        )
+        uploaded = st.file_uploader("Tải tệp CSV hoặc JSON (1 hồ sơ)", type=["csv", "json"], key="profile-upload")
+        if uploaded is not None:
+            try:
+                feature_values = parse_uploaded_profile(uploaded.getvalue(), uploaded.name)
+                st.success(f"Đã đọc đủ 43 đặc trưng từ {uploaded.name}.")
+            except APP_ERRORS as exc:
+                st.error(f"Lỗi đọc tệp hồ sơ: {exc}")
 
-
-def render_historical_auc(dataset):
-    st.caption("Bảng lịch sử đối chiếu giá trị đã lưu trong artifact với Table 11 của Cheon et al. (ICLR 2025).")
-    try:
-        with AUC_PATH.open(encoding="utf-8-sig", newline="") as source:
-            reader = csv.DictReader(source)
-            required = {"dataset", "model", "paper_test_auc", "run_test_auc", "delta_test_auc", "status"}
-            if not required.issubset(reader.fieldnames or ()):
-                raise ValueError("Missing ROC-AUC fields")
-            results = [result for result in reader if result["dataset"] == dataset]
-    except (OSError, ValueError, csv.Error):
-        st.info("Chưa đọc được bảng đối chiếu tại docs/references/CHEON_2025_REPLICATION_COMPARISON.csv.")
-        return
-    if not results:
-        st.info("Chưa có kết quả cho bộ dữ liệu này.")
-        return
-    rows = []
-    for result in results:
-        model, paper = result["model"] or "—", result["paper_test_auc"] or "—"
-        if result["status"] == "completed":
-            rows.append((model, paper, result["run_test_auc"] or "—", result["delta_test_auc"] or "—"))
-        else:
-            rows.append((model, paper, "Chưa có kết quả", "—"))
-    render_table("Đối chiếu test ROC-AUC", ("Mô hình", "Cheon et al.", "AUC lưu", "Chênh lệch"), rows)
-    if dataset == "givemecredit":
-        st.caption("Mã tác giả áp dụng oversampling cả trên tập đánh giá của Give Me Some Credit.")
-
-
-def local_number(value, decimals=0):
-    return f"{value:,.{decimals}f}".translate(str.maketrans(",.", ".,"))
-
-
-def render_heloc_auc(auc):
-    rows = [
-        (row["model"], local_number(row["paper"], 3), local_number(row["pilot"], 4), local_number(row["mean"], 4))
-        for row in auc["models"]
-    ]
-    st.caption(
-        f"ROC-AUC từ P(Bad) trên {local_number(auc['test_rows'])} hồ sơ test · "
-        f"{auc['fold']}, fold {auc['test_fold']} · Pilot dùng seed {auc['pilot_seed']}."
-    )
-    render_table("ROC-AUC trên tập test HELOC",
-                 ("Mô hình", "Table 11", "Pilot · 1 seed", f"Trung bình · {len(auc['training_seeds'])} seed"), rows)
-
-
-def render_e3(e3, measured_on):
-    total = e3["anchors"]
-    baseline_labels = {
-        "B0": "B0 · SQLite", "B1": "B1 · SQLite + hash local", "B2": "B2 · Cam kết trên Anvil",
-    }
-    rows = [
-        (baseline_labels[row["name"]], f"{row['detected']}/{total}", f"{row['false_alerts']}/{total}")
-        for row in e3["baselines"]
-    ]
-    median_gas = local_number(e3["b2_registration_gas_median"])
-    receipt_median = local_number(e3["b2_receipt_ms_median"], 1)
-    receipt_p95 = local_number(e3["b2_receipt_ms_p95"], 1)
-    st.caption(
-        f"Đã đo {measured_on} trên {e3['network']} · {e3['groups']} nhóm × {e3['profiles_per_group']} lượt "
-        f"({e3['distinct_profiles']} hồ sơ khác nhau). Kịch bản sửa đồng thời bản ghi và hash local."
-    )
-    render_table("Kết quả E3", ("Baseline", "Phát hiện sửa đổi", "Cảnh báo sai"), rows)
-    render_table("Chi phí đăng ký B2 trên Anvil", ("Chỉ số B2", "Trung vị", "P95"), [
-        ("Gas mỗi lượt đăng ký", median_gas, local_number(e3["b2_registration_gas_p95"])),
-        ("Thời gian gửi đến biên nhận", f"{receipt_median} ms", f"{receipt_p95} ms"),
-    ])
-
-
-def render_research(pilot):
-    st.subheader("Kết quả tái lập ROC-AUC")
-    labels = {"heloc": "FICO HELOC", "german": "German Credit", "givemecredit": "Give Me Some Credit"}
-    dataset = st.selectbox("Bộ dữ liệu tái lập", labels, format_func=labels.__getitem__)
-    try:
-        evidence = json.loads(RESEARCH_PATH.read_bytes())
-    except APP_ERRORS:
-        evidence = {}
-    if dataset == "heloc":
+    if feature_values is not None and st.button("Chấm điểm XGBoost & tính TreeSHAP", type="primary", key="score-profile-btn"):
         try:
-            render_heloc_auc(evidence["auc"])
-        except APP_ERRORS:
-            st.info("Chưa đọc được số liệu ROC-AUC HELOC đã kiểm chứng.")
-    else:
-        render_historical_auc(dataset)
+            with st.spinner("Đang chạy XGBoost và TreeSHAP..."):
+                scored = score_profile(feature_values)
+            st.session_state["last_scored"] = scored
+        except APP_ERRORS as exc:
+            st.error(f"Không thể chấm điểm hồ sơ: {exc}")
 
-    st.divider()
-    st.subheader("Thử nghiệm toàn vẹn B0/B1/B2")
-    try:
-        render_e3(evidence["e3"], evidence["measured_on"])
-    except APP_ERRORS:
-        st.info("Chưa đọc được số liệu E3 đã lưu.")
-    if pilot and pilot.summary.get("verification"):
-        with st.expander("Kết quả đã lưu của lượt pilot"):
-            st.caption("Đọc từ summary.json của lượt đã chọn. Dùng tab Xác minh để kiểm tra lại trên Anvil.")
-            st.write("Bản ghi gốc", pilot.summary["verification"])
-            if changed := pilot.summary.get("altered_copy_verification"):
-                st.write("Bản sao đã sửa", changed)
+    scored = st.session_state.get("last_scored")
+    if scored is None:
+        st.info("Chọn hoặc nhập 43 đặc trưng rồi bấm Chấm điểm XGBoost & tính TreeSHAP.")
+        return
 
+    cfg = scored.config_spec
+    prob_str = f"{Decimal(scored.record['risk_probability']):.2%}".replace(".", ",")
+    verdict = "Từ chối (Bad)" if scored.predicted_bad else "Chấp nhận (Good)"
+    risk_col, shap_col = st.columns([1, 1.65], gap="large")
+    with risk_col:
+        st.html(
+            f'<section class="risk-panel" aria-labelledby="risk-heading">'
+            f'<p class="record-source">FICO HELOC · {escape(verdict)}</p>'
+            f'<h2 id="risk-heading">Xác suất lớp Bad</h2>'
+            f'<div class="risk-number">{prob_str}</div>'
+            f'<p class="risk-context">Ngưỡng phân loại: {cfg.threshold:.4f}</p>'
+            f'<div class="risk-model"><span>Mô hình</span><code>{escape(cfg.model_version)}</code></div>'
+            f"</section>"
+        )
+        if scored.top_reasons:
+            st.markdown("**Top-4 lý do tăng rủi ro (TreeSHAP):**")
+            for idx, (feat, val) in enumerate(scored.top_reasons, start=1):
+                st.caption(f"{idx}. `{feat}` (`{val:+.4f}`)")
+    with shap_col:
+        render_explanation(scored.record)
 
-def read_uploaded_source(network):
-    uploaded = st.file_uploader(
-        "Tệp JSON chuẩn hóa", type=["json"],
-        help="Dùng tệp từ nút Tải JSON canonical ở tab Hồ sơ. Kích thước tối đa 1 MB.",
-        key="audit-json" if network == "Anvil" else "audit-json-sepolia",
+    with st.expander("Bằng chứng off-chain (Decision ID & Hash)"):
+        code_value("Decision ID", scored.record["decision_id"])
+        code_value("Record Hash (SHA-256 canonical)", scored.record_hash)
+        code_value("Config ID (pre-committed)", cfg.config_id)
+
+    saved_decision = store.get_decision(scored.record["decision_id"])
+    bundle_bytes = build_audit_bundle(
+        record=scored.record,
+        canonical_bytes=scored.canonical_bytes,
+        config_id=cfg.config_id,
+        config_hash=cfg.config_hash,
+        anchor_mode=saved_decision["anchor_mode"] if saved_decision else "OFFCHAIN_ONLY",
+        batch_id=saved_decision["batch_id"] if saved_decision else None,
+        merkle_proof_data=saved_decision["merkle_proof"] if saved_decision else None,
+        tx_hash=saved_decision["tx_hash"] if saved_decision else None,
     )
-    if uploaded is None:
-        return None
-    if uploaded.size > MAX_AUDIT_UPLOAD_BYTES:
-        st.error("Tệp vượt quá 1 MB. Hãy chọn một bản ghi JSON chuẩn hóa.")
-        return None
-    try:
-        fixture = load_audit_json(uploaded.getvalue())
-    except ValueError:
-        st.error("Tệp chưa đúng định dạng bản ghi JSON chuẩn hóa. Hãy chọn lại tệp đã tải từ tab Hồ sơ.")
-        return None
-    st.caption(f"Đã đọc tệp. Mở tab Xác minh để kiểm tra cam kết trên {network}.")
-    return fixture
+    st.download_button(
+        "Tải Gói kiểm toán JSON",
+        bundle_bytes,
+        file_name=f"audit-v2-{scored.record['decision_id'][:12]}.json",
+        mime="application/json",
+        on_click="ignore",
+    )
+
+    with st.container(border=True):
+        st.subheader("Neo cam kết lên chuỗi")
+        if not unlocked:
+            st.info("Nhập Mã PIN vận hành ở thanh bên để gửi giao dịch hoặc đưa hồ sơ vào hàng đợi Merkle.")
+            return
+
+        c1, c2 = st.columns(2)
+        if c1.button("Ghi lẻ lên Sepolia (register_record)", type="primary", key="anchor-single-btn"):
+            if runtime["manifest"] is None:
+                st.error("Chưa có manifest deploy.")
+            else:
+                try:
+                    with st.spinner("Đang ghi lẻ lên chuỗi..."):
+                        w3, registry = get_chain_connection(runtime)
+                        store.save_config(
+                            config_id=cfg.config_id,
+                            config_hash=cfg.config_hash,
+                            config_sha256=cfg.config_sha256,
+                            model_sha256=cfg.model_sha256,
+                            background_sha256=cfg.background_sha256,
+                            explainer_id=cfg.explainer_id,
+                            shap_seed=cfg.shap_seed,
+                            top_k=cfg.top_k,
+                            model_version=cfg.model_version,
+                            chain_id=runtime["chain_id"],
+                            status="CONFIRMED",
+                        )
+                        if store.get_decision(scored.record["decision_id"]) is None:
+                            store.save_decision(
+                                scored.record,
+                                scored.canonical_bytes,
+                                config_id=cfg.config_id,
+                                anchor_mode="SINGLE",
+                            )
+                        tx_hash, receipt = register_record_on_chain(
+                            registry,
+                            w3,
+                            bytes32_from_hex(scored.record["decision_id"]),
+                            bytes32_from_hex(scored.record_hash),
+                            bytes32_from_hex(cfg.config_id),
+                            private_key=runtime["private_key"],
+                        )
+                        store.mark_decision_anchored(
+                            scored.record["decision_id"],
+                            tx_hash=tx_hash,
+                            chain_id=runtime["chain_id"],
+                            block_number=int(receipt.blockNumber),
+                            status="CONFIRMED",
+                        )
+                    st.success(f"Đã neo thành công! Block {receipt.blockNumber} · Gas {receipt.gasUsed:,}")
+                    url = etherscan_tx_url(runtime["chain_id"], tx_hash)
+                    if url:
+                        st.markdown(f"[Xem giao dịch trên Sepolia Etherscan]({url})")
+                except APP_ERRORS as exc:
+                    st.error(f"Lỗi khi ghi lẻ lên chuỗi: {exc}")
+
+        if c2.button("Thêm vào hàng đợi gom lô Merkle", key="queue-batch-btn"):
+            try:
+                store.save_config(
+                    config_id=cfg.config_id,
+                    config_hash=cfg.config_hash,
+                    config_sha256=cfg.config_sha256,
+                    model_sha256=cfg.model_sha256,
+                    background_sha256=cfg.background_sha256,
+                    explainer_id=cfg.explainer_id,
+                    shap_seed=cfg.shap_seed,
+                    top_k=cfg.top_k,
+                    model_version=cfg.model_version,
+                    chain_id=runtime["chain_id"],
+                    status="CONFIRMED",
+                )
+                if store.get_decision(scored.record["decision_id"]) is None:
+                    store.save_decision(
+                        scored.record,
+                        scored.canonical_bytes,
+                        config_id=cfg.config_id,
+                        anchor_mode="BATCH_PENDING",
+                    )
+                st.success("Đã lưu vào hàng đợi Merkle trong DB (0 gas). Chuyển sang tab Gom lô Merkle để neo.")
+            except APP_ERRORS as exc:
+                st.error(f"Lỗi lưu hàng đợi Merkle: {exc}")
 
 
-def main():
+def render_batch_tab(store: AuditStore, runtime: dict[str, Any], unlocked: bool) -> None:
+    st.subheader("Gom lô Merkle & Neo Root lên chuỗi")
+    cfg = get_v2_config_spec()
+    pending = store.list_decisions(anchor_mode="BATCH_PENDING", limit=200)
+
+    if not pending:
+        st.info("Chưa có hồ sơ nào trong hàng đợi Merkle. Hãy chấm điểm ở tab Chấm điểm & bấm 'Thêm vào hàng đợi gom lô Merkle'.")
+    else:
+        st.caption(f"Đang có {len(pending)} hồ sơ chờ gom lô.")
+        options = [d["decision_id"] for d in pending]
+        select_all = st.checkbox("Chọn tất cả hồ sơ chờ", value=True, key="select-all-pending")
+        selected_ids = (
+            options
+            if select_all
+            else st.multiselect("Chọn các Decision ID cần gom lô", options=options, key="batch-select-ids")
+        )
+        render_table(
+            "Hàng đợi gom lô Merkle",
+            ("Decision ID", "P(Bad)", "Record Hash", "Thời gian tạo"),
+            [
+                (
+                    d["decision_id"][:14] + "…",
+                    d["record"]["risk_probability"],
+                    d["record_hash"][:14] + "…",
+                    d["created_at"][:19],
+                )
+                for d in pending
+            ],
+        )
+
+        if not unlocked:
+            st.info("Nhập Mã PIN vận hành ở thanh bên để neo Merkle Root lên chuỗi.")
+        elif selected_ids and st.button(
+            f"Neo Merkle Root lên chuỗi ({len(selected_ids)} hồ sơ)",
+            type="primary",
+            key="anchor-batch-btn",
+        ):
+            try:
+                with st.spinner("Đang dựng cây Merkle và gửi giao dịch register_batch..."):
+                    chosen = [d for d in pending if d["decision_id"] in selected_ids]
+                    cfg_hash_bytes = bytes32_from_hex(cfg.config_hash)
+                    leaves = [
+                        merkle_leaf(
+                            bytes32_from_hex(item["decision_id"]),
+                            bytes32_from_hex(item["record_hash"]),
+                            cfg_hash_bytes,
+                        )
+                        for item in chosen
+                    ]
+                    root_bytes, levels = build_merkle_tree(leaves)
+                    proofs_map: dict[str, list[list[str]]] = {}
+                    for idx, item in enumerate(chosen):
+                        proof = merkle_proof(levels, idx)
+                        proofs_map[item["decision_id"]] = [[sib.hex(), side] for sib, side in proof]
+
+                    batch_id = secrets.token_hex(32)
+                    w3, registry = get_chain_connection(runtime)
+                    if registry is None:
+                        raise RuntimeError("Chưa có manifest hoặc kết nối RPC.")
+
+                    tx_hash, receipt = register_batch_on_chain(
+                        registry,
+                        w3,
+                        bytes32_from_hex(batch_id),
+                        root_bytes,
+                        len(chosen),
+                        bytes32_from_hex(cfg.config_id),
+                        private_key=runtime["private_key"],
+                    )
+                    store.save_batch_and_proofs(
+                        batch_id=batch_id,
+                        config_id=cfg.config_id,
+                        merkle_root=root_bytes.hex(),
+                        decision_proofs=proofs_map,
+                        tx_hash=tx_hash,
+                        chain_id=runtime["chain_id"],
+                        block_number=int(receipt.blockNumber),
+                    )
+                gas_per_doc = int(receipt.gasUsed) / len(chosen)
+                st.success(
+                    f"Đã neo lô {len(chosen)} hồ sơ! Merkle Root: {root_bytes.hex()[:16]}… · "
+                    f"Gas: {receipt.gasUsed:,} ({gas_per_doc:,.1f} gas/hồ sơ)"
+                )
+                url = etherscan_tx_url(runtime["chain_id"], tx_hash)
+                if url:
+                    st.markdown(f"[Xem giao dịch trên Sepolia Etherscan]({url})")
+                st.rerun()
+            except APP_ERRORS as exc:
+                st.error(f"Lỗi khi neo Merkle Batch: {exc}")
+
+    batches = store.list_batches(limit=20)
+    if batches:
+        st.divider()
+        st.subheader("Các lô Merkle đã neo")
+        render_table(
+            "Lịch sử lô Merkle",
+            ("Batch ID", "Số hồ sơ", "Merkle Root", "Block", "Tx Hash"),
+            [
+                (
+                    b["batch_id"][:14] + "…",
+                    str(b["batch_size"]),
+                    b["merkle_root"][:14] + "…",
+                    str(b["block_number"] or "—"),
+                    (b["tx_hash"][:14] + "…") if b["tx_hash"] else "—",
+                )
+                for b in batches
+            ],
+        )
+
+    batched_docs = store.list_decisions(anchor_mode="BATCHED", limit=50)
+    if batched_docs:
+        chosen_doc_id = st.selectbox(
+            "Tải Gói kiểm toán Merkle JSON cho hồ sơ đã neo",
+            options=[d["decision_id"] for d in batched_docs],
+            key="download-batched-select",
+        )
+        doc = next(d for d in batched_docs if d["decision_id"] == chosen_doc_id)
+        bundle = build_audit_bundle(
+            record=doc["record"],
+            canonical_bytes=doc["canonical_bytes"],
+            config_id=doc["config_id"],
+            config_hash=cfg.config_hash,
+            anchor_mode="BATCHED",
+            batch_id=doc["batch_id"],
+            merkle_proof_data=doc["merkle_proof"],
+            tx_hash=doc["tx_hash"],
+        )
+        st.download_button(
+            "Tải Gói kiểm toán Merkle JSON",
+            bundle,
+            file_name=f"merkle-audit-{doc['decision_id'][:12]}.json",
+            mime="application/json",
+            on_click="ignore",
+        )
+
+
+def render_verify_tab(store: AuditStore, runtime: dict[str, Any]) -> None:
+    st.subheader("Kiểm toán công khai")
+    st.caption(
+        "Mở tự do cho mọi người kiểm tra. Hệ thống tự băm lại JSON canonical, kiểm tra config cam kết trước "
+        "và đối chiếu với PreCommittedDecisionRegistry trên chuỗi."
+    )
+
+    source_kind = st.radio(
+        "Nguồn kiểm toán",
+        options=("Nạp Gói kiểm toán JSON", "Tra cứu Decision ID trong DB"),
+        horizontal=True,
+        key="verify-source-kind",
+    )
+
+    candidate: dict[str, Any] | None = None
+    if source_kind == "Nạp Gói kiểm toán JSON":
+        uploaded = st.file_uploader("Tải tệp JSON kiểm toán", type=["json"], key="verify-upload")
+        if uploaded is not None:
+            try:
+                candidate = parse_audit_bundle(uploaded.getvalue())
+                code_value("Decision ID đọc từ tệp", candidate["decision_id"])
+            except APP_ERRORS as exc:
+                st.error(f"Tệp kiểm toán không hợp lệ: {exc}")
+    else:
+        recent = store.list_decisions(limit=50)
+        default_id = recent[0]["decision_id"] if recent else ""
+        entered_id = st.text_input("Decision ID (64 ký tự hex)", value=default_id, key="verify-decision-id").strip().lower()
+        if entered_id:
+            stored = store.get_decision(entered_id)
+            if stored is None:
+                candidate = {"decision_id": entered_id, "missing_in_db": True}
+            else:
+                cfg_row = store.get_config(stored["config_id"])
+                candidate = {
+                    "record": stored["record"],
+                    "canonical_bytes": stored["canonical_bytes"],
+                    "record_hash": stored["record_hash"],
+                    "decision_id": stored["decision_id"],
+                    "config_id": stored["config_id"],
+                    "config_hash": cfg_row["config_hash"] if cfg_row else None,
+                    "anchor_mode": stored["anchor_mode"],
+                    "batch_id": stored["batch_id"],
+                    "merkle_proof": stored["merkle_proof"],
+                    "tx_hash": stored["tx_hash"],
+                }
+
+    simulate_tamper = st.checkbox("Thử giả lập sửa xác suất off-chain (để kiểm chứng phát hiện MISMATCH)", key="simulate-tamper")
+
+    if candidate is not None and st.button("Xác minh cam kết", type="primary", key="verify-v2-btn"):
+        if candidate.get("missing_in_db"):
+            result = VerificationV2("NOT_FOUND", "Không tìm thấy Decision ID này trong cơ sở dữ liệu.")
+        else:
+            record_to_check = dict(candidate["record"])
+            record_hash_hex = candidate["record_hash"]
+            if simulate_tamper:
+                record_to_check["risk_probability"] = "0.20000000" if record_to_check["risk_probability"] != "0.20000000" else "0.80000000"
+                record_hash_hex = sha256(canonical_serialize(record_to_check)).hexdigest()
+
+            try:
+                w3, registry = get_chain_connection(runtime)
+                if registry is None:
+                    result = VerificationV2("UNAVAILABLE", "Chưa cấu hình manifest hoặc RPC để đối chiếu on-chain.")
+                elif candidate.get("anchor_mode") == "BATCHED" or candidate.get("batch_id"):
+                    result = verify_batched_record_v2(
+                        registry,
+                        w3,
+                        decision_id=candidate["decision_id"],
+                        record_hash_hex=record_hash_hex,
+                        config_id=candidate["config_id"],
+                        batch_id=candidate["batch_id"] or "",
+                        merkle_proof=candidate.get("merkle_proof") or [],
+                        expected_config_hash_hex=candidate.get("config_hash"),
+                        tx_hash=candidate.get("tx_hash"),
+                    )
+                else:
+                    result = verify_single_record_v2(
+                        registry,
+                        w3,
+                        decision_id=candidate["decision_id"],
+                        record_hash_hex=record_hash_hex,
+                        config_id=candidate["config_id"],
+                        expected_config_hash_hex=candidate.get("config_hash"),
+                        tx_hash=candidate.get("tx_hash"),
+                    )
+            except APP_ERRORS as exc:
+                result = VerificationV2("UNAVAILABLE", f"Lỗi RPC hoặc manifest: {exc}")
+
+        st.session_state["last_verify_v2"] = (result, datetime.now(timezone.utc))
+
+    last = st.session_state.get("last_verify_v2")
+    if last is not None:
+        render_verification_result(last[0], chain_id=runtime["chain_id"], checked_at=last[1])
+
+
+def main() -> None:
     st.set_page_config(page_title="Super Bells | Kiểm toán tín dụng", layout="wide")
     st.html(Path(__file__).with_name("audit.css"))
-    st.html('''<header class="audit-hero">
-      <div class="audit-brand"><span class="brand-mark" aria-hidden="true"></span>Super Bells</div>
-      <h1>Kiểm toán tín dụng</h1>
-      <p>Đọc dự đoán, xem đóng góp SHAP và đối chiếu cam kết của bản ghi.</p>
-      <div class="ledger-art" aria-hidden="true"></div>
-    </header>''')
-    fixture_dir = Path(os.environ.get("ROLE_B_FIXTURE_DIR", ARTIFACTS / "role_b_smoke"))
-    heloc_root = Path(os.environ.get("ROLE_B_HELOC_DIR", ARTIFACTS / "role_b_heloc/handoff"))
-    heloc_paths = {}
-    for position in range(3):
-        directory = heloc_root / f"position-{position}"
-        if directory.is_dir():
-            heloc_paths[f"heloc:{position}"] = directory
-    runtime = Path(os.environ.get("ROLE_C_MVP_DIR", ARTIFACTS / "role_c_mvp"))
-    database, manifest = runtime / "audit.sqlite3", runtime / "deployment.json"
-    rpc_url = os.environ.get("RPC_URL", DEFAULT_RPC)
-    pilot_root = Path(os.environ.get("CREDIT_AUDIT_PILOT_DIR", ARTIFACTS / "heloc_pilot"))
-    pilot_dirs = sorted(path.parent for path in pilot_root.glob("*/summary.json"))
-    if ((pilot_root / "summary.json").is_file() and (pilot_root / "audit.sqlite3").is_file()) or (
-        "CREDIT_AUDIT_PILOT_DIR" in os.environ and not pilot_dirs
-    ):
-        pilot_dirs = [pilot_root]
-    pilot_paths = {f"pilot:{directory.resolve()}": directory for directory in pilot_dirs}
-    sources = {key: f"FICO HELOC · Hồ sơ {directory.name.removeprefix('position-')}"
-               for key, directory in heloc_paths.items()}
-    if fixture_dir.is_dir() or "ROLE_B_FIXTURE_DIR" in os.environ:
-        synthetic_source = {"handoff": "Gói bàn giao B · dữ liệu giả lập trên Anvil"}
-        sources = synthetic_source | sources if "ROLE_B_FIXTURE_DIR" in os.environ else sources | synthetic_source
-    sources.update({key: f"Lượt pilot · {path.name}" for key, path in pilot_paths.items()})
-    sources["xgb-new"] = "FICO HELOC · Tạo hồ sơ XGBoost mới"
-    sources["offline"] = "Mô phỏng ngoại tuyến"
-    sources["uploaded"] = "Nạp JSON để kiểm toán"
-    sepolia_manifest = os.environ.get("SEPOLIA_AUDIT_MANIFEST")
-    sepolia_rpc_url = os.environ.get("SEPOLIA_AUDIT_RPC_URL")
-    if sepolia_manifest and sepolia_rpc_url:
-        sources["uploaded-sepolia"] = "Nạp JSON để kiểm toán · Sepolia"
-    selection = st.selectbox("Nguồn hồ sơ", sources, format_func=sources.__getitem__, key="audit-source")
-    pilot, fixture = None, None
-    can_register = selection in {"handoff", "xgb-new"} or selection in heloc_paths
-    try:
-        if selection == "handoff":
-            fixture = load_fixture(fixture_dir)
-            st.caption("Hồ sơ giả lập của B · Anvil cục bộ.")
-        elif selection in heloc_paths:
-            fixture = load_fixture(heloc_paths[selection], synthetic=False)
-            st.caption("Hồ sơ test FICO HELOC của B · Anvil cục bộ.")
-        elif selection == "xgb-new":
-            st.caption("Hồ sơ test HELOC · XGBoost huấn luyện lại · TreeSHAP log-odds lớp Bad.")
-            position = st.number_input("Vị trí hồ sơ trong tập test", min_value=0, max_value=1167, value=0, step=1)
-            if st.button("Tạo dự đoán và giải thích", key="generate-xgb"):
-                bundle = Path(os.environ.get("HELOC_XGB_BUNDLE", ARTIFACTS / "heloc_standard_v1"))
-                default_python = ROOT / "tmp/xai_retrained_env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-                python = os.environ.get("HELOC_XGB_PYTHON", str(default_python))
-                try:
-                    with st.spinner("Đang tính dự đoán và TreeSHAP…"):
-                        result = subprocess.run([python, str(ROOT / "scripts/prepare_xgb_dashboard.py"),
-                                                 "--bundle", str(bundle), "--position", str(position)],
-                                                check=True, capture_output=True, text=True, timeout=60)
-                        payload = json.loads(result.stdout)
-                        record, raw = create_record(payload["dataset_id"], payload["prediction"], payload["explanation"])
-                        record_hash, model_hash = (value.hex() for value in commitments(record, raw))
-                        st.session_state["xgb_fixture"] = (int(position), Fixture(record, raw, record_hash, model_hash), payload["threshold"])
-                        st.session_state.pop("last_audit", None)
-                except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-                    st.session_state.pop("xgb_fixture", None)
-                    st.error("Không tạo được hồ sơ. Kiểm tra gói XGBoost, checksum và môi trường Python theo hướng dẫn.")
-            generated = st.session_state.get("xgb_fixture")
-            if generated and generated[0] == int(position):
-                fixture = generated[1]
-                st.caption(f"Ngưỡng phân loại Bad: {generated[2]:.4f} · Vị trí test: {generated[0]}.")
-            else:
-                st.info("Chọn vị trí và bấm Tạo dự đoán và giải thích.")
-        elif selection in {"uploaded", "uploaded-sepolia"}:
-            if selection == "uploaded-sepolia":
-                manifest, rpc_url = Path(sepolia_manifest), sepolia_rpc_url
-            fixture = read_uploaded_source("Sepolia" if selection == "uploaded-sepolia" else "Anvil")
-            if fixture is None:
-                st.session_state.pop("last_audit", None)
-        elif selection == "offline":
-            if "offline_fixture" not in st.session_state:
-                st.session_state["offline_fixture"] = make_offline_fixture()
-            fixture = st.session_state["offline_fixture"]
-            st.caption("Hồ sơ minh họa · Đối chiếu trong bộ nhớ, không gọi RPC.")
-        else:
-            pilot = load_pilot(pilot_paths[selection])
-            fixture = pilot.fixture
-            mode = "Dữ liệu giả lập" if pilot.summary.get("configuration", {}).get("synthetic") else "Hồ sơ đã lưu"
-            st.caption(f"{mode} · Pilot Anvil cục bộ · Chỉ đọc.")
-    except APP_ERRORS:
-        st.session_state.pop("last_audit", None)
-        st.error("Không đọc được nguồn hồ sơ. Kiểm tra các tệp của cùng lượt chạy hoặc chọn mô phỏng ngoại tuyến.")
+    st.html(
+        '<header class="audit-hero">'
+        '<div class="audit-brand"><span class="brand-mark" aria-hidden="true"></span>Super Bells · Pre-Commitment</div>'
+        "<h1>Kiểm toán quyết định tín dụng</h1>"
+        "<p>Chấm điểm XGBoost + TreeSHAP, cam kết trước cấu hình và xác minh bằng Merkle Batching trên Sepolia.</p>"
+        '<div class="ledger-art" aria-hidden="true"></div>'
+        "</header>"
+    )
 
-    profile, verification, research = st.tabs(["Hồ sơ", "Xác minh", "Kết quả nghiên cứu"])
-    if fixture:
-        with profile:
-            render_profile(fixture, selection, database, manifest, rpc_url, can_register=can_register)
-        with verification:
-            render_verification(fixture, selection, pilot, database, manifest, rpc_url)
-    with research:
-        render_research(pilot)
+    runtime = resolve_runtime_config()
+    store = get_store(runtime["db_target"])
+    unlocked = is_operator_unlocked(runtime)
+
+    with st.sidebar:
+        st.subheader("Trạng thái hệ thống")
+        st.caption(f"Mạng: **{runtime['network_name']}**")
+        st.caption(f"Cơ sở dữ liệu: **{store.backend_label}**")
+        if runtime["manifest"]:
+            addr = runtime["manifest"]["contract_address"]
+            st.caption(f"Contract: `{addr[:10]}…{addr[-6:]}`")
+            url = etherscan_addr_url(runtime["chain_id"], addr)
+            if url:
+                st.markdown(f"[Xem Contract trên Etherscan]({url})")
+        else:
+            st.warning("Chưa có manifest triển khai (`deployments/sepolia_v2.json`).")
+
+        st.divider()
+        st.subheader("Quyền vận hành on-chain")
+        if runtime["operator_pin"]:
+            st.text_input("Mã PIN vận hành", type="password", key="operator_pin_value")
+            if unlocked:
+                st.success("Đã mở khóa quyền ghi chuỗi.")
+            else:
+                st.caption("Chấm điểm & Kiểm toán mở tự do. Cần PIN để ghi giao dịch Sepolia.")
+        elif runtime["chain_id"] == SEPOLIA_CHAIN_ID:
+            st.warning("Chưa đặt OPERATOR_PIN — đã khóa các nút ghi Sepolia.")
+        else:
+            st.info("Chế độ local/test: quyền ghi đang mở.")
+
+    tab_precommit, tab_scoring, tab_batch, tab_verify = st.tabs(
+        ["Cấu hình cam kết", "Chấm điểm & Hồ sơ mới", "Gom lô Merkle", "Kiểm toán công khai"]
+    )
+    with tab_precommit:
+        render_precommit_tab(store, runtime, unlocked)
+    with tab_scoring:
+        render_scoring_tab(store, runtime, unlocked)
+    with tab_batch:
+        render_batch_tab(store, runtime, unlocked)
+    with tab_verify:
+        render_verify_tab(store, runtime)
 
 
 if __name__ == "__main__":

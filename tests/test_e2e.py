@@ -1,193 +1,183 @@
-from contextlib import closing
 from hashlib import sha256
-import json
-from pathlib import Path
+import secrets
 
-import pytest
-from requests.exceptions import ConnectionError
+from credit_audit.chain import (
+    bytes32_from_hex,
+    register_batch_on_chain,
+    register_config_on_chain,
+    register_record_on_chain,
+    verify_batched_record_v2,
+    verify_single_record_v2,
+)
+from credit_audit.precommit import build_merkle_tree, merkle_leaf, merkle_proof
+from credit_audit.records import canonical_serialize, create_record
+from credit_audit.storage import AuditStore
 
-import credit_audit.chain as chain
-from credit_audit.chain import inspect_decision, register, submit_saved
-from credit_audit.mvp import audit_uploaded_record, load_audit_json
-from credit_audit.records import canonical_serialize, commitments, create_record
-from credit_audit.storage import connect, get, save
-from scripts.heloc_e3 import local_verdict
 
-
-@pytest.fixture
-def decision(tmp_path):
-    record, raw = create_record(
-        "taiwan_uci350",
-        {"risk_probability": 0.72, "model_version": "synthetic-v1", "model_artifact_sha256": "a" * 64},
-        {"method": "synthetic", "output_space": "probability", "base_value": 0.4,
-         "model_output": 0.72, "feature_contributions": [{"feature": "demo", "value": 0.32}]},
+def _make_sample_record(prob: float = 0.72):
+    return create_record(
+        "fico_heloc_iclr2025",
+        {"risk_probability": prob, "model_version": "xgb-v2-test", "model_artifact_sha256": "a" * 64},
+        {
+            "method": "xgboost_native_treeshap_tree_path_dependent",
+            "output_space": "raw",
+            "base_value": 0.4,
+            "model_output": prob,
+            "feature_contributions": [{"feature": f"f_{i}", "value": (prob - 0.4) if i == 0 else 0.0} for i in range(43)],
+        },
     )
-    with closing(connect(tmp_path / "audit.sqlite3")) as db:
-        save(db, record, raw)
-        yield db, record, raw
 
 
-def mine(w3):
-    w3.manager.request_blocking("evm_mine", [])
-
-
-def test_pending_retry_confirmed_and_reorg(anvil, registry, decision):
+def test_v2_single_record_end_to_end(tmp_path, anvil, registry):
     w3, _ = anvil
-    db, record, raw = decision
-    decision_id = record["decision_id"]
-    sender = w3.eth.accounts[0]
-    expected_record = sha256(raw).digest()
-    expected_model = sha256(("synthetic-v1|" + "a" * 64).encode()).digest()
-    assert inspect_decision(db, registry, w3, "f" * 64).status == "NOT_FOUND"
-    assert inspect_decision(db, registry, w3, decision_id).status == "PENDING"
-    snapshot = w3.manager.request_blocking("evm_snapshot", [])
-    w3.manager.request_blocking("evm_setAutomine", [False])
-    try:
-        tx = submit_saved(db, registry, w3, decision_id, sender, expected_chain_id=31337)
-        assert inspect_decision(db, registry, w3, decision_id).status == "PENDING"
-        assert submit_saved(db, registry, w3, decision_id, sender, expected_chain_id=31337) == tx
-        mine(w3)
-        assert inspect_decision(db, registry, w3, decision_id, min_confirmations=2).status == "PENDING"
-        mine(w3)
-        result = inspect_decision(db, registry, w3, decision_id, min_confirmations=2)
-        assert result.status == "VERIFIED"
-        assert result.tx_hash == tx and result.confirmations == 2
-        assert registry.functions.get_record(bytes.fromhex(decision_id)).call() == [expected_record, expected_model, True]
-        assert w3.manager.request_blocking("evm_revert", [snapshot])
-        assert inspect_decision(db, registry, w3, decision_id).status == "PENDING"
-    finally:
-        w3.manager.request_blocking("evm_setAutomine", [True])
+    admin = w3.eth.accounts[0]
+    store = AuditStore(tmp_path / "audit_v2.sqlite3")
 
-
-@pytest.mark.parametrize("wrong_hash", ["record", "model"])
-def test_each_commitment_must_match(anvil, registry, decision, wrong_hash):
-    w3, _ = anvil
-    db, record, raw = decision
-    decision_id = record["decision_id"]
-    record_hash, model_hash = commitments(record, raw)
-    if wrong_hash == "record":
-        record_hash = b"r" * 32
-    else:
-        model_hash = b"m" * 32
-    tx = register(registry, w3.eth.accounts[0], bytes.fromhex(decision_id), record_hash, model_hash)
-    with db:
-        db.execute("UPDATE decisions SET tx_hash=?, chain_id=? WHERE decision_id=?",
-                   (w3.to_hex(tx), 31337, decision_id))
-    assert inspect_decision(db, registry, w3, decision_id).status == "MISMATCH"
-
-
-def test_tampering_and_rpc_outage(anvil, registry, decision, monkeypatch):
-    w3, _ = anvil
-    db, record, _ = decision
-    decision_id = record["decision_id"]
-    submit_saved(db, registry, w3, decision_id, w3.eth.accounts[0], expected_chain_id=31337)
-    assert inspect_decision(db, registry, w3, decision_id).status == "VERIFIED"
-    assert inspect_decision(db, registry, w3, decision_id, expected_chain_id=1).status == "UNAVAILABLE"
-    changed = record | {"risk_probability": "0.99000000"}
-    with db:
-        db.execute("UPDATE decisions SET display_json=?, canonical_bytes=? WHERE decision_id=?",
-                   (json.dumps(changed), canonical_serialize(changed), decision_id))
-    assert inspect_decision(db, registry, w3, decision_id).status == "MISMATCH"
-
-    def offline(_):
-        raise ConnectionError("RPC offline")
-
-    monkeypatch.setattr(w3.eth, "get_transaction_receipt", offline)
-    assert inspect_decision(db, registry, w3, decision_id).status == "UNAVAILABLE"
-
-
-def test_reverted_receipt_and_unrelated_success(anvil, registry, decision):
-    w3, _ = anvil
-    db, record, raw = decision
-    decision_id = record["decision_id"]
-    admin, non_writer = w3.eth.accounts[:2]
-    args = (bytes.fromhex(decision_id), *commitments(record, raw))
-    failed = registry.functions.register_record(*args).transact({"from": non_writer, "gas": 150_000})
-    assert w3.eth.wait_for_transaction_receipt(failed).status == 0
-    with db:
-        db.execute("UPDATE decisions SET tx_hash=?, chain_id=? WHERE decision_id=?",
-                   (w3.to_hex(failed), 31337, decision_id))
-    assert inspect_decision(db, registry, w3, decision_id).status == "TRANSACTION_FAILED"
-    register(registry, admin, *args)
-    unrelated = registry.functions.grant_writer(non_writer).transact({"from": admin})
-    with db:
-        db.execute("UPDATE decisions SET tx_hash=? WHERE decision_id=?", (w3.to_hex(unrelated), decision_id))
-    assert inspect_decision(db, registry, w3, decision_id).status == "MISMATCH"
-
-
-def test_rpc_failure_during_submit_keeps_reservation(anvil, registry, decision, monkeypatch):
-    w3, _ = anvil
-    db, record, _ = decision
-    decision_id = record["decision_id"]
-    sender = w3.eth.accounts[0]
-
-    def send_then_disconnect(*args):
-        register(*args)
-        raise ConnectionError("Lost the response after sending")
-
-    monkeypatch.setattr(chain, "register", send_then_disconnect)
-    with pytest.raises(ConnectionError):
-        submit_saved(db, registry, w3, decision_id, sender, expected_chain_id=31337)
-    nonce = w3.eth.get_transaction_count(sender)
-    assert registry.functions.get_record(bytes.fromhex(decision_id)).call()[2]
-    with pytest.raises(ValueError, match="needs audit"):
-        submit_saved(db, registry, w3, decision_id, sender, expected_chain_id=31337)
-    assert w3.eth.get_transaction_count(sender) == nonce
-    result = inspect_decision(db, registry, w3, decision_id)
-    assert result.status == "PENDING"
-    assert "needs audit" in result.reason
-
-
-def test_t4_04_changed_and_missing_sqlite_copies(anvil, registry, decision):
-    w3, _ = anvil
-    db, record, raw = decision
-    decision_id = record["decision_id"]
-    decision_bytes = bytes.fromhex(decision_id)
-    submit_saved(db, registry, w3, decision_id, w3.eth.accounts[0], expected_chain_id=31337)
-    anchor = tuple(registry.functions.get_record(decision_bytes).call())
-    assert inspect_decision(db, registry, w3, decision_id).status == "VERIFIED"
-    with closing(connect(Path(":memory:"))) as changed, closing(connect(Path(":memory:"))) as missing:
-        db.backup(changed)
-        altered = record | {"risk_probability": "0.20000000"}
-        with changed:
-            changed.execute("UPDATE decisions SET display_json=?, canonical_bytes=? WHERE decision_id=?",
-                            (json.dumps(altered), canonical_serialize(altered), decision_id))
-        assert inspect_decision(changed, registry, w3, decision_id).status == "MISMATCH"
-        db.backup(missing)
-        with missing:
-            missing.execute("DELETE FROM decisions WHERE decision_id=?", (decision_id,))
-        assert inspect_decision(missing, registry, w3, decision_id).status == "NOT_FOUND"
-    assert get(db, decision_id)["canonical_bytes"] == raw
-    assert tuple(registry.functions.get_record(decision_bytes).call()) == anchor
-
-
-def test_t4_05_06_authorized_claim_and_unanchored_local_record(tmp_path, anvil, registry):
-    w3, rpc = anvil
-    manifest = tmp_path / "deployment.json"
-    manifest.write_text(json.dumps({
-        "contract_address": registry.address, "chain_id": 31337, "min_confirmations": 1,
-        "runtime_bytecode_sha256": sha256(w3.eth.get_code(registry.address)).hexdigest(),
-        "abi": registry.abi,
-    }), encoding="utf-8")
-    # An independently specified oracle disagrees with this synthetic claim.
-    expected_probability = "0.72000000"
-    record, raw = create_record(
-        "taiwan_uci350",
-        {"risk_probability": 0.2, "model_version": "synthetic-v1", "model_artifact_sha256": "a" * 64},
-        {"method": "synthetic", "output_space": "probability", "base_value": 0.4,
-         "model_output": 0.2, "feature_contributions": [{"feature": "demo", "value": -0.2}]},
+    cfg_id = "11" * 32
+    cfg_hash = "22" * 32
+    register_config_on_chain(registry, w3, bytes32_from_hex(cfg_id), bytes32_from_hex(cfg_hash), sender=admin)
+    store.save_config(
+        config_id=cfg_id,
+        config_hash=cfg_hash,
+        config_sha256="33" * 32,
+        model_sha256="a" * 64,
+        background_sha256="44" * 32,
+        explainer_id="xgboost_native_treeshap_tree_path_dependent",
+        shap_seed=2338,
+        top_k=4,
+        model_version="xgb-v2-test",
+        chain_id=31337,
+        status="CONFIRMED",
     )
-    assert record["risk_probability"] != expected_probability
-    fixture = load_audit_json(raw)
-    decision_id = fixture.decision_id
-    with closing(connect(Path(":memory:"))) as local:
-        save(local, record, raw)
-        with local:
-            local.execute("CREATE TABLE local_hashes (decision_id TEXT PRIMARY KEY, record_hash BLOB, model_hash BLOB)")
-            local.execute("INSERT INTO local_hashes VALUES (?, ?, ?)", (decision_id, *commitments(record, raw)))
-        assert local_verdict("B0", local, decision_id) == "ACCEPTED"
-        assert local_verdict("B1", local, decision_id) == "ACCEPTED"
-        assert audit_uploaded_record(fixture, manifest, rpc).status == "NOT_FOUND"
-        assert not registry.functions.get_record(bytes.fromhex(decision_id)).call()[2]
-        submit_saved(local, registry, w3, decision_id, w3.eth.accounts[0], expected_chain_id=31337)
-        assert audit_uploaded_record(fixture, manifest, rpc).status == "VERIFIED"
+
+    record, raw = _make_sample_record(0.72)
+    rec_hash = store.save_decision(record, raw, config_id=cfg_id, anchor_mode="SINGLE")
+    tx_hash, receipt = register_record_on_chain(
+        registry,
+        w3,
+        bytes32_from_hex(record["decision_id"]),
+        bytes32_from_hex(rec_hash),
+        bytes32_from_hex(cfg_id),
+        sender=admin,
+    )
+    store.mark_decision_anchored(
+        record["decision_id"], tx_hash=tx_hash, chain_id=31337, block_number=int(receipt.blockNumber)
+    )
+
+    ok = verify_single_record_v2(
+        registry,
+        w3,
+        decision_id=record["decision_id"],
+        record_hash_hex=rec_hash,
+        config_id=cfg_id,
+        expected_config_hash_hex=cfg_hash,
+        tx_hash=tx_hash,
+    )
+    assert ok.status == "VERIFIED"
+
+    tampered = canonical_serialize(record | {"risk_probability": "0.10000000"})
+    tampered_hash = sha256(tampered).hexdigest()
+    bad = verify_single_record_v2(
+        registry,
+        w3,
+        decision_id=record["decision_id"],
+        record_hash_hex=tampered_hash,
+        config_id=cfg_id,
+        expected_config_hash_hex=cfg_hash,
+        tx_hash=tx_hash,
+    )
+    assert bad.status == "MISMATCH"
+
+    missing = verify_single_record_v2(
+        registry,
+        w3,
+        decision_id="f" * 64,
+        record_hash_hex=rec_hash,
+        config_id=cfg_id,
+    )
+    assert missing.status == "NOT_FOUND"
+
+
+def test_v2_merkle_batch_end_to_end(tmp_path, anvil, registry):
+    w3, _ = anvil
+    admin = w3.eth.accounts[0]
+    store = AuditStore(tmp_path / "batch_v2.sqlite3")
+
+    cfg_id = "aa" * 32
+    cfg_hash = "bb" * 32
+    register_config_on_chain(registry, w3, bytes32_from_hex(cfg_id), bytes32_from_hex(cfg_hash), sender=admin)
+    store.save_config(
+        config_id=cfg_id,
+        config_hash=cfg_hash,
+        config_sha256="cc" * 32,
+        model_sha256="a" * 64,
+        background_sha256="dd" * 32,
+        explainer_id="xgboost_native_treeshap_tree_path_dependent",
+        shap_seed=2338,
+        top_k=4,
+        model_version="xgb-v2-test",
+        chain_id=31337,
+        status="CONFIRMED",
+    )
+
+    docs = []
+    for p in (0.61, 0.72, 0.83):
+        rec, raw = _make_sample_record(p)
+        rh = store.save_decision(rec, raw, config_id=cfg_id, anchor_mode="BATCH_PENDING")
+        docs.append((rec, raw, rh))
+
+    leaves = [
+        merkle_leaf(bytes32_from_hex(rec["decision_id"]), bytes32_from_hex(rh), bytes32_from_hex(cfg_hash))
+        for rec, _, rh in docs
+    ]
+    root, levels = build_merkle_tree(leaves)
+    proofs_map = {
+        rec["decision_id"]: [[sib.hex(), side] for sib, side in merkle_proof(levels, idx)]
+        for idx, (rec, _, _) in enumerate(docs)
+    }
+
+    batch_id = secrets.token_hex(32)
+    tx_hash, receipt = register_batch_on_chain(
+        registry, w3, bytes32_from_hex(batch_id), root, len(docs), bytes32_from_hex(cfg_id), sender=admin
+    )
+    store.save_batch_and_proofs(
+        batch_id=batch_id,
+        config_id=cfg_id,
+        merkle_root=root.hex(),
+        decision_proofs=proofs_map,
+        tx_hash=tx_hash,
+        chain_id=31337,
+        block_number=int(receipt.blockNumber),
+    )
+
+    rec0, _, rh0 = docs[0]
+    saved0 = store.get_decision(rec0["decision_id"])
+    assert saved0["anchor_mode"] == "BATCHED"
+    assert saved0["batch_id"] == batch_id
+
+    ok = verify_batched_record_v2(
+        registry,
+        w3,
+        decision_id=rec0["decision_id"],
+        record_hash_hex=rh0,
+        config_id=cfg_id,
+        batch_id=batch_id,
+        merkle_proof=saved0["merkle_proof"],
+        expected_config_hash_hex=cfg_hash,
+        tx_hash=tx_hash,
+    )
+    assert ok.status == "VERIFIED"
+
+    tampered = canonical_serialize(rec0 | {"risk_probability": "0.15000000"})
+    bad = verify_batched_record_v2(
+        registry,
+        w3,
+        decision_id=rec0["decision_id"],
+        record_hash_hex=sha256(tampered).hexdigest(),
+        config_id=cfg_id,
+        batch_id=batch_id,
+        merkle_proof=saved0["merkle_proof"],
+        expected_config_hash_hex=cfg_hash,
+        tx_hash=tx_hash,
+    )
+    assert bad.status == "MISMATCH"

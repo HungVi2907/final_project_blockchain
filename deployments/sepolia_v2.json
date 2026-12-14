@@ -1,0 +1,361 @@
+{
+  "contract_name": "PreCommittedDecisionRegistry",
+  "vyper_version": "0.4.3",
+  "contract_address": "0x6f6af3B13c1b0A33ac12Ab6E6Dba25737A831B78",
+  "chain_id": 11155111,
+  "min_confirmations": 1,
+  "runtime_bytecode_sha256": "f1aa4b994af2f0dd0c00a586cdaf5ba772206188027bd9c23ea47086c6561eb6",
+  "deploy_tx_hash": "0xe889aac5da2817ccc2670e9f4617d2293e15c99309d40525c5944ddf7e7d8ecc",
+  "deploy_block_number": 12336765,
+  "deploy_gas_used": 6025894,
+  "abi": [
+    {
+      "name": "WriterUpdated",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "allowed",
+          "type": "bool",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "ConfigRegistered",
+      "inputs": [
+        {
+          "name": "config_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "config_hash",
+          "type": "bytes32",
+          "indexed": false
+        },
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "RecordRegistered",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "record_hash",
+          "type": "bytes32",
+          "indexed": false
+        },
+        {
+          "name": "config_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "BatchRegistered",
+      "inputs": [
+        {
+          "name": "batch_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "merkle_root",
+          "type": "bytes32",
+          "indexed": false
+        },
+        {
+          "name": "batch_size",
+          "type": "uint256",
+          "indexed": false
+        },
+        {
+          "name": "config_id",
+          "type": "bytes32",
+          "indexed": true
+        },
+        {
+          "name": "writer",
+          "type": "address",
+          "indexed": true
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "grant_writer",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "revoke_writer",
+      "inputs": [
+        {
+          "name": "writer",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "register_config",
+      "inputs": [
+        {
+          "name": "config_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "config_hash",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "register_record",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "record_hash",
+          "type": "bytes32"
+        },
+        {
+          "name": "config_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "register_batch",
+      "inputs": [
+        {
+          "name": "batch_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "merkle_root",
+          "type": "bytes32"
+        },
+        {
+          "name": "batch_size",
+          "type": "uint256"
+        },
+        {
+          "name": "config_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "get_config",
+      "inputs": [
+        {
+          "name": "config_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "get_record",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "get_batch",
+      "inputs": [
+        {
+          "name": "batch_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "verify_record",
+      "inputs": [
+        {
+          "name": "decision_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "candidate_hash",
+          "type": "bytes32"
+        },
+        {
+          "name": "expected_config_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "verify_batch_root",
+      "inputs": [
+        {
+          "name": "batch_id",
+          "type": "bytes32"
+        },
+        {
+          "name": "candidate_root",
+          "type": "bytes32"
+        },
+        {
+          "name": "expected_config_id",
+          "type": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "admin",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "writers",
+      "inputs": [
+        {
+          "name": "arg0",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "constructor",
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "deployed_utc": "2026-12-14T15:28:36.438461+00:00",
+  "initial_config_id": "f0b119a55bbd3e6c05ab1223a17079f39eb225a5dbb5f1a4ce4b1d0581df5c84",
+  "initial_config_hash": "616394ae8b40857f724f136e2686daf6a21f194a32ca3d88f7abaf160b1cf1cd",
+  "initial_config_tx_hash": "0x42e0b19b6dd6c828641a2895df24c3364d4148410d6f90423c6ec65bff164f27",
+  "initial_config_block_number": 12336766,
+  "grant_writer_tx_hash": null
+}

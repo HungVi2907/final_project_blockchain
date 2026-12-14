@@ -12,3 +12,5 @@ Requires-Dist: vyper==0.4.3
 Requires-Dist: xlrd<3,>=2
 Requires-Dist: joblib<2,>=1.4
 Requires-Dist: streamlit<2,>=1.40
+Requires-Dist: psycopg[binary]<4,>=3.2
+Requires-Dist: python-dotenv<2,>=1.0
