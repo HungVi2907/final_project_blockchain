@@ -1,0 +1,99 @@
+{
+  "status": "PHASE_C_G3_FROZEN",
+  "milestone": "G3 (RQ3 + E6 + E7)",
+  "frozen_date": "2026-12-14",
+  "created_utc": "2026-12-14T05:09:35.240549+00:00",
+  "git_commit": "0ec71cc1dcff90d60971920db385ee90518232d9",
+  "config_yaml_sha256": "858dd4800992ea99800e3d75b36b371684cb21d0e05cea8ccd25076853ec179f",
+  "e6_sepolia_amsterdam_diff_gas": 0,
+  "e7_all_shap_additivity_passed": true,
+  "frozen_file_count": 14,
+  "frozen_files": {
+    "figures/fig_e7_german_generalization.pdf": {
+      "sha256": "54702c3fffe04ef231eb98949b3682929199173c24abbd6f7fb39acfa510bb49",
+      "bytes": 23589
+    },
+    "figures/fig_e7_german_generalization.png": {
+      "sha256": "c07a32a20c585ca96a8fe48b00b7781c53389eeb767124ee1b4a46a3e2e6dec9",
+      "bytes": 200926
+    },
+    "figures/fig_rq3_gas_merkle_hardforks.pdf": {
+      "sha256": "4f08ce3894235d08bffd336206524d5550c817a09404bcc985ecc1b3d4feede0",
+      "bytes": 27243
+    },
+    "figures/fig_rq3_gas_merkle_hardforks.png": {
+      "sha256": "2ec1adc973a1d1d8d149bbca89aafd53c7de63600296368fca97b73aa16aeaf9",
+      "bytes": 325733
+    },
+    "figures/fig_rq3_threat_and_audit.pdf": {
+      "sha256": "93c6e20172f5017293dabe649daf5919ae9deabfe14dafec029e936aea6cb9f5",
+      "bytes": 34319
+    },
+    "figures/fig_rq3_threat_and_audit.png": {
+      "sha256": "039b90687c14d4c8609e7227d714751fa7b177f538259c82b52ac67165c90a3b",
+      "bytes": 299895
+    },
+    "README.md": {
+      "sha256": "bfb3f70c9614f8384a3c2db22e9f8bf16c83fd1dbb5a78b4bd6695b627c97201",
+      "bytes": 1889
+    },
+    "summaries/e5_rq3_summary.json": {
+      "sha256": "ab3ebee05cf771ff3fb0d3e17067120cecc325762be85fde07ba63defe558cd5",
+      "bytes": 38328
+    },
+    "summaries/e6_gas_summary.json": {
+      "sha256": "ae0628d226f0e084881782abf3224711b976775ca763603de2983779a3c600cf",
+      "bytes": 9366
+    },
+    "summaries/e7_german_rq1_summary.json": {
+      "sha256": "d02cb9fb4f35a359d8455547bcf574d02f8360308b0ed80ed8c5192925806a8c",
+      "bytes": 4599
+    },
+    "tables/e5_rq3_bg_audit.csv": {
+      "sha256": "b84d60956594d103c3542db40c0239653c3ad12f3cb403f09cf0ee2eb514839c",
+      "bytes": 3940
+    },
+    "tables/e5_rq3_threat_reduction.csv": {
+      "sha256": "21e0411ef8b6ba4abf43e8ec06bba768569dac2966abd04a12bd5922a2d9a11f",
+      "bytes": 8460
+    },
+    "tables/e6_gas_cancun_vs_amsterdam.csv": {
+      "sha256": "a48d5ca99a6044586f3d46cc6423449062a8b58179bf462edf77bcb4cca5753e",
+      "bytes": 13596
+    },
+    "tables/e7_german_rq1_pairwise.csv": {
+      "sha256": "bcd6fd8def9dfa36c7bd29018ef923e4af4ee9c55553141f6473e96deaf34cff",
+      "bytes": 375
+    }
+  },
+  "contracts_and_scripts": {
+    "contracts/PreCommittedDecisionRegistry.vy": {
+      "sha256": "517fa5a98cee039b64fd5d6d1027f8abfbf93ae4a7951c15999f9e9166b56978",
+      "bytes": 4527
+    },
+    "src/credit_audit/precommit.py": {
+      "sha256": "cc01d9eff3608333a3ac2428df2660903af50112e99c8d41fecc44c7e464c0eb",
+      "bytes": 4072
+    },
+    "tests/test_precommit.py": {
+      "sha256": "9eca2dfa97bc328416c5a2049f446b87382f9dc61417c2ad1bb6db3eacd835ae",
+      "bytes": 3302
+    },
+    "scripts/run_e5_rq3_threat_audit.py": {
+      "sha256": "425769bc34b4e9e8af5adf7548d83807bab2eda70914b5e028fbd572c2c232d5",
+      "bytes": 14801
+    },
+    "scripts/run_e6_gas_hardforks.py": {
+      "sha256": "e84f5498e2ebf1b0e7ea76fd082a86ecef36cb526ad26a6f41ba305fd8a42999",
+      "bytes": 12267
+    },
+    "scripts/run_e7_german_rq1.py": {
+      "sha256": "b56cbdce70c5a89711fad0f0d0fae1a3ebc7cfb92b637c1d2a0cce772bc70e23",
+      "bytes": 17159
+    },
+    "scripts/build_phase_c_figures.py": {
+      "sha256": "ddaef5d0444a5ba6e9788f7d6270d599fa2d8e12304ba8a1db26fd0d4703f674",
+      "bytes": 13652
+    }
+  }
+}

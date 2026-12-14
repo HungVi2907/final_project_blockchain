@@ -1,0 +1,7 @@
+epsilon,granularity,pair_group,relation,n_pairs,mean_jaccard
+0.01,encoded_61,RF_vs_RF,within_family,15,0.859
+0.01,raw_20_attrs,RF_vs_RF,within_family,15,0.8424
+0.02,encoded_61,RF_vs_RF,within_family,66,0.8591
+0.02,encoded_61,RF_vs_XGBoost,cross_family,12,0.6377
+0.02,raw_20_attrs,RF_vs_RF,within_family,66,0.8285
+0.02,raw_20_attrs,RF_vs_XGBoost,cross_family,12,0.6254

@@ -1,0 +1,145 @@
+{
+  "experiment": "Task_C4_E7_German_Credit_UCI144_RQ1_Generalization",
+  "created_utc": "2026-12-14T05:08:26.974558+00:00",
+  "elapsed_seconds": 112.75,
+  "git_commit": "0ec71cc1dcff90d60971920db385ee90518232d9",
+  "dataset": "german_uci144 (data/raw/german_uci144/german.data)",
+  "dataset_sha256": "b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871",
+  "split_counts": {
+    "train": 640,
+    "validation": 160,
+    "test": 200
+  },
+  "n_encoded_features": 61,
+  "n_raw_attributes": 20,
+  "candidate_pool_size": 73,
+  "best_val_ap": 0.765371,
+  "max_additivity_residual_by_family": {
+    "LR": 0.0,
+    "RF": 2.652667030478284e-08,
+    "XGBoost": 2.6510000159518654e-06
+  },
+  "all_passed_additivity_1e4": true,
+  "results_by_epsilon": {
+    "0.01": {
+      "epsilon": 0.01,
+      "n_models": 6,
+      "by_family": {
+        "LR": 0,
+        "RF": 6,
+        "XGBoost": 0
+      },
+      "val_ap_range": [
+        0.7555,
+        0.7654
+      ],
+      "test_ap_range": [
+        0.5946,
+        0.6223
+      ],
+      "test_auc_range": [
+        0.7925,
+        0.8105
+      ],
+      "predictive_multiplicity": {
+        "denied_by_at_least_one": 72,
+        "unanimously_denied": 39,
+        "decision_ambiguity_count": 33,
+        "decision_ambiguity_rate": 0.165
+      },
+      "encoded_features_k4": {
+        "n_profiles": 72,
+        "n_models": 6,
+        "any_top4_set_disagreement_rate": 0.6528,
+        "any_top1_disagreement_rate": 0.1944,
+        "distinct_reasons_union_mean": 4.8611,
+        "distinct_reasons_union_max": 7,
+        "mean_pairwise_jaccard_all": 0.859,
+        "mean_pairwise_jaccard_within_family": 0.859,
+        "mean_pairwise_jaccard_cross_family": null
+      },
+      "raw_20_attributes_k4_denied_any": {
+        "n_profiles": 72,
+        "n_models": 6,
+        "any_top4_set_disagreement_rate": 0.6667,
+        "any_top1_disagreement_rate": 0.1528,
+        "distinct_reasons_union_mean": 4.9583,
+        "distinct_reasons_union_max": 8,
+        "mean_pairwise_jaccard_all": 0.8424,
+        "mean_pairwise_jaccard_within_family": 0.8424,
+        "mean_pairwise_jaccard_cross_family": null
+      },
+      "raw_20_attributes_k4_unanimously_denied": {
+        "n_profiles": 39,
+        "n_models": 6,
+        "any_top4_set_disagreement_rate": 0.6923,
+        "any_top1_disagreement_rate": 0.1282,
+        "distinct_reasons_union_mean": 4.9744,
+        "distinct_reasons_union_max": 7,
+        "mean_pairwise_jaccard_all": 0.8327,
+        "mean_pairwise_jaccard_within_family": 0.8327,
+        "mean_pairwise_jaccard_cross_family": null
+      }
+    },
+    "0.02": {
+      "epsilon": 0.02,
+      "n_models": 13,
+      "by_family": {
+        "LR": 0,
+        "RF": 12,
+        "XGBoost": 1
+      },
+      "val_ap_range": [
+        0.7475,
+        0.7654
+      ],
+      "test_ap_range": [
+        0.589,
+        0.6257
+      ],
+      "test_auc_range": [
+        0.7874,
+        0.8105
+      ],
+      "predictive_multiplicity": {
+        "denied_by_at_least_one": 94,
+        "unanimously_denied": 34,
+        "decision_ambiguity_count": 60,
+        "decision_ambiguity_rate": 0.3
+      },
+      "encoded_features_k4": {
+        "n_profiles": 94,
+        "n_models": 13,
+        "any_top4_set_disagreement_rate": 0.8723,
+        "any_top1_disagreement_rate": 0.4468,
+        "distinct_reasons_union_mean": 5.8617,
+        "distinct_reasons_union_max": 9,
+        "mean_pairwise_jaccard_all": 0.825,
+        "mean_pairwise_jaccard_within_family": 0.8591,
+        "mean_pairwise_jaccard_cross_family": 0.6377
+      },
+      "raw_20_attributes_k4_denied_any": {
+        "n_profiles": 94,
+        "n_models": 13,
+        "any_top4_set_disagreement_rate": 0.9149,
+        "any_top1_disagreement_rate": 0.2766,
+        "distinct_reasons_union_mean": 5.8936,
+        "distinct_reasons_union_max": 9,
+        "mean_pairwise_jaccard_all": 0.7973,
+        "mean_pairwise_jaccard_within_family": 0.8285,
+        "mean_pairwise_jaccard_cross_family": 0.6254
+      },
+      "raw_20_attributes_k4_unanimously_denied": {
+        "n_profiles": 34,
+        "n_models": 13,
+        "any_top4_set_disagreement_rate": 0.8824,
+        "any_top1_disagreement_rate": 0.2647,
+        "distinct_reasons_union_mean": 5.8529,
+        "distinct_reasons_union_max": 8,
+        "mean_pairwise_jaccard_all": 0.8077,
+        "mean_pairwise_jaccard_within_family": 0.8418,
+        "mean_pairwise_jaccard_cross_family": 0.62
+      }
+    }
+  }
+}
