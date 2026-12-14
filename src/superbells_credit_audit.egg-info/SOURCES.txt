@@ -1,9 +1,11 @@
 README.md
 pyproject.toml
 src/credit_audit/__init__.py
+src/credit_audit/app.py
 src/credit_audit/chain.py
 src/credit_audit/data.py
 src/credit_audit/ml.py
+src/credit_audit/precommit.py
 src/credit_audit/records.py
 src/credit_audit/storage.py
 src/superbells_credit_audit.egg-info/PKG-INFO
@@ -11,4 +13,10 @@ src/superbells_credit_audit.egg-info/SOURCES.txt
 src/superbells_credit_audit.egg-info/dependency_links.txt
 src/superbells_credit_audit.egg-info/requires.txt
 src/superbells_credit_audit.egg-info/top_level.txt
+tests/test_contract.py
+tests/test_e2e.py
+tests/test_german_credit_robustness.py
+tests/test_heloc_shap_sensitivity.py
+tests/test_mvp_ui.py
+tests/test_precommit.py
 tests/test_records.py

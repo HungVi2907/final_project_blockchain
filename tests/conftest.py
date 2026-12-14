@@ -9,7 +9,7 @@ from time import monotonic, sleep
 import pytest
 from web3 import Web3
 
-from credit_audit.chain import compile_registry, deploy
+from credit_audit.chain import compile_v2_registry, deploy
 
 
 @pytest.fixture(scope="session")
@@ -22,7 +22,8 @@ def anvil():
         port = listener.getsockname()[1]
     process = subprocess.Popen(
         [binary, "--host", "127.0.0.1", "--port", str(port), "--chain-id", "31337", "--silent"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     try:
         url = f"http://127.0.0.1:{port}"
@@ -44,8 +45,8 @@ def anvil():
 
 @pytest.fixture(scope="session")
 def compiled_registry():
-    path = Path(__file__).resolve().parents[1] / "contracts/DecisionRegistry.vy"
-    return compile_registry(path)
+    path = Path(__file__).resolve().parents[1] / "contracts" / "PreCommittedDecisionRegistry.vy"
+    return compile_v2_registry(path)
 
 
 @pytest.fixture

@@ -92,7 +92,7 @@ def send_and_measure(w3: Web3, call, sender: str) -> tuple[int, int]:
     return int(receipt.gasUsed), len(HexBytes(tx.input))
 
 
-def measure_hardfork(hardfork: str, legacy_compiled: dict, precommit_compiled: dict) -> list[dict]:
+def measure_hardfork(hardfork: str, legacy_compiled: dict | None, precommit_compiled: dict) -> list[dict]:
     port = free_port()
     rpc_url = f"http://127.0.0.1:{port}"
     proc = start_anvil_wsl(hardfork, port)
@@ -100,7 +100,7 @@ def measure_hardfork(hardfork: str, legacy_compiled: dict, precommit_compiled: d
         w3 = wait_for_rpc(rpc_url, proc)
         admin = w3.eth.accounts[0]
         writer = w3.eth.accounts[1]
-        legacy = deploy(w3, legacy_compiled, admin)
+        legacy = deploy(w3, legacy_compiled, admin) if legacy_compiled is not None else None
         precommit = deploy(w3, precommit_compiled, admin)
 
         rows: list[dict] = []
@@ -117,32 +117,33 @@ def measure_hardfork(hardfork: str, legacy_compiled: dict, precommit_compiled: d
                 "gas_per_decision": round(gas_used / float(batch_size), 4),
             })
 
-        # 1. Legacy DecisionRegistry.vy: register_record, grant_writer, revoke_writer
-        for idx in range(1, SAMPLES + 1):
-            snap = w3.manager.request_blocking("evm_snapshot", [])
-            try:
-                did = digest(f"leg_id:{hardfork}:{idx}")
-                rh = digest(f"leg_rec:{hardfork}:{idx}")
-                mh = digest(f"leg_mod:{hardfork}:{idx}")
-                gas, cbytes = send_and_measure(w3, legacy.functions.register_record(did, rh, mh), admin)
-                assert tuple(legacy.functions.get_record(did).call()) == (rh, mh, True)
-                record_sample("DecisionRegistry", "register_record", 1, idx, gas, cbytes)
-            finally:
-                w3.manager.request_blocking("evm_revert", [snap])
+        # 1. Legacy DecisionRegistry.vy: register_record, grant_writer, revoke_writer (if present)
+        if legacy is not None:
+            for idx in range(1, SAMPLES + 1):
+                snap = w3.manager.request_blocking("evm_snapshot", [])
+                try:
+                    did = digest(f"leg_id:{hardfork}:{idx}")
+                    rh = digest(f"leg_rec:{hardfork}:{idx}")
+                    mh = digest(f"leg_mod:{hardfork}:{idx}")
+                    gas, cbytes = send_and_measure(w3, legacy.functions.register_record(did, rh, mh), admin)
+                    assert tuple(legacy.functions.get_record(did).call()) == (rh, mh, True)
+                    record_sample("DecisionRegistry", "register_record", 1, idx, gas, cbytes)
+                finally:
+                    w3.manager.request_blocking("evm_revert", [snap])
 
-        for idx in range(1, SAMPLES + 1):
-            snap = w3.manager.request_blocking("evm_snapshot", [])
-            try:
-                target_w = w3.eth.accounts[min(idx, 9)]
-                gas, cbytes = send_and_measure(w3, legacy.functions.grant_writer(target_w), admin)
-                assert legacy.functions.writers(target_w).call() is True
-                record_sample("DecisionRegistry", "grant_writer", 1, idx, gas, cbytes)
+            for idx in range(1, SAMPLES + 1):
+                snap = w3.manager.request_blocking("evm_snapshot", [])
+                try:
+                    target_w = w3.eth.accounts[min(idx, 9)]
+                    gas, cbytes = send_and_measure(w3, legacy.functions.grant_writer(target_w), admin)
+                    assert legacy.functions.writers(target_w).call() is True
+                    record_sample("DecisionRegistry", "grant_writer", 1, idx, gas, cbytes)
 
-                gas_rev, cbytes_rev = send_and_measure(w3, legacy.functions.revoke_writer(target_w), admin)
-                assert legacy.functions.writers(target_w).call() is False
-                record_sample("DecisionRegistry", "revoke_writer", 1, idx, gas_rev, cbytes_rev)
-            finally:
-                w3.manager.request_blocking("evm_revert", [snap])
+                    gas_rev, cbytes_rev = send_and_measure(w3, legacy.functions.revoke_writer(target_w), admin)
+                    assert legacy.functions.writers(target_w).call() is False
+                    record_sample("DecisionRegistry", "revoke_writer", 1, idx, gas_rev, cbytes_rev)
+                finally:
+                    w3.manager.request_blocking("evm_revert", [snap])
 
         # 2. New PreCommittedDecisionRegistry.vy: register_config, register_record, register_batch
         for idx in range(1, SAMPLES + 1):
@@ -202,7 +203,7 @@ def measure_hardfork(hardfork: str, legacy_compiled: dict, precommit_compiled: d
 
 def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    legacy_compiled = compile_registry(LEGACY_CONTRACT)
+    legacy_compiled = compile_registry(LEGACY_CONTRACT) if LEGACY_CONTRACT.is_file() else None
     precommit_compiled = compile_registry(PRECOMMIT_CONTRACT)
 
     all_rows: list[dict] = []
@@ -243,9 +244,11 @@ def main() -> None:
             "fee_eth_at_1gwei_per_decision": round(med_per_dec * 1e-9, 9),
         })
 
-    # Reconcile legacy Cancun vs Amsterdam vs Sepolia
-    leg_cancun = next(r["median_gas"] for r in summary_rows if r["hardfork"] == "cancun" and r["contract"] == "DecisionRegistry" and r["operation"] == "register_record")
-    leg_amst = next(r["median_gas"] for r in summary_rows if r["hardfork"] == "amsterdam" and r["contract"] == "DecisionRegistry" and r["operation"] == "register_record")
+    # Reconcile legacy Cancun vs Amsterdam vs Sepolia (when legacy contract was measured)
+    leg_cancun_rows = [r["median_gas"] for r in summary_rows if r["hardfork"] == "cancun" and r["contract"] == "DecisionRegistry" and r["operation"] == "register_record"]
+    leg_amst_rows = [r["median_gas"] for r in summary_rows if r["hardfork"] == "amsterdam" and r["contract"] == "DecisionRegistry" and r["operation"] == "register_record"]
+    leg_cancun = leg_cancun_rows[0] if leg_cancun_rows else None
+    leg_amst = leg_amst_rows[0] if leg_amst_rows else None
 
     summary = {
         "experiment": "Task_C3_E6_Anvil_Gas_Cancun_vs_Amsterdam_and_Merkle_Batching",
@@ -254,13 +257,17 @@ def main() -> None:
         "anvil_version": "1.9.0 (WSL Ubuntu)",
         "vyper_version": "0.4.3",
         "sepolia_reference_gas": SEPOLIA_GAS_REF,
-        "legacy_register_record_reconciliation": {
-            "anvil_cancun_median_gas": leg_cancun,
-            "anvil_amsterdam_median_gas": leg_amst,
-            "sepolia_t5_02_median_gas": SEPOLIA_GAS_REF["register_record"],
-            "amsterdam_over_cancun_ratio": round(leg_amst / leg_cancun, 4),
-            "sepolia_vs_amsterdam_diff_gas": SEPOLIA_GAS_REF["register_record"] - leg_amst,
-        },
+        "legacy_register_record_reconciliation": (
+            {
+                "anvil_cancun_median_gas": leg_cancun,
+                "anvil_amsterdam_median_gas": leg_amst,
+                "sepolia_t5_02_median_gas": SEPOLIA_GAS_REF["register_record"],
+                "amsterdam_over_cancun_ratio": round(leg_amst / leg_cancun, 4),
+                "sepolia_vs_amsterdam_diff_gas": SEPOLIA_GAS_REF["register_record"] - leg_amst,
+            }
+            if leg_cancun and leg_amst
+            else None
+        ),
         "summary_rows": summary_rows,
     }
     (RESULTS_DIR / "e6_gas_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

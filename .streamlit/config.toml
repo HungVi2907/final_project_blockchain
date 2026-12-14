@@ -4,6 +4,9 @@ maxUploadSize = 1
 [client]
 toolbarMode = "minimal"
 
+[browser]
+gatherUsageStats = false
+
 [theme]
 base = "light"
 primaryColor = "#007669"

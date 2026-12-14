@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.build
+.env
+artifacts
+tmp
+results
+*.sqlite3
+*.db
+node_modules

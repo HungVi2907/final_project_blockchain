@@ -27,16 +27,13 @@ Trạng thái đã xác minh dùng xanh lá `#267A52` trên nền `#E0F3E6`. Sai
 - Văn bản chính khoảng `1rem`, nhãn phụ khoảng `0.875rem`. Tiêu đề dùng cỡ chữ co giãn. Dùng chữ số tabular cho xác suất, SHAP và số liệu đối chiếu.
 - Hiển thị `P(Bad)` dưới dạng phần trăm với nhãn mô tả đúng dữ liệu. Đóng góp SHAP có dấu và ghi rõ đơn vị, ví dụ log-odds trong mô hình LR HELOC.
 
-## 4. Thành phần và luồng thao tác
+## 4. Thành phần và luồng thao tác (Pre-Commitment & Merkle Batching)
 
-- **Đầu trang** — Hiển thị Super Bells, tên trang và nguồn hồ sơ đang chọn. Ưu tiên hồ sơ test FICO HELOC bàn giao khi sẵn có. Ghi rõ hồ sơ giả lập, lượt pilot chỉ đọc và mô phỏng ngoại tuyến.
-- **Hồ sơ** — Đặt dataset và schema gần xác suất lớp Bad, rồi hiển thị phiên bản mô hình và giải thích SHAP. Biểu đồ dùng mốc 0 và giá trị có dấu, ưu tiên tối đa 10 đặc trưng có độ lớn tuyệt đối cao nhất. Đặt Decision ID, hai hash off-chain và bản tải JSON canonical trong mục bằng chứng.
-- **Xác minh** — Dùng trường Decision ID có nhãn và nút “Xác minh bản ghi”. Hiển thị trạng thái sau thao tác, kèm thời điểm kiểm tra. Đặt mỗi cặp hash cạnh nhau và ghi khớp hoặc sai lệch. Với kết quả có giao dịch, cho xem mã giao dịch, block, gas và số xác nhận tùy dữ liệu có sẵn.
-- **Nạp JSON để kiểm toán** — Dùng trường tải tệp Streamlit có nhãn và hướng dẫn lấy JSON chuẩn hóa từ tab Hồ sơ. Báo lỗi định dạng cạnh trường tải tệp. Hiển thị Decision ID đọc từ tệp và dùng cùng trạng thái, đối chiếu hash và biên nhận trên tab Xác minh.
-- Khi cấu hình lượt Sepolia, ghi tên mạng trong nguồn tệp, phần đối chiếu hash và biên nhận. Luồng tải tệp Sepolia chỉ đọc cam kết của lượt đã triển khai.
-- **Trạng thái** — Dùng nhãn tiếng Việt bên cạnh mã kỹ thuật. Phân biệt chưa kiểm tra, chờ xác nhận, lỗi kết nối và sai lệch. Khi đổi Decision ID hoặc nguồn hồ sơ, đặt lại kết quả hiển thị nếu ngữ cảnh thay đổi. Gắn nhãn mô phỏng bên cạnh mã trạng thái khi kết quả được tính trong bộ nhớ.
-- **Kết quả nghiên cứu** — Hiển thị AUC pilot và trung bình bảy seed của HELOC. Bảng E3 dùng số đếm phát hiện và cảnh báo sai, kèm gas và thời gian đến biên nhận của đăng ký B2. Ghi rõ mạng và cỡ mẫu. Gắn nhãn kết quả pilot đã lưu và dẫn người dùng đến tab Xác minh để lấy kết quả mới.
-- Dùng nút chính cho hành động ưu tiên của từng khu vực. Dùng nhãn nêu hành động cụ thể. Đặt chi tiết kỹ thuật dưới phần tóm tắt và cho phép sao chép đầy đủ mã định danh hoặc hash.
+- **Đầu trang & Thanh bên** — Hiển thị Super Bells, mạng kết nối (`Ethereum Sepolia`, `Anvil Local`, hoặc `Chưa deploy`), địa chỉ `PreCommittedDecisionRegistry`, trạng thái DB (`Supabase Postgres` hoặc `SQLite Local`) và mục mở khóa `OPERATOR_PIN` cho các thao tác ghi on-chain.
+- **Cấu hình cam kết (`Pre-commit`)** — Hiển thị `config_id`, `config_hash` ($h_{\text{cfg}}$), `model_sha256`, `background_sha256`, `explainer_id`, `shap_seed`, `top_k` và trạng thái đã neo trên chuỗi.
+- **Chấm điểm & Hồ sơ mới** — Hỗ trợ 3 cách nhập 43 đặc trưng FICO HELOC (chọn mẫu test chỉnh sửa, form thủ công gom nhóm, tải CSV/JSON). Hiển thị `P(Bad)`, quyết định, Top-4 lý do và biểu đồ TreeSHAP top-10. Cho phép ghi lẻ (`register_record`) hoặc đưa vào hàng đợi Merkle (`BATCH_PENDING`) khi đã mở khóa PIN, và tải gói kiểm toán JSON.
+- **Gom lô Merkle (`Merkle Batch`)** — Chọn các hồ sơ `BATCH_PENDING`, dựng cây Merkle SHA-256 (`0x00`/`0x01`), gửi 1 giao dịch `register_batch`, lưu `merkle_proof` vào DB và cho tải gói kiểm toán Merkle JSON.
+- **Kiểm toán công khai (`Verify`)** — Mở tự do (không cần PIN). Nạp gói kiểm toán JSON hoặc tra cứu `Decision ID` trong DB, đối chiếu với `get_config` và `verify_record` / `verify_batch_root` + `verify_merkle_proof`, hiển thị `VERIFIED` / `MISMATCH` / `NOT_FOUND` cùng biên nhận giao dịch.
 
 ## 5. Bố cục và bề mặt
 
