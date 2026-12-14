@@ -23,8 +23,14 @@
 - `e7_german_rq1_summary.json`, `e7_german_rq1_pairwise.csv`: Secondary dataset generalization (`german_uci144`, 20 raw attributes).
 - `figures/`: Camera-ready Springer LNNS figures for Phases B & C (`.pdf` & 300-DPI `.png`).
 
+### Extension `E8` — Multi-Dataset Generalization (`RQ1` + `RQ2` across `german_uci144`, `taiwan_uci350`, `givemecredit` via Modal)
+- `e8_multidataset_rq1_rq2_summary.json`: Full JSON summary of `RQ2` for German Credit and `RQ1 + RQ2` (72-model grids, 100% denied cohorts) for Taiwan Credit and Give Me Some Credit.
+- `e8_multidataset_rq1_summary.csv`, `e8_multidataset_rq2_summary.csv`: Flat summary tables for `RQ1` (`eps = 0.01, 0.02`) and `RQ2` TV-budget displacement rates.
+
 ## 2. Exact Commands to Reproduce Each Stage
 
+# Extension E8 (Parallel on Modal: 3x 8-vCPU containers)
+modal run scripts/modal_run_e8.py
 ```powershell
 # Phase A (Milestone G1)
 .\.venv\Scripts\python.exe scripts\run_phase_a_e1_and_datacard.py
@@ -45,4 +51,6 @@
 .\.venv\Scripts\python.exe scripts\run_e7_german_rq1.py
 .\tmp\report_pdf_env\Scripts\python.exe scripts\build_phase_c_figures.py
 .\.venv\Scripts\python.exe scripts\package_phase_c_g3.py
+# Extension E8 (Parallel on Modal: 3x 8-vCPU containers)
+modal run scripts/modal_run_e8.py
 ```

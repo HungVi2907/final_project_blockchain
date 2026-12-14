@@ -1,0 +1,5 @@
+dataset_id,epsilon,n_models,lr,rf,xgb,decision_ambiguity_rate,denied_any_n,denied_any_top4_diff,denied_any_top1_diff,jaccard_within,jaccard_cross,unanimous_n,unanimous_top4_diff
+taiwan_uci350,0.01,52,0,18,34,0.1573,1438,0.9924,0.5974,0.7743,0.6177,730,0.9932
+taiwan_uci350,0.02,54,0,18,36,0.1669,1464,0.9966,0.6141,0.7592,0.6106,713,0.9986
+givemecredit,0.01,32,0,12,20,0.0502,3204,0.7157,0.1966,0.911,0.8395,1697,0.6346
+givemecredit,0.02,50,0,18,32,0.0584,3365,0.8098,0.2746,0.8944,0.8215,1613,0.7278

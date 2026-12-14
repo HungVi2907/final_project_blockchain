@@ -27,6 +27,10 @@ Cheon, S.H., Wernerfelt, A., Friedler, S., Ustun, B.: Feature responsiveness
   {B}, 12 {CFR} 1002.9, notifications. Supplement I, paragraph 9(b)(2) (2026),
   \url{https://www.consumerfinance.gov/rules-policy/regulations/1002/2026-07-21/interp-9/}
 
+\bibitem{gmc2011}
+{Credit Fusion}, Cukierski, W.: Give me some credit. Kaggle Competition Dataset
+  (2011), \url{https://www.kaggle.com/competitions/GiveMeSomeCredit}
+
 \bibitem{ethereum-glamsterdam}
 {Ethereum Foundation Protocol Cluster}: Glamsterdam testnet announcement.
   Ethereum Foundation Blog (2026),
@@ -128,8 +132,15 @@ Slack, D., Hilgard, S., Jia, E., Singh, S., Lakkaraju, H.: Fooling {LIME} and
   \url{https://github.com/HungVi2907/final_project_blockchain/tree/6394e697f51655be7cc839371841a4a2bb72a448}
 
 \bibitem{superbells-v2}
-{Super Bells}: Sepolia v2 deployment manifest.
-  \texttt{deployments/sepolia\_v2.json}, commit \texttt{e03f24b} (2026),
-  \url{https://github.com/HungVi2907/final_project_blockchain/blob/e03f24b/deployments/sepolia_v2.json}
+{Super Bells}: Sepolia pre-committed registry deployment manifest.
+  \texttt{deployments/sepolia\_v2.json}, repository
+  \texttt{final\_project\_blockchain} (2026),
+  \url{https://github.com/HungVi2907/final_project_blockchain/blob/main/deployments/sepolia_v2.json}
+
+\bibitem{yeh2009}
+Yeh, I.C., Lien, C.h.: The comparisons of data mining techniques for the
+  predictive accuracy of probability of default of credit card clients. Expert
+  Systems with Applications  \textbf{36}(2),  2473--2480 (2009).
+  \doi{10.1016/j.eswa.2007.12.020}
 
 \end{thebibliography}
