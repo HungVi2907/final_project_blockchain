@@ -3,7 +3,8 @@ __pycache__/
 .pytest_cache/
 .build/
 .env
-data/
+data/*
+!data/cards/
 !/.agents/skills/*/data/
 artifacts/
 *.db

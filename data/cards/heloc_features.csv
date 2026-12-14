@@ -1,0 +1,44 @@
+feature_index,feature_name,raw_source_column,feature_group,value_type,cheon_actionable,mutability_category,step_direction,mean_full,mean_test,description
+1,ExternalRiskEstimate_geq_40,ExternalRiskEstimate,external_score,binary_0_1,False,immutable,immutable (0),0.9997,0.9991,Proprietary bureau risk estimate threshold; not directly editable by applicant
+2,ExternalRiskEstimate_geq_50,ExternalRiskEstimate,external_score,binary_0_1,False,immutable,immutable (0),0.9959,0.9914,Proprietary bureau risk estimate threshold; not directly editable by applicant
+3,ExternalRiskEstimate_geq_60,ExternalRiskEstimate,external_score,binary_0_1,False,immutable,immutable (0),0.8747,0.8664,Proprietary bureau risk estimate threshold; not directly editable by applicant
+4,ExternalRiskEstimate_geq_70,ExternalRiskEstimate,external_score,binary_0_1,False,immutable,immutable (0),0.527,0.53,Proprietary bureau risk estimate threshold; not directly editable by applicant
+5,ExternalRiskEstimate_geq_80,ExternalRiskEstimate,external_score,binary_0_1,False,immutable,immutable (0),0.2073,0.2106,Proprietary bureau risk estimate threshold; not directly editable by applicant
+6,YearsOfAccountHistory,MSinceOldestTradeOpen,credit_history_length,integer_years,False,immutable,immutable (time-only +1),16.546,16.6096,Rounded years since oldest trade opened; non-actionable at application time
+7,AvgYearsInFile_geq_3,AverageMInFile,credit_history_length,binary_0_1,True,actionable,increase (+1),0.943,0.9469,"Thermometer-encoded average account age (>= 3, 5, 7 years)"
+8,AvgYearsInFile_geq_5,AverageMInFile,credit_history_length,binary_0_1,True,actionable,increase (+1),0.7552,0.7551,"Thermometer-encoded average account age (>= 3, 5, 7 years)"
+9,AvgYearsInFile_geq_7,AverageMInFile,credit_history_length,binary_0_1,True,actionable,increase (+1),0.4118,0.4358,"Thermometer-encoded average account age (>= 3, 5, 7 years)"
+10,MostRecentTradeWithinLastYear,MSinceMostRecentTradeOpen,recent_credit_activity,binary_0_1,True,actionable,mutable (reachability),0.924,0.917,Whether most recent trade opened within 1 or 2 years
+11,MostRecentTradeWithinLast2Years,MSinceMostRecentTradeOpen,recent_credit_activity,binary_0_1,True,actionable,mutable (reachability),0.9863,0.9846,Whether most recent trade opened within 1 or 2 years
+12,AnyDerogatoryComment,MaxDelqEver,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.0712,0.0736,Historical worst delinquency indicator; cannot be erased retroactively
+13,AnyTrade120DaysDelq,MaxDelqEver,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.0318,0.0283,Historical worst delinquency indicator; cannot be erased retroactively
+14,AnyTrade90DaysDelq,MaxDelqEver,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.0325,0.0308,Historical worst delinquency indicator; cannot be erased retroactively
+15,AnyTrade60DaysDelq,MaxDelqEver,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.1029,0.1104,Historical worst delinquency indicator; cannot be erased retroactively
+16,AnyTrade30DaysDelq,MaxDelqEver,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.3066,0.3125,Historical worst delinquency indicator; cannot be erased retroactively
+17,NoDelqEver,MSinceMostRecentDelq == -7,historical_delinquency,binary_0_1,False,immutable,immutable (0),0.455,0.4443,Encoded from special value -7 (no delinquency ever recorded)
+18,YearsSinceLastDelqTrade_leq_1,MSinceMostRecentDelq,recent_delinquency,binary_0_1,True,actionable,decrease (-1),0.455,0.4443,"Thermometer-encoded recency of delinquency (<= 1, 3, 5 years)"
+19,YearsSinceLastDelqTrade_leq_3,MSinceMostRecentDelq,recent_delinquency,binary_0_1,True,actionable,decrease (-1),0.455,0.4443,"Thermometer-encoded recency of delinquency (<= 1, 3, 5 years)"
+20,YearsSinceLastDelqTrade_leq_5,MSinceMostRecentDelq,recent_delinquency,binary_0_1,True,actionable,decrease (-1),0.455,0.4443,"Thermometer-encoded recency of delinquency (<= 1, 3, 5 years)"
+21,NumInstallTrades_geq_2,NumTotalTrades * PercentInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.9577,0.9563,"Installment trade count threshold (>= 2, 3, 5, 7)"
+22,NumInstallTradesWBalance_geq_2,NumInstallTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.906,0.9015,"Active installment trades carrying balance (>= 2, 3, 5, 7); linked to NumInstallTrades"
+23,NumRevolvingTrades_geq_2,NumTotalTrades - NumInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.9866,0.9889,"Revolving trade count threshold (>= 2, 3, 5, 7)"
+24,NumRevolvingTradesWBalance_geq_2,NumRevolvingTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.8846,0.8921,"Active revolving trades carrying balance (>= 2, 3, 5, 7); linked to NumRevolvingTrades"
+25,NumInstallTrades_geq_3,NumTotalTrades * PercentInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.9139,0.9118,"Installment trade count threshold (>= 2, 3, 5, 7)"
+26,NumInstallTradesWBalance_geq_3,NumInstallTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.5312,0.5171,"Active installment trades carrying balance (>= 2, 3, 5, 7); linked to NumInstallTrades"
+27,NumRevolvingTrades_geq_3,NumTotalTrades - NumInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.9716,0.9726,"Revolving trade count threshold (>= 2, 3, 5, 7)"
+28,NumRevolvingTradesWBalance_geq_3,NumRevolvingTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.7248,0.7337,"Active revolving trades carrying balance (>= 2, 3, 5, 7); linked to NumRevolvingTrades"
+29,NumInstallTrades_geq_5,NumTotalTrades * PercentInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.7521,0.7551,"Installment trade count threshold (>= 2, 3, 5, 7)"
+30,NumInstallTradesWBalance_geq_5,NumInstallTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.1212,0.1216,"Active installment trades carrying balance (>= 2, 3, 5, 7); linked to NumInstallTrades"
+31,NumRevolvingTrades_geq_5,NumTotalTrades - NumInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.9201,0.9178,"Revolving trade count threshold (>= 2, 3, 5, 7)"
+32,NumRevolvingTradesWBalance_geq_5,NumRevolvingTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.4115,0.411,"Active revolving trades carrying balance (>= 2, 3, 5, 7); linked to NumRevolvingTrades"
+33,NumInstallTrades_geq_7,NumTotalTrades * PercentInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.5851,0.5908,"Installment trade count threshold (>= 2, 3, 5, 7)"
+34,NumInstallTradesWBalance_geq_7,NumInstallTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.0368,0.0377,"Active installment trades carrying balance (>= 2, 3, 5, 7); linked to NumInstallTrades"
+35,NumRevolvingTrades_geq_7,NumTotalTrades - NumInstallTrades,trade_counts,binary_0_1,True,actionable,decrease (-1),0.8567,0.8664,"Revolving trade count threshold (>= 2, 3, 5, 7)"
+36,NumRevolvingTradesWBalance_geq_7,NumRevolvingTradesWBalance,trade_balances,binary_0_1,True,actionable,decrease (-1),0.2035,0.208,"Active revolving trades carrying balance (>= 2, 3, 5, 7); linked to NumRevolvingTrades"
+37,NetFractionInstallBurden_geq_10,NetFractionInstallBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.9781,0.976,"Installment balance burden threshold (>= 10%, 20%, 50%)"
+38,NetFractionInstallBurden_geq_20,NetFractionInstallBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.9492,0.9478,"Installment balance burden threshold (>= 10%, 20%, 50%)"
+39,NetFractionInstallBurden_geq_50,NetFractionInstallBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.7874,0.7748,"Installment balance burden threshold (>= 10%, 20%, 50%)"
+40,NetFractionRevolvingBurden_geq_10,NetFractionRevolvingBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.797,0.7937,"Revolving credit utilization threshold (>= 10%, 20%, 50%)"
+41,NetFractionRevolvingBurden_geq_20,NetFractionRevolvingBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.6669,0.6592,"Revolving credit utilization threshold (>= 10%, 20%, 50%)"
+42,NetFractionRevolvingBurden_geq_50,NetFractionRevolvingBurden,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.3405,0.3459,"Revolving credit utilization threshold (>= 10%, 20%, 50%)"
+43,NumBank2NatlTradesWHighUtilizationGeq2,NumBank2NatlTradesWHighUtilization,utilization_burden,binary_0_1,True,actionable,decrease (-1),0.2968,0.2988,At least 2 bank/national trades with high utilization
