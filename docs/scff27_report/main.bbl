@@ -1,0 +1,135 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{aivodji2019}
+Aivodji, U., Arai, H., Fortineau, O., Gambs, S., Hara, S., Tapp, A.:
+  Fairwashing: The risk of rationalization. In: Proceedings of the 36th
+  International Conference on Machine Learning. Proceedings of Machine Learning
+  Research, vol.~97, pp. 161--170. PMLR (2019),
+  \url{https://proceedings.mlr.press/v97/aivodji19a.html}
+
+\bibitem{black2022}
+Black, E., Raghavan, M., Barocas, S.: Model multiplicity: Opportunities,
+  concerns, and solutions. In: Proceedings of the 2022 ACM Conference on
+  Fairness, Accountability, and Transparency. pp. 850--863. ACM (2022).
+  \doi{10.1145/3531146.3533149}
+
+\bibitem{cheon2025}
+Cheon, S.H., Wernerfelt, A., Friedler, S., Ustun, B.: Feature responsiveness
+  scores: Model-agnostic explanations for recourse. In: International
+  Conference on Learning Representations (2025),
+  \url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/6662eaf34893d9827ddf60c29e9ad6af-Abstract-Conference.html}
+
+\bibitem{cfpb-regb}
+{Consumer Financial Protection Bureau}: Official interpretation of regulation
+  {B}, 12 {CFR} 1002.9, notifications. Supplement I, paragraph 9(b)(2) (2026),
+  \url{https://www.consumerfinance.gov/rules-policy/regulations/1002/2026-07-21/interp-9/}
+
+\bibitem{ethereum-glamsterdam}
+{Ethereum Foundation Protocol Cluster}: Glamsterdam testnet announcement.
+  Ethereum Foundation Blog (2026),
+  \url{https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement}
+
+\bibitem{eu-ai-act}
+{European Parliament and Council of the European Union}: Regulation ({EU})
+  2024/1689 ({Artificial Intelligence Act}). Official Journal of the European
+  Union, Annex III(5)(b) (2024),
+  \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj}
+
+\bibitem{eu-omnibus}
+{European Parliament and Council of the European Union}: Regulation ({EU})
+  2026/1744 ({Digital Omnibus on AI}). Official Journal of the European Union,
+  Art. 1(40) (2026), \url{https://eur-lex.europa.eu/eli/reg/2026/1744/oj}
+
+\bibitem{fisher2019}
+Fisher, A., Rudin, C., Dominici, F.: All models are wrong, but many are useful:
+  Learning a variable's importance by studying an entire class of prediction
+  models simultaneously. Journal of Machine Learning Research
+  \textbf{20}(177),  1--81 (2019),
+  \url{https://jmlr.org/papers/v20/18-760.html}
+
+\bibitem{german-uci}
+Hofmann, H.: Statlog ({German Credit Data}). Dataset, UCI Machine Learning
+  Repository (1994). \doi{10.24432/C5NC77}
+
+\bibitem{hwang2026}
+Hwang, H., Lee, S., Rosenblatt, L., Whang, S.E., Stoyanovich, J.: Explanation
+  multiplicity in {SHAP}: Characterization and assessment. arXiv:2601.12654, v3
+  (2026). \doi{10.48550/arXiv.2601.12654}
+
+\bibitem{krishna2024}
+Krishna, S., Han, T., Gu, A., Wu, S., Jabbari, S., Lakkaraju, H.: The
+  disagreement problem in explainable machine learning: A practitioner's
+  perspective. Transactions on Machine Learning Research  (2024),
+  \url{https://openreview.net/forum?id=jESY2WTZCe}
+
+\bibitem{laberge2023}
+Laberge, G., A{\"i}vodji, U., Hara, S., Marchand, M., Khomh, F.: Fool {SHAP}
+  with stealthily biased sampling. In: International Conference on Learning
+  Representations (2023), \url{https://openreview.net/forum?id=J4mJjotSauh}
+
+\bibitem{liang2017}
+Liang, X., Shetty, S., Tosh, D., Kamhoua, C., Kwiat, K., Njilla, L.:
+  {ProvChain}: A blockchain-based data provenance architecture in cloud
+  environment with enhanced privacy and availability. In: 2017 17th IEEE/ACM
+  International Symposium on Cluster, Cloud and Grid Computing. pp. 468--477
+  (2017). \doi{10.1109/CCGRID.2017.8}
+
+\bibitem{lundberg2020}
+Lundberg, S.M., Erion, G., Chen, H., DeGrave, A., Prutkin, J.M., Nair, B.,
+  Katz, R., Himmelfarb, J., Bansal, N., Lee, S.I.: From local explanations to
+  global understanding with explainable {AI} for trees. Nature Machine
+  Intelligence  \textbf{2}(1),  56--67 (2020). \doi{10.1038/s42256-019-0138-9}
+
+\bibitem{lundberg2017}
+Lundberg, S.M., Lee, S.I.: A unified approach to interpreting model
+  predictions. In: Advances in Neural Information Processing Systems. vol.~30,
+  pp. 4768--4777 (2017),
+  \url{https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html}
+
+\bibitem{marx2020}
+Marx, C., Calmon, F., Ustun, B.: Predictive multiplicity in classification. In:
+  Proceedings of the 37th International Conference on Machine Learning.
+  Proceedings of Machine Learning Research, vol.~119, pp. 6765--6774. PMLR
+  (2020), \url{https://proceedings.mlr.press/v119/marx20a.html}
+
+\bibitem{merkle1988}
+Merkle, R.C.: A digital signature based on a conventional encryption function.
+  In: Advances in Cryptology --- CRYPTO '87. Lecture Notes in Computer Science,
+  vol.~293, pp. 369--378. Springer (1988). \doi{10.1007/3-540-48184-2_32}
+
+\bibitem{nist-shs}
+{National Institute of Standards and Technology}: Secure hash standard ({SHS}).
+  Tech. Rep. FIPS PUB 180-4, National Institute of Standards and Technology
+  (2015). \doi{10.6028/NIST.FIPS.180-4}
+
+\bibitem{sachan2025}
+Sachan, S., Fickett, D.S.: {DeFi TrustBoost}: Blockchain and {AI} for
+  trustworthy decentralized financial decisions. arXiv:2512.00142 (2025).
+  \doi{10.48550/arXiv.2512.00142}
+
+\bibitem{silva-eip8037}
+Silva, M., Perez, C., Brouwer, J., Dietrichs, A., Rozmej, {\L}., Elowsson, A.,
+  D'Amato, F., Rakita, D., Bylica, P., Taylor-Brown, S., Rong, G.: {EIP}-8037:
+  State creation gas cost increase. Ethereum Improvement Proposals (2025),
+  \url{https://eips.ethereum.org/EIPS/eip-8037}
+
+\bibitem{slack2020}
+Slack, D., Hilgard, S., Jia, E., Singh, S., Lakkaraju, H.: Fooling {LIME} and
+  {SHAP}: Adversarial attacks on post hoc explanation methods. In: Proceedings
+  of the AAAI/ACM Conference on AI, Ethics, and Society. pp. 180--186. ACM
+  (2020). \doi{10.1145/3375627.3375830}
+
+\bibitem{superbells-archive}
+{Super Bells}: Credit audit prototype and experiment archive. Source and data
+  repository, commit \texttt{6394e69} (2026),
+  \url{https://github.com/HungVi2907/final_project_blockchain/tree/6394e697f51655be7cc839371841a4a2bb72a448}
+
+\bibitem{superbells-v2}
+{Super Bells}: Sepolia v2 deployment manifest.
+  \texttt{deployments/sepolia\_v2.json}, commit \texttt{e03f24b} (2026),
+  \url{https://github.com/HungVi2907/final_project_blockchain/blob/e03f24b/deployments/sepolia_v2.json}
+
+\end{thebibliography}

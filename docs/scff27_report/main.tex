@@ -1,0 +1,196 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\begin{document}
+\title{Which Reason Do You Get? Measuring and Pre-Committing Credit-Denial Explanations under the Rashomon Effect\thanks{Internal review draft. The author list follows the Super Bells project report and remains subject to author approval.}}
+\titlerunning{Pre-Committing Credit-Denial Explanations}
+\author{Tran Hung Vi \and Pham Quoc Vinh \and Le Tu Nhan \and Tran Dinh Duy \and Tran Quoc Hai \and Nguyen Van Nguyen}
+\authorrunning{T. H. Vi et al.}
+\institute{Faculty of Information Systems, University of Information Technology, Vietnam National University Ho Chi Minh City, Vietnam}
+\maketitle
+
+\begin{abstract}
+Credit models with similar validation performance can agree on a denial while ranking different features as its reasons. We measure this variation in an archived FICO HELOC experiment spanning logistic regression, random forests, and XGBoost. Across three validation average-precision tolerances, four-feature sets differed for 96.04--99.19\% of profiles denied by at least one candidate and for 98.53--99.70\% of unanimously denied profiles. A fixed XGBoost model also changed its four-feature set with different SHAP backgrounds. At a total variation budget of 0.10, one historical feature was displaced in 28.23\% of eligible profiles with profile-specific backgrounds and 10.77\% with a single background selected on validation data. We implement a registry for pre-committing configurations and anchoring Merkle roots. Under Amsterdam rules in Anvil, a 1,024-record root write used 453.25 gas per decision. A separate legacy-contract comparison reproduced the Sepolia median of 351,367 gas per write. The estimates describe the archived run and its signed-attribution ranking rule.
+\keywords{Credit scoring \and Rashomon sets \and SHAP \and Merkle batching}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Models with similar credit-scoring performance can disagree over who is denied, or agree on a denial while highlighting different features. The second case matters for audit because discretion over which model or explanation configuration to use can affect the reasons presented to a particular applicant.
+
+In the United States, Regulation B calls for specific principal reasons when those reasons are disclosed in an adverse-action notice. We use four as a comparison convention, informed by the official interpretation~\cite{cfpb-regb}. The EU AI Act classifies most AI systems for assessing an individual's creditworthiness or credit score as high-risk, with an exception for fraud detection. The amended Article~113 sets 2 December 2027 as the application date of the relevant Chapter~III provisions for Annex~III systems~\cite{eu-ai-act,eu-omnibus}.
+
+\textbf{RQ1} measures decision and attribution disagreement among models within a tolerance of the best observed validation average precision (AP). \textbf{RQ2} measures sensitivity to the SHAP background and repeated runs for a fixed model, including how often a selected feature can be displaced. \textbf{RQ3} specifies which choices an on-chain pre-commitment restricts, and measures the gas cost of individual and batch writes. The contributions are the applicant-level comparison, the fixed-model sensitivity study, and a configuration registry with a controlled gas benchmark.
+
+\section{Related Work}\label{sec:related}
+
+\paragraph{Model multiplicity.}
+Fisher et al.\ study variation in variable importance across well-performing models~\cite{fisher2019}. Marx et al.\ quantify how often competing classifiers disagree on individual predictions~\cite{marx2020}. Black et al.\ discuss the effects of such model choices on people~\cite{black2022}. We also compare feature sets for profiles with the same denial outcome.
+
+\paragraph{Disagreement in explanations.}
+SHAP assigns feature contributions to individual predictions, and TreeSHAP applies the method to tree models~\cite{lundberg2017,lundberg2020}. Krishna et al.\ compare explanation methods using rank- and set-based criteria~\cite{krishna2024}. Hwang et al.\ study SHAP differences across reruns and compressed backgrounds~\cite{hwang2026}. Cheon et al.\ study recourse~\cite{cheon2025}. We use their HELOC preparation to study variation in feature rankings.
+
+\paragraph{Explanation selection and manipulation.}
+A\"ivodji et al.\ study explanations that mask unfair predictions~\cite{aivodji2019}, and Slack et al.\ show that a constructed predictor can mislead perturbation-based explainers~\cite{slack2020}. Laberge et al.\ show that biased background sampling changes SHAP for a fixed predictor~\cite{laberge2023}. We compare displacement of selected features under profile-specific and common backgrounds.
+
+\paragraph{Blockchain provenance and audit.}
+ProvChain records data provenance for later verification~\cite{liang2017}. Sachan and Fickett propose on- and off-chain records for auditing financial AI decisions~\cite{sachan2025}. We focus on the timing of the configuration commitment relative to scoring.
+
+\section{Setting and Threat Model}\label{sec:setting}
+
+\subsection{Data and candidate models}
+
+Cheon et al.'s processed FICO HELOC benchmark has 5,842 profiles and 43 encoded features~\cite{cheon2025}. We retain fold 5 of \texttt{K05N01} for testing, yielding 3,739 training, 935 validation, and 1,168 test profiles. The adverse outcome is \texttt{Bad = 1}. A \emph{denial} in this paper is a positive classification at a model's threshold.
+
+The empirical candidate set \(\mathcal M\) includes logistic regression (LR), random forest (RF), and XGBoost (XGB) with different hyperparameters and seeds. Each model has a threshold set by validation F1 for \texttt{Bad}. Let \(A_{\mathrm{val}}(m)\) be validation AP. The analyzed set is
+\begin{equation}
+  \mathcal R_{\varepsilon}=
+  \left\{m\in\mathcal M:
+  \max_{m'\in\mathcal M} A_{\mathrm{val}}(m')-
+  A_{\mathrm{val}}(m)\leq\varepsilon\right\},
+  \qquad \varepsilon\in\{0.005,0.010,0.020\}.
+  \label{eq:rashomon}
+\end{equation}
+The set depends on the search grid and development split. A sensitivity control assigns each model's 750 highest-risk test profiles to its denial group, holding the group size fixed while comparing its membership. This control is descriptive.
+
+\subsection{Explanation and audit assumptions}
+
+For RQ1, all models share a 100-row training background. LR uses linear attributions in log-odds. RF and XGB use interventional TreeSHAP in probability and raw-margin space, respectively. We compare ranks and sets oriented toward \texttt{Bad}. The archived code sorts signed contributions in descending order, breaks ties by feature name, and retains \(k\) entries. A set can contain zero or negative contributions when fewer than \(k\) are positive. We call these \emph{top-ranked attribution sets}. A companion analysis ranks 14 concepts after summing related encodings.
+
+We distinguish global selection before an epoch, profile-specific selection after seeing an applicant, and modification of a stored record after scoring. The protocol assumes an authorized registry, one declared configuration per epoch, and a commitment made before scoring. The auditor needs access to the artifacts to check their digests and evidence from the scoring process to establish when and how the artifacts were used.
+
+\section{Explanation Disagreement under Multiplicity}\label{sec:results}
+
+\subsection{RQ1: Variation across models}
+
+The archive contains 123 candidate fits. It removes one recorded duplicate in the LR candidates before computing disagreement. At the three tolerances in Eq.~\ref{eq:rashomon}, the archived sets contain 30, 72, and 106 unique fits. Among the three locked baselines, XGB was selected by validation AP. Held-out AP was 0.7990 for LR, 0.7981 for RF, and 0.7995 for XGB. The paired 95\% test intervals for XGB's differences from LR and RF include zero for AP and ROC AUC. These comparisons establish the resolution of the test evidence for those baselines.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/multiplicity.pdf}
+  \Description{Two panels compare three validation AP tolerances. Decision ambiguity rises from 21.58 to 27.48 percent with validation F1 thresholds, and from 12.93 to 18.24 percent with a matched denial count. Top-four disagreement rises from 96.04 to 99.19 percent for denied-by-any and from 98.53 to 99.70 percent for unanimous denials. The right panel shows 95 percent bootstrap intervals.}
+  \caption{HELOC model multiplicity by validation AP tolerance. (a) Decision ambiguity among all 1,168 test profiles, first with validation-derived thresholds and then with a matched denial count of 750 per model. (b) Profiles with at least two different four-feature sets, using validation-derived thresholds. Bars show 95\% percentile bootstrap intervals over profiles conditional on the archived fits.}
+  \label{fig:multiplicity}
+\end{figure}
+
+Decision ambiguity rose from 21.58\% to 27.48\% as tolerance increased. It rose from 12.93\% to 18.24\% when holding the denial count fixed (Fig.~\ref{fig:multiplicity}a).
+
+\begin{table}[!t]
+  \centering
+  \caption{Archived four-feature set disagreement on HELOC at validation-F1 thresholds. A profile contributes one disagreement if two models differ in set membership. Both columns compare the rankings across the entire model set. Every model denies each profile in the unanimous column.}
+  \label{tab:disagree}
+  \begin{tabular}{@{}rrcc@{}}
+    \toprule
+    AP tolerance & Fits & Denied by any model & Denied by all models \\
+    \midrule
+    0.005 & 30  & 897/934 (96.04\%) & 672/682 (98.53\%) \\
+    0.010 & 72  & 948/968 (97.93\%) & 669/676 (98.96\%) \\
+    0.020 & 106 & 979/987 (99.19\%) & 664/666 (99.70\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:disagree} and Fig.~\ref{fig:multiplicity}b compare both profiles denied by any model, including rankings from approving models, and unanimous denials. At \(\varepsilon=0.020\), 664 of 666 unanimously denied profiles had different sets. For that cohort, mean pairwise Jaccard similarity was 0.813 within families and 0.606 across families. The union of each profile's four-feature sets averaged 7.77 features and reached 13. At the concept level, 98.58\% of profiles denied by any model had different four-concept sets.
+
+The intervals use 2,000 profile resamples within each cohort. For the largest set, the 95\% interval is 98.58--99.70\% for any denial and 99.25--100\% for unanimous denial. They are conditional on the archived fits.
+
+\subsection{RQ2: Variation within the fixed XGBoost model}
+
+We apply interventional TreeSHAP to 750 profiles denied by the locked XGB model. Relative to the fixed 100-row background, random backgrounds of 25, 50, 100, and 200 rows change the four-feature set for a mean of 15.91\%, 11.47\%, 6.19\%, and 3.62\% of profiles across 10 draws per size (Fig.~\ref{fig:backgrounds}a). The full Good-label background changes 19.87\%, and five 100-row Bad-label samples average 33.84\%. The groups use historical labels. The 50- and 100-centroid \(k\)-means stress tests change 99.87\% and 99.33\%, respectively. Centroids can assign fractional values to binary features. Five permutation-explainer runs with a fixed background and 250 evaluations showed no set changes across runs on the 100 denied profiles tested.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/backgrounds.pdf}
+  \Description{Random backgrounds of 25, 50, 100, and 200 rows change 15.9, 11.5, 6.2, and 3.6 percent of four-feature sets. For NoDelqEver, the per-profile selection curve is higher than the common selection curve at smaller budgets. Both displace the feature for all eligible profiles at budgets of 0.50 and 1.00.}
+  \caption{Background sensitivity for locked XGBoost. (a) Mean share of 750 denied profiles that change their four-feature set relative to the locked 100-row reference. (b) Share of the 418 denied profiles with \texttt{NoDelqEver} in their baseline set for which the feature is displaced, using either per-profile weights or one set of weights chosen on validation data.}
+  \label{fig:backgrounds}
+\end{figure}
+
+The targeted study starts from uniform weights over 300 observed training profiles. Deviation is total variation (TV), \(\tfrac{1}{2}\sum_i |w_i-1/300|\). Displacement means an eligible feature leaves the four-feature set in a profile where it was originally present. One regime selects weights per test profile. The other selects one vector on validation data per target and budget. Selection of targets from test rankings makes this analysis exploratory.
+
+At TV~0.10, \texttt{NoDelqEver} was displaced in 118 of 418 profiles (28.23\%) with profile-specific weights and 45 of 418 (10.77\%) with global weights, a difference of 17.46 percentage points (Fig.~\ref{fig:backgrounds}b). The indicator for an external risk estimate of at least 80 was displaced in 186 of 405 (45.93\%) versus 121 of 405 (29.88\%), a difference of 16.05 points. A large budget can make the global regime effective as well. At TV~0.50, global weights displaced the grouped external risk estimate in 393 of the 549 eligible profiles (71.58\%). Pre-committing one background limits the ability to tailor it to an individual. The chosen background still shapes the explanation.
+
+\section{On-Chain Pre-Commitment and Batch Cost}\label{sec:protocol}
+
+\subsection{RQ3: Binding the configuration and the record}
+
+The registry stores a configuration identifier and the hash of canonical JSON containing the configuration-file, model and background digests, explainer identifier, seed, and \(k\) (Fig.~\ref{fig:protocol}). Both write paths require a registered, immutable configuration entry. An individual write binds a decision identifier to a record digest. A batch write stores a root and its declared size.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/protocol.pdf}
+  \Description{Three stages proceed left to right. Register the configuration ID and hash, score off-chain and anchor a record hash or batch root, then verify the record, configuration and proof. Profiles, explanation artifacts and inclusion proofs remain off-chain.}
+  \caption{Intended audit sequence. Under the single-configuration-per-epoch policy, the authorized operator commits before scoring. The auditor verifies the record and configuration, and checks an inclusion proof when the commitment is a batch root.}
+  \label{fig:protocol}
+\end{figure}
+
+We use a Merkle tree~\cite{merkle1988} with SHA-256~\cite{nist-shs}. The implemented leaf and parent digests are
+\begin{equation}
+  \begin{aligned}
+    \ell_i &= H(\mathtt{0x00}\,\Vert\, d_i\,\Vert\,h_{r,i}\,\Vert\,h_{\mathrm{cfg}}),\\
+    p &= H(\mathtt{0x01}\,\Vert\, \ell_{\mathrm{left}}\,\Vert\,\ell_{\mathrm{right}}),
+  \end{aligned}
+\end{equation}
+where \(d_i\) is the decision identifier, \(h_{r,i}\) is the canonical record digest, and the second expression applies recursively to children of an internal node. Each identifier or digest concatenated in a leaf is 32 bytes. The distinct prefixes separate leaf and internal-node hashes. The implementation duplicates the last child on an odd-length level and verifies the path off-chain using ordered sibling digests. Only the resulting root is written for a batch.
+
+One configuration per epoch prevents profile-specific substitution under the stated auditor assumptions. The E5 reduction to one admissible configuration follows from that policy. The contract permits multiple configuration identifiers and provides ordering evidence for transactions. The operator retains the initial global choice, whose effect the RQ2 global regime illustrates.
+
+An off-chain audit flagged all 24 weighted scenarios across four targets and six budgets using effective sample size or standardized mean shift. Its test set provides no false-alarm estimate on clean backgrounds. The Sepolia V2 manifest records an initial configuration registration~\cite{superbells-v2}. The gas comparison uses Anvil batch writes and Sepolia receipts from the legacy registry.
+
+\subsection{Gas under Cancun and Amsterdam}
+
+We measured 10 successful transactions per operation in Anvil 1.9.0 under each fork, with the registries compiled using Vyper 0.4.3. Snapshot restoration controls the state before repeated writes. EIP-8037 describes the change to state-creation gas accounting, and the Ethereum Foundation lists it in the Glamsterdam Sepolia upgrade~\cite{silva-eip8037,ethereum-glamsterdam}. For the same legacy operation, Anvil measured a median of 93,507 gas under Cancun and 351,367 under Amsterdam. The latter equals the median of the 30 historical Sepolia registration receipts from the two T5-02 windows. That agreement refers to the measured operation and bytecode.
+
+\begin{table}[tb]
+  \centering
+  \caption{Median Anvil gas per decision. The main values exclude one-time configuration registration. The two right-hand columns show the result after charging one configuration registration to each batch. The legacy Sepolia comparison uses individual writes and a different registry.}
+  \label{tab:gas}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Record or root only} & \multicolumn{2}{c}{With configuration} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Write & Cancun & Amsterdam & Cancun & Amsterdam \\
+    \midrule
+    Legacy record & 93,507 & 351,367 & -- & -- \\
+    V2 record & 95,820 & 353,638 & -- & -- \\
+    V2 root, 1 decision & 118,381 & 464,125 & 188,976 & 704,660 \\
+    V2 root, 16 decisions & 7,398.81 & 29,007.81 & 11,811 & 44,041.25 \\
+    V2 root, 128 decisions & 924.85 & 3,625.98 & 1,476.38 & 5,505.16 \\
+    V2 root, 1,024 decisions & 115.61 & 453.25 & 184.55 & 688.14 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Under Amsterdam, the V2 registry used 353,638 gas for an individual record and 464,125 gas for the median root write at every measured batch size (Table~\ref{tab:gas}). With 1,024 records, that corresponds to 453.25 gas per decision for the root alone, about a 780-fold reduction relative to individual V2 writes on the same fork. If a new configuration costing 240,535 gas is charged to that batch, the effective cost is 688.14 gas per decision. These are transaction-gas measurements. Off-chain proof generation and distribution, record storage, and the delay while assembling a batch fall outside the cost measure.
+
+\section{Discussion, Limitations, and Conclusion}\label{sec:discussion}
+
+A configuration commitment lets an auditor check disclosed artifacts against a declared policy. Accuracy, legality, recourse, and fairness require separate evidence. As an integrity sanity check in the legacy registry experiment, the anchored system detected 200 of 200 test alterations with zero false alerts on originals, while each editable-store control detected 0 of 200 alterations.
+
+\paragraph{German Credit extension.}
+We repeat the descriptive comparison on the public Statlog German Credit dataset~\cite{german-uci}, with 640 training, 160 validation, and 200 test profiles. The analysis aggregates encoded attributions back to the 20 original attributes. At \(\varepsilon=0.010\), 48 of 72 test profiles denied by any candidate had different four-attribute sets, using six RF fits. At \(\varepsilon=0.020\), 86 of 94 did, using 12 RF fits and one XGB fit. This suggests the phenomenon also occurs in this second cohort, with less family diversity than in HELOC.
+
+\paragraph{Limitations.}
+The HELOC experiment uses one test fold and a finite candidate search. Identical encoded vectors across the training and test files motivate a grouped-split check. A follow-up should test a strictly positive attribution rule with explicit treatment of short sets. Larger model sets allow more disagreement, so we report model counts and pairwise similarity alongside set-level rates.
+
+Reruns with the current dependencies and with an archived training environment each yielded different Rashomon memberships. The reported percentages describe the archived fits. End-to-end regeneration of the archived cohort remains pending. The targeted background results apply to the selected features and pool tested.
+
+\paragraph{Conclusion.}
+In the archived experiment, agreement on credit denial coexisted with substantial variation in which features ranked highest. Fixing a model left room for explanation variation through its background. A single pre-committed configuration per epoch makes that source of discretion auditable under the stated assumptions, and Merkle batching reduced the measured on-chain write cost per decision in both local fork settings.
+
+\paragraph{Code and evidence availability.}
+The data card, experiment scripts, and per-profile or per-transaction evidence are indexed in the archived Super Bells repository~\cite{superbells-archive}. The report source includes a result-to-file map with the exact repository revisions and the locations of archived tables and primary reference records.
+
+\begin{credits}
+\subsubsection{Disclosure of Interests.} Author confirmation is pending in this internal review draft.
+\subsubsection{Declaration of Generative AI Use.}
+OpenAI Codex assisted with drafting, citation checks, figure generation, and LaTeX preparation. Author review and approval of the manuscript and this declaration are pending.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
