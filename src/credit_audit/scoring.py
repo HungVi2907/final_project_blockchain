@@ -103,12 +103,18 @@ def load_feature_specs() -> list[FeatureSpec]:
 def get_v2_config_spec() -> V2ConfigSpec:
     manifest = load_manifest()
     model_sha = sha256(MODEL_PATH.read_bytes()).hexdigest()
-    bg_sha = sha256(BACKGROUND_PATH.read_bytes()).hexdigest()
+    bg_bytes = BACKGROUND_PATH.read_bytes()
+    bg_sha = sha256(bg_bytes).hexdigest()
+    if bg_sha != EXPECTED_BACKGROUND_SHA256:
+        # Git checkout on Linux may convert CRLF -> LF; verify canonical CRLF bytes.
+        crlf_sha = sha256(bg_bytes.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
+        if crlf_sha == EXPECTED_BACKGROUND_SHA256:
+            bg_sha = EXPECTED_BACKGROUND_SHA256
     if model_sha != EXPECTED_MODEL_SHA256:
         raise ValueError(f"XGB model checksum mismatch: {model_sha}")
     if bg_sha != EXPECTED_BACKGROUND_SHA256:
         raise ValueError(f"Background checksum mismatch: {bg_sha}")
-    cfg_sha = sha256(CONFIG_YAML_PATH.read_bytes()).hexdigest()
+    cfg_sha = sha256(CONFIG_YAML_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     cfg_hash_bytes = precommit_config_hash(
         config_sha256=cfg_sha,
         model_sha256=model_sha,
