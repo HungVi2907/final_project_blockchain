@@ -52,21 +52,22 @@ Duplicate a single application card into two paths. Both end in a `Denied` badge
 
 **Visual**
 
-Use four dataset cards. Give HELOC the largest card and place the other three next to it for comparison. Under HELOC, show a segmented split bar with direct labels.
+Use the comparison table as the main visual and highlight the HELOC row. The same editable table is on slide 3 of the revised PowerPoint.
 
 **On screen**
 
-`FICO HELOC · 5,842 profiles · 43 encoded features`
-
-`German Credit · 1,000` · `Taiwan Credit Card Default · 30,000` · `Give Me Some Credit · 150,000`
-
-`HELOC split · 3,739 train → 935 validation → 1,168 test`
+| Dataset and role | What it measures | Profiles | Train / Val / Test | Features | Bad rate |
+| --- | --- | ---: | --- | ---: | ---: |
+| FICO HELOC (primary) | Risk on home equity credit lines | 5,842 | 3,739 / 935 / 1,168 | 43 encoded | 53.3% |
+| Statlog German Credit (additional) | Good or bad credit risk | 1,000 | 640 / 160 / 200 | 20 raw | 30.0% |
+| Taiwan Credit Card Default (additional) | Next-month card payment default | 30,000 | 21,000 / 4,500 / 4,500 | 23 | 22.1% |
+| Give Me Some Credit (additional) | Serious delinquency within 2 years | 150,000 | 96,000 / 24,000 / 30,000 | 10 raw | 6.7% |
 
 Source: Report §3.1 and Table 1.
 
 **Speaker notes**
 
-?Before comparing explanations, let?s look at the data. Our main example is FICO HELOC, a home equity line of credit benchmark with 5,842 profiles and 43 encoded features. These features describe aspects of a credit profile such as its history and delinquency. We also use three public credit benchmarks to see whether the pattern extends beyond HELOC. For HELOC, we train on 3,739 profiles, choose models and thresholds on validation data, and evaluate on 1,168 held-out profiles. The positive class, labelled Bad, represents adverse credit risk. A denial in this study means the model predicts that class at its classification threshold.?
+?Before comparing explanations, let?s look at the data. Our main example is FICO HELOC, a home equity line of credit benchmark with 5,842 profiles and 43 encoded features. These features describe aspects of a credit profile such as its history and delinquency. HELOC is also the dataset used in the scoring demo. We use the other three as additional benchmarks to test whether model disagreement and SHAP background sensitivity appear in other credit settings. German Credit gives us a smaller, mixed-attribute benchmark. Taiwan tests next-month credit card default. Give Me Some Credit tests the pattern at a larger scale with a lower adverse-outcome rate. For HELOC, we train on 3,739 profiles, choose models and thresholds on validation data, and evaluate on 1,168 held-out profiles. The positive class, labelled Bad, represents adverse credit risk. A denial in this study means the model predicts that class at its classification threshold.?
 
 **Transition**
 
