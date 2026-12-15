@@ -125,26 +125,38 @@ def plot_backgrounds():
 
 
 def draw_protocol():
-    fig, ax = plt.subplots(figsize=(WIDTH, 1.72))
+    fig, ax = plt.subplots(figsize=(WIDTH, 1.78))
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.axis("off")
+
+    ax.text(.025, .945, "OFF-CHAIN WORKFLOW", fontsize=8, fontweight="bold", color="#005b4a")
+    ax.text(.025, .007, "ON-CHAIN EVIDENCE", fontsize=8, fontweight="bold", color=BLUE)
     stages = [
-        (.017, "Commit", "Register the config ID\nand hash"),
-        (.354, "Score and anchor", "Score off-chain.\nAnchor a hash or root."),
-        (.691, "Verify", "Check the record,\nconfig and proof."),
+        (.026, "Prepare policy", "Model and explainer\nconfiguration", "Configuration\nID + digest"),
+        (.366, "Score and explain", "XGBoost, TreeSHAP\nand canonical record", "Record digest\nor batch root"),
+        (.706, "Verify record", "Recompute hash and\ncheck proof for batch", "Read registry\ncommitments"),
     ]
-    for x, title, detail in stages:
-        box = FancyBboxPatch((x, .36), .292, .54, boxstyle="round,pad=0.004,rounding_size=0.018",
-                             facecolor="#f3f6fa", edgecolor=BLUE, linewidth=1)
-        ax.add_patch(box)
-        ax.text(x + .146, .78, title, fontsize=9, fontweight="bold", ha="center", va="center")
-        ax.text(x + .146, .555, detail, fontsize=8.2, ha="center", va="center", linespacing=1.35)
-    for start, stop in ((.312, .349), (.649, .686)):
-        ax.annotate("", xy=(stop, .62), xytext=(start, .62),
+    width = .269
+    for x, title, detail, evidence in stages:
+        center = x + width / 2
+        for y, height, fill, edge in (
+            (.53, .34, "#eaf4ef", "#397569"),
+            (.08, .25, "#edf3fa", BLUE),
+        ):
+            ax.add_patch(FancyBboxPatch(
+                (x, y), width, height, boxstyle="round,pad=0.005,rounding_size=0.014",
+                facecolor=fill, edgecolor=edge, linewidth=.8,
+            ))
+        ax.text(center, .774, title, fontsize=8.9, fontweight="bold", ha="center", va="center")
+        ax.text(center, .622, detail, fontsize=8.2, ha="center", va="center")
+        ax.text(center, .204, evidence, fontsize=8.2, ha="center", va="center")
+        start, stop = (.35, .52) if title == "Verify record" else (.52, .35)
+        ax.annotate("", xy=(center, stop), xytext=(center, start),
+                    arrowprops={"arrowstyle": "->", "color": INK, "lw": .9})
+    for start, stop in ((.305, .354), (.645, .694)):
+        ax.annotate("", xy=(stop, .70), xytext=(start, .70),
                     arrowprops={"arrowstyle": "->", "color": INK, "lw": 1})
-    ax.text(.5, .175, "Profiles, explanation artifacts and inclusion proofs remain off-chain.",
-            fontsize=8.2, ha="center", va="center")
     save(fig, "protocol")
 
 
