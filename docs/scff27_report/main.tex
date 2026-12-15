@@ -241,8 +241,8 @@ Under Anvil~1.9.0, EIP-8037 (Amsterdam) increases single-record storage cost by 
 \begin{figure}[!tb]
   \centering
   \includegraphics[width=.88\linewidth]{figures/dapp_scoring.png}
-  \Description{The scoring tab shows the lower groups of HELOC input features, the scoring action, and the top of the risk and TreeSHAP output panels.}
-  \caption{Deployed Streamlit scoring interface with a held-out HELOC sample. This crop shows the scoring control and the headings of the risk and TreeSHAP output panels.}
+  \Description{The Streamlit scoring result shows a Bad-class probability of 70.45 percent and a classification threshold of 0.4325. The left panel lists four positive TreeSHAP contributions. The right panel shows ten signed feature contributions in log-odds units.}
+  \caption{XGBoost scoring and TreeSHAP output for one FICO HELOC example. The predicted probability of the \texttt{Bad} class is 70.45\%, above the 0.4325 classification threshold. The bar chart shows the ten largest absolute attributions, with their signs, in log-odds units.}
   \label{fig:dapp-scoring}
 \end{figure}
 

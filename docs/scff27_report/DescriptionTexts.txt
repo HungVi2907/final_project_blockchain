@@ -2,4 +2,4 @@
 2 (Fig. 2) - Two panels compare three validation AP tolerances. Decision ambiguity rises from 21.58 to 27.48 percent with validation F1 thresholds, and from 12.93 to 18.24 percent with a matched denial count. Top-four disagreement rises from 96.04 to 99.19 percent for denied-by-any and from 98.53 to 99.70 percent for unanimous denials.
 3 (Fig. 3) - Random backgrounds of 25, 50, 100, and 200 rows change 15.9, 11.5, 6.2, and 3.6 percent of four-feature sets. For NoDelqEver, the per-profile selection curve is higher than the common selection curve at smaller budgets.
 4 (Fig. 4) - The configuration tab lists the configuration and artifact digests and displays a green confirmation that the configuration hash matches the Sepolia commitment.
-5 (Fig. 5) - The scoring tab shows the lower groups of HELOC input features, the scoring action, and the top of the risk and TreeSHAP output panels.
+5 (Fig. 5) - The Streamlit scoring result shows a Bad-class probability of 70.45 percent and a classification threshold of 0.4325. The left panel lists four positive TreeSHAP contributions. The right panel shows ten signed feature contributions in log-odds units.

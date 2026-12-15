@@ -1,6 +1,6 @@
 # Super Bells SCFF27 Phase D draft
 
-**Status** ? Revised Springer LNCS review draft. The report includes three vector figures and two separate crops of the archived DApp capture. The scoring crop ends at the output panel headings, where the original capture cuts off. See [TASK_ALLOCATION.md](TASK_ALLOCATION.md) for the 6-member contribution breakdown. The source uses Springer’s LaTeX proceedings class `llncs.cls` v2.25 and `splncs04.bst`. [SCFF27 submission instructions](https://scff.vsb.cz/en/submit-paper/) · [Springer proceedings template](https://link.springer.com/series/558/information-for-authors-and-editors)
+**Status** ? Revised Springer LNCS review draft. The report includes three vector figures and two DApp screenshots. Figure 5 shows the HELOC scoring result and TreeSHAP attributions. See [TASK_ALLOCATION.md](TASK_ALLOCATION.md) for the 6-member contribution breakdown. The source uses Springer’s LaTeX proceedings class `llncs.cls` v2.25 and `splncs04.bst`. [SCFF27 submission instructions](https://scff.vsb.cz/en/submit-paper/) · [Springer proceedings template](https://link.springer.com/series/558/information-for-authors-and-editors)
 
 ## Build
 
